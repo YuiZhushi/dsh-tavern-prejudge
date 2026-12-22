@@ -30,6 +30,11 @@ test('骰式錯誤：空的、看不懂、骰子太多', () => {
   assert.throws(() => parseDice('2d6 + @'), /看不懂/)
   assert.throws(() => parseDice('101d6'), /最多擲 100 顆/)
   assert.throws(() => parseDice('1d6 +'), /運算子/)
+  assert.throws(() => parseDice('1d6 + -'), /運算子/)
+  assert.throws(() => parseDice('1d6 + --1'), /看不懂/)
+  // 代入負的加值：+ -1 等於 - 1，- -1 等於 + 1
+  assert.deepEqual(parseDice('1d20 + -1'), parseDice('1d20 - 1'))
+  assert.deepEqual(parseDice('1d20 - -1'), parseDice('1d20 + 1'))
 })
 
 // ---------- MVU 規則 ----------

@@ -8,6 +8,10 @@
 
 卡片沒有規則也能用，這時走「直通」：不裁定，直接寫正文。
 
+## 需要的版本
+
+在 DSH Tavern **3.7.0** 上開發和測試，更舊的版本沒有測過。版本太舊而載入失敗時，請先更新 DSH Tavern。
+
 ## 安裝
 
 1. 在 DSH Tavern 打開「設置 › DSH Tavern › 插件」。
@@ -89,7 +93,9 @@
 
 接下來可以在「建立規則」選「簡單」（討價還價，有 MVU 變量）或「複雜」（森林採集，各種寫法都有）當範本；這兩份要搭配有對應 MVU 變量的卡，直接套用會報錯。
 
-不想自己寫 JSON：在 DSH 的**卡片工作台**請 Agent 幫你寫。插件附了 Skill `prejudge-card` 和檢查工具，它寫完會自己檢查。完整欄位說明見 [docs/聲明規格.md](docs/聲明規格.md)（安裝後在插件資料夾的 `skills/prejudge-card/references/spec.md`）。
+不想自己寫 JSON：在 DSH 的**卡片工作台**請 Agent 幫你寫。插件附了 Skill `prejudge-card` 和檢查工具，它寫完會自己檢查。
+
+要做成卡片發布，請看 [docs/卡片作者指南.md](docs/卡片作者指南.md)：怎麼設計規則、控制花費、試跑，以及要告訴玩家什麼。完整欄位說明見 [docs/聲明規格.md](docs/聲明規格.md)（安裝後在插件資料夾的 `skills/prejudge-card/references/spec.md`）。
 
 ## 面板五頁
 
@@ -132,6 +138,10 @@
 | `node build.mjs` | 改了 `src/client`、`lib/core` 或 `docs/聲明規格.md` 後，重建 `client.js` 和 Skill 參考檔 |
 | `node pack.mjs` | 打包成 `dist/dsh-tavern-prejudge-<版本>.zip` |
 | `node install.mjs` | 直接裝進本機的 DSH，用環境變數 `DSH_HOME` 指定 DSH 根目錄 |
+
+提示詞怎麼組、每一段去哪裡改，見 [docs/提示詞結構.md](docs/提示詞結構.md)。
+
+每一版改了什麼見 [CHANGELOG.md](CHANGELOG.md)。
 
 程式註解裡的「設計 §」「架構.md §」「介面 §」指作者的開發文件，沒有放在這個倉庫。
 
