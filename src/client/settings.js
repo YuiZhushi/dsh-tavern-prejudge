@@ -2,8 +2,8 @@
 // 存法照 §2.4：開關、下拉、分段選擇一改就存；數字在離開輸入框或按 Enter 時存；多行文字逐框 [取消] [儲存]。
 // 規則區（上半部）在 rules-area.js（介面 §8.3，M8a）；這裡是下半部的分層設定表單。
 
-import { t, num } from './strings.js'
-import { FIELDS, TEXT_GROUPS, LAYER_LABEL, fieldOnLayer, groupsFor, valueAt, layerHas, sourceAt, overriddenBy, countSet, matches, sectionFields, presetFields, builtinAt, textLabel, modelKey, modelFromKey, parseNumber } from './settings-fields.js'
+import { t, num, ownText, messageText } from './strings.js'
+import { FIELDS, TEXT_GROUPS, layerLabel, shownField, fieldOnLayer, groupsFor, valueAt, layerHas, sourceAt, overriddenBy, countSet, matches, sectionFields, presetFields, builtinAt, textLabel, modelKey, modelFromKey, parseNumber } from './settings-fields.js'
 import { knownPlugin } from '../../lib/core/known-plugins.js'
 
 const SECTION_DEFAULT = { writer: 'block', polish: 'block', judge: 'allow' }
@@ -23,7 +23,7 @@ export function checkLine(check) {
 export function createSettings(React, { ui, store, hooks, rulesArea }) {
   const h = React.createElement
   const { Button, Tag, Notice, Dropdown, Frame, Collapsible, confirm, MoreMenu } = ui
-  const { useQuery } = hooks
+  const { useQuery, useLanguage } = hooks
   const components = ui.components || {}
 
   function Switch({ label, checked, onChange, disabled }) {
@@ -61,12 +61,12 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
     return h('div', { className: 'pj-set-row' + (wide ? ' pj-set-wide' : '') + (here ? '' : ' pj-set-inherited') + (error ? ' pj-set-error' : ''), 'data-path': field.path },
       h('div', { className: 'pj-set-label' },
         h('span', { className: 'pj-set-name' }, field.label),
-        here ? h(Tag, { tone: 'accent' }, LAYER_LABEL[layer]) : h('span', { className: 'pj-muted pj-set-from' }, t('set.from', { layer: LAYER_LABEL[source] }))),
+        here ? h(Tag, { tone: 'accent' }, layerLabel(layer)) : h('span', { className: 'pj-muted pj-set-from' }, t('set.from', { layer: layerLabel(source) }))),
       h('div', { className: 'pj-set-control' }, children),
       field.hint ? h('p', { className: 'pj-muted pj-set-hint' }, field.hint) : null,
-      over ? h('p', { className: 'pj-set-over' }, t('set.overridden', { layer: LAYER_LABEL[over], value: valueText ? valueText(valueAt(data.value, field.path)) : '' }), ' ',
-        h(Button, { kind: 'link', onClick: () => onGoto(over) }, t('set.goto', { layer: LAYER_LABEL[over] }))) : null,
-      error ? h('p', { className: 'pj-set-message', role: 'alert' }, error.message, ' ', h(Button, { kind: 'link', onClick: error.retry }, t('common.retry'))) : null,
+      over ? h('p', { className: 'pj-set-over' }, t('set.overridden', { layer: layerLabel(over), value: valueText ? valueText(valueAt(data.value, field.path)) : '' }), ' ',
+        h(Button, { kind: 'link', onClick: () => onGoto(over) }, t('set.goto', { layer: layerLabel(over) }))) : null,
+      error ? h('p', { className: 'pj-set-message', role: 'alert' }, messageText(error.message), ' ', h(Button, { kind: 'link', onClick: error.retry }, t('common.retry'))) : null,
       here && !disabled ? h('div', { className: 'pj-set-foot' }, h(Button, { kind: 'link', onClick: () => onClear(field.path) }, '↺ ' + t('set.clear'))) : null)
   }
 
@@ -81,6 +81,12 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
     const off = field.disabledWhen && valueAt(ctx.data.value, field.disabledWhen.path) === field.disabledWhen.value
     return h(Row, { field, ctx, valueText: v => (v ? t('set.on') : t('set.off')) },
       h(Switch, { label: field.label, checked: value === true, disabled: ctx.disabled || off, onChange: next => ctx.onSave(field.path, next) }))
+  }
+
+  function ChoiceRow({ field, ctx }) {
+    const text = value => t(field.optionKey + value)
+    return h(Row, { field, ctx, valueText: text },
+      h(Choice, { label: field.label, value: shown(ctx, field), disabled: ctx.disabled, options: field.options.map(value => ({ value, label: text(value) })), onChange: next => ctx.onSave(field.path, next) }))
   }
 
   function NumberRow({ field, ctx }) {
@@ -156,7 +162,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
     if (effort && !efforts.some(item => item.id === effort)) effortOptions.push({ value: effort, label: effort, hint: t('set.model.missing') })
     for (const item of efforts) effortOptions.push({ value: item.id, label: item.name, hint: item.id === 'high' ? t('set.effort.recommended') : undefined })
     const effortNote = !key ? null
-      : reasoning.error ? t('set.effort.error', { message: reasoning.error.message || String(reasoning.error) })
+      : reasoning.error ? t('set.effort.error', { message: reasoning.error })
         : reasoning.data && !reasoning.data.available ? t('set.effort.unavailable')
           : reasoning.data && !efforts.length ? t('set.effort.none') : null
     const saveEffort = next => ctx.onSave(field.path, { provider: value.provider, model: value.model, ...(next ? { reasoningEffort: next } : {}) })
@@ -196,7 +202,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
   function Group({ group, title, count, alerts, adjusted, forceOpen, layer, children }) {
     const [open, setOpen] = useAutoOpen(forceOpen)
     const isOpen = open
-    const info = [count ? t('set.count', { layer: LAYER_LABEL[layer], n: count }) : '', alerts ? '⚠ ' + alerts : '', adjusted ? t('set.limits.adjusted') : '', group && group.advanced ? t('set.advanced') : ''].filter(Boolean).join(' · ')
+    const info = [count ? t('set.count', { layer: layerLabel(layer), n: count }) : '', alerts ? '⚠ ' + alerts : '', adjusted ? t('set.limits.adjusted') : '', group && group.advanced ? t('set.advanced') : ''].filter(Boolean).join(' · ')
     return h('section', { className: 'pj-set-group' + (isOpen ? ' pj-open' : '') },
       h('button', { type: 'button', className: 'pj-collapsible-head', 'aria-expanded': isOpen, onClick: () => setOpen(!open) },
         h('span', { className: 'pj-caret', 'aria-hidden': true }, isOpen ? '▾' : '▸'),
@@ -205,8 +211,10 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
       isOpen ? h('div', { className: 'pj-collapsible-body' }, children) : null)
   }
 
-  function fieldRow(field, ctx) {
+  function fieldRow(source, ctx) {
+    const field = shownField(source)
     const key = field.path
+    if (field.kind === 'choice') return h(ChoiceRow, { key, field, ctx })
     if (field.kind === 'switch') return h(SwitchRow, { key, field, ctx })
     if (field.kind === 'number') return h(NumberRow, { key, field, ctx })
     if (field.kind === 'text') return h(TextRow, { key, field, ctx })
@@ -227,8 +235,8 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
         const used = materials.filter(item => item.plugin === plugin)
         const known = knownPlugin(plugin)
         return h('div', { key: plugin, className: 'pj-set-plugin' },
-          h('div', { className: 'pj-set-plugin-head' }, known ? h('span', { className: 'pj-set-name' }, known.name) : null, h('span', { className: 'pj-mono' + (known ? ' pj-muted' : '') }, plugin)),
-          known && known.note ? h('p', { className: 'pj-muted pj-set-hint' }, known.note) : null,
+          h('div', { className: 'pj-set-plugin-head' }, known ? h('span', { className: 'pj-set-name' }, ownText(known.name)) : null, h('span', { className: 'pj-mono' + (known ? ' pj-muted' : '') }, plugin)),
+          known && known.note ? h('p', { className: 'pj-muted pj-set-hint' }, ownText(known.note)) : null,
           own.map(field => {
             const here = valueAt(values, field.path)
             const source = sourceAt(ctx.data.sources, field.path)
@@ -249,9 +257,9 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
                   options: [{ value: 'follow', label: t('set.sections.follow') }, { value: 'allow', label: t('set.sections.allow') }, { value: 'block', label: t('set.sections.block') }],
                   onChange: next => (next === 'follow' ? ctx.onClear(field.path) : ctx.onSave(field.path, next)),
                 }),
-                h('span', { className: 'pj-muted' }, '→ ' + t('set.sections.' + result) + ' · ' + (source === 'builtin' ? LAYER_LABEL.builtin : t('set.from', { layer: LAYER_LABEL[source] })))),
+                h('span', { className: 'pj-muted' }, '→ ' + t('set.sections.' + result) + ' · ' + (source === 'builtin' ? layerLabel('builtin') : t('set.from', { layer: layerLabel(source) })))),
               playerBlock ? h('p', { className: 'pj-set-over' }, '⚠ ' + t('set.sections.playerBlock', { names: used.map(item => '『' + item.name + '』').join('') })) : null,
-              ctx.errors[field.path] ? h('p', { className: 'pj-set-message', role: 'alert' }, ctx.errors[field.path].message, ' ', h(Button, { kind: 'link', onClick: ctx.errors[field.path].retry }, t('common.retry'))) : null)
+              ctx.errors[field.path] ? h('p', { className: 'pj-set-message', role: 'alert' }, messageText(ctx.errors[field.path].message), ' ', h(Button, { kind: 'link', onClick: ctx.errors[field.path].retry }, t('common.retry'))) : null)
           }))
       }))
   }
@@ -264,7 +272,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
     const [mine, setMine] = React.useState(false)
     const [errors, setErrors] = React.useState({})
     const [cardChanged, setCardChanged] = React.useState(false)
-    const [saved, setSaved] = React.useState('')
+    const [saved, setSaved] = React.useState(false)
     if (read.loading && !read.data) return h(Frame, { state: 'loading' })
     if (read.error && !read.data) return h(Frame, { state: 'error', message: read.error, onRetry: read.reload })
     const data = read.data
@@ -274,11 +282,11 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
     const disabled = !!info.readOnly || cardBlocked
 
     const run = async (path, body) => {
-      setSaved('')
+      setSaved(false)
       try {
         await store.action('settings/set', { layer, path, ...(gameId ? { gameId } : {}), ...(layer === 'card' ? { revision: info.revision } : {}), ...body })
         setErrors(previous => { const next = { ...previous }; delete next[path]; return next })
-        setSaved(t('set.saved'))
+        setSaved(true)
         await store.reload('settings', args)
         return true
       } catch (error) {
@@ -297,16 +305,16 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
         const fields = sectionFields(plugins).filter(filter)
         if ((query.trim() || mine) && !fields.length) return null
         const alerts = layer === 'card' ? 0 : (data.pluginMaterials || []).filter(item => allowResult(valueAt(data.value, 'allowSections.judge.' + item.plugin), 'judge') === 'block' && sourceAt(data.sources, 'allowSections.judge.' + item.plugin) === layer).length
-        return h(Group, { key: group.id, layer, group, title: group.title, count: countSet(info.values, fields), alerts, forceOpen }, h(SectionsGroup, { ctx, plugins: plugins.filter(plugin => fields.some(field => field.plugin === plugin)), fields }))
+        return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), alerts, forceOpen }, h(SectionsGroup, { ctx, plugins: plugins.filter(plugin => fields.some(field => field.plugin === plugin)), fields }))
       }
       if (group.id === 'writing') {
         const preset = data.preset
         const fields = preset && preset.bound ? presetFields(preset.entries).filter(filter) : []
         if ((query.trim() || mine) && !fields.length) return null
-        return h(Group, { key: group.id, layer, group, title: group.title, count: countSet(info.values, fields), forceOpen },
+        return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), forceOpen },
           !preset || !preset.bound ? h('p', { className: 'pj-muted' }, t('set.preset.none')) : h(React.Fragment, null,
             h('p', { className: 'pj-muted' }, t('set.preset.bound', { name: preset.name || '—' })),
-            preset.error ? h(Notice, { tone: 'warn' }, preset.error) : null,
+            preset.error ? h(Notice, { tone: 'warn' }, messageText(preset.error)) : null,
             ['middle', 'back'].map(phase => {
               const rows = fields.filter(field => field.entry.phase === phase)
               return rows.length ? h('div', { key: phase, className: 'pj-set-sub' }, h('div', { className: 'pj-set-subtitle' }, phase), rows.map(field => fieldRow(field, ctx))) : null
@@ -315,15 +323,15 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
       const fields = FIELDS.filter(field => field.group === group.id).filter(filter)
       if (!fields.length) return null
       if (group.id === 'texts') {
-        return h(Group, { key: group.id, layer, group, title: group.title, count: countSet(info.values, fields), forceOpen },
+        return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), forceOpen },
           TEXT_GROUPS.map(sub => {
             const rows = fields.filter(field => field.textGroup === sub.id)
             if (!rows.length) return null
-            return h(SubGroup, { key: sub.id, layer, title: sub.title, advanced: sub.advanced, count: countSet(info.values, rows), forceOpen }, rows.map(field => fieldRow(field, ctx)))
+            return h(SubGroup, { key: sub.id, layer, title: ownText(sub.title), advanced: sub.advanced, count: countSet(info.values, rows), forceOpen }, rows.map(field => fieldRow(field, ctx)))
           }))
       }
       const adjusted = group.id === 'limits' && fields.some(field => valueAt(data.value, field.path) !== builtinAt(field.path))
-      return h(Group, { key: group.id, layer, group, title: group.title, count: countSet(info.values, fields), adjusted, forceOpen },
+      return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), adjusted, forceOpen },
         group.id === 'limits' ? h(Notice, { tone: 'warn' }, t('set.limits.warning')) : null,
         group.id === 'history' ? h('p', { className: 'pj-muted' }, t('set.history.order')) : null,
         fields.map(field => fieldRow(field, ctx)))
@@ -343,14 +351,14 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
         h('div', { className: 'pj-set-tools' },
           h(Search, { value: query, onChange: setQuery }),
           h('label', { className: 'pj-set-mine' }, h(Switch, { label: t('set.mine'), checked: mine, onChange: setMine }), h('span', null, t('set.mine')))),
-        saved ? h('p', { className: 'pj-muted pj-set-saved', role: 'status' }, saved) : null,
+        saved ? h('p', { className: 'pj-muted pj-set-saved', role: 'status' }, t('set.saved')) : null,
         groups.length ? groups : h(Frame, { state: 'empty', message: mine ? t('set.mineEmpty') : t('set.searchEmpty') })))
   }
 
   function SubGroup({ title, advanced, count, forceOpen, layer, children }) {
     const [open, setOpen] = useAutoOpen(forceOpen)
     const isOpen = open
-    const info = [count ? t('set.count', { layer: LAYER_LABEL[layer], n: count }) : '', advanced ? t('set.advanced') : ''].filter(Boolean).join(' · ')
+    const info = [count ? t('set.count', { layer: layerLabel(layer), n: count }) : '', advanced ? t('set.advanced') : ''].filter(Boolean).join(' · ')
     return h('div', { className: 'pj-set-sub' + (isOpen ? ' pj-open' : '') },
       h('button', { type: 'button', className: 'pj-collapsible-head', 'aria-expanded': isOpen, onClick: () => setOpen(!open) },
         h('span', { className: 'pj-caret', 'aria-hidden': true }, isOpen ? '▾' : '▸'),
@@ -375,6 +383,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
 
   /** B4 插件：最上面設為預設正文生成器／切回酒館原生，再來是插件層的設定表單。 */
   function PluginTab({ gameId, onGoto, focus }) {
+    useLanguage()
     const read = useQuery('settings', gameId ? { gameId } : {})
     const [busy, setBusy] = React.useState(false)
     const [message, setMessage] = React.useState('')
@@ -382,7 +391,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
     const change = async active => {
       setBusy(true)
       setMessage('')
-      try { await store.action('defaults/set', { active, ...(gameId ? { gameId } : {}) }); await store.reload('settings', gameId ? { gameId } : {}) } catch (error) { setMessage((error && error.message) || String(error)) } finally { setBusy(false) }
+      try { await store.action('defaults/set', { active, ...(gameId ? { gameId } : {}) }); await store.reload('settings', gameId ? { gameId } : {}) } catch (error) { setMessage(messageText((error && error.message) || String(error))) } finally { setBusy(false) }
     }
     const canUse = !!(defaults && defaults.available)
     // ⋯ › 複製診斷資訊（M9a，介面 §8.2.4）：插件與宿主接口版本、這局最近事件；不含正文、提示詞、輸入
@@ -393,10 +402,10 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
         if (typeof navigator === 'undefined' || !navigator.clipboard || !navigator.clipboard.writeText) { setMessage(t('set.copy.noClipboard')); return }
         await navigator.clipboard.writeText(result && result.text ? result.text : '')
         setMessage(t('diag.copied'))
-      } catch (error) { setMessage((error && error.message) || String(error)) }
+      } catch (error) { setMessage(messageText((error && error.message) || String(error))) }
     }
     let hint = t('common.loading')
-    if (defaults && !defaults.available) hint = t('set.defaults.unavailable', { reason: defaults.reason })
+    if (defaults && !defaults.available) hint = t('set.defaults.unavailable', { reason: messageText(defaults.reason) })
     else if (defaults) hint = t('set.defaults.note') + (defaults.active ? ' ' + (defaults.hostRegex ? t('set.defaults.regexOn') : t('set.defaults.regexOff')) : '')
     return h('div', { className: 'pj-set-page' },
       h('div', { className: 'pj-set-page-tools' }, h(MoreMenu, { items: [{ label: t('diag.copy'), onSelect: () => { copyDiagnostics() } }] })),

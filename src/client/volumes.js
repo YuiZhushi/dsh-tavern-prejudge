@@ -1,7 +1,7 @@
 // 紀錄 › 前情（介面.md §8.1.2）和 A4 卷分隔線（§8.5.4）。
 // 資料來自 'volumes' 查詢；編輯、重新生成、重試都是動作，成功後由 pj-rev 的 volumes 重查。
 
-import { t, num } from './strings.js'
+import { t, num, messageText } from './strings.js'
 import { estimateTokens } from '../../lib/core/volumes.js'
 
 /** 原文窗口的進度（下限、上限之間）：{ percent, line }。 */
@@ -38,7 +38,7 @@ export function volumeEndingAt(data, turn) {
 export function createVolumes(React, { ui, store, hooks }) {
   const h = React.createElement
   const { Button, Tag, Collapsible, Notice, Frame, Spinner, RawText, confirm, MoreMenu } = ui
-  const { useQuery, usePersisted } = hooks
+  const { useQuery, usePersisted, useLanguage } = hooks
 
   function VolumesTab({ gameId, anchor, onAnchorHandled }) {
     const { data, error, loading, reload } = useQuery('volumes', { gameId })
@@ -71,7 +71,7 @@ export function createVolumes(React, { ui, store, hooks }) {
         await store.action(name, { gameId, ...args })
         if (done) done()
       } catch (failure) {
-        setMessage(failure && failure.message ? failure.message : String(failure))
+        setMessage(messageText(failure && failure.message ? failure.message : String(failure)))
       } finally {
         setBusy(false)
       }
@@ -136,8 +136,8 @@ export function createVolumes(React, { ui, store, hooks }) {
           tipOpen ? h('div', { className: 'pj-muted' }, t('vol.tipDetail')) : null)),
       data.newer ? h(Notice, { tone: 'warn' }, t('vol.newer')) : null,
       job.stopped ? h(Notice, { tone: 'error', action: h(Button, { kind: 'small', disabled: busy, onClick: () => act('volumes/retry', {}) }, t('vol.retry')) },
-        t('vol.stopped', { n: job.failures, message: job.lastError ? job.lastError.message : '' })) : null,
-      !job.stopped && job.failures ? h(Notice, { tone: 'warn' }, t('vol.failed', { n: job.failures, message: job.lastError ? job.lastError.message : '' })) : null,
+        t('vol.stopped', { n: job.failures, message: job.lastError ? messageText(job.lastError.message) : '' })) : null,
+      !job.stopped && job.failures ? h(Notice, { tone: 'warn' }, t('vol.failed', { n: job.failures, message: job.lastError ? messageText(job.lastError.message) : '' })) : null,
       job.dropped ? h(Notice, { tone: 'warn' }, t('vol.dropped', { from: job.dropped.from, to: job.dropped.to })) : null,
       message ? h(Notice, { tone: 'error' }, message) : null,
       items.length
@@ -158,6 +158,7 @@ export function createVolumes(React, { ui, store, hooks }) {
   /** 「⋯」選單：只有幾個動作時用。點外面或 Esc 收起。 */
   /** A4：這一卷涵蓋的最後一輪下方。只能看，不能編輯。 */
   function VolumeDivider({ gameId, turn }) {
+    useLanguage()
     const { data } = useQuery('volumes', { gameId })
     const volume = volumeEndingAt(data, turn)
     if (!volume) return null

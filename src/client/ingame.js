@@ -1,6 +1,6 @@
 // 遊戲中常駐（介面.md §8.5）：A1 狀態一行、A2 生成進度、A3 本輪裁定、A5 重新裁定的出現條件。
 
-import { t, num } from './strings.js'
+import { t, num, messageText } from './strings.js'
 import { modeText } from './parts.js'
 
 /** A2 第一行的文字。 */
@@ -56,7 +56,7 @@ export function createInGame(React, { ui, parts, store, hooks }) {
   const h = React.createElement
   const { Button, Tag, Collapsible, Segmented } = ui
   const { EventList, ChangeList, SummaryLine } = parts
-  const { useQuery, useProgress, usePersisted, useClock } = hooks
+  const { useQuery, useProgress, usePersisted, useClock, useLanguage } = hooks
 
   const summaryText = summary => {
     const tag = summary.kind === 'fallback' ? t('summary.fallback') : summary.reused ? t('summary.reused') : t('summary.normal')
@@ -68,6 +68,7 @@ export function createInGame(React, { ui, parts, store, hooks }) {
 
   /** A1：酒館狀態頁的一節。本插件不是預設正文生成器時整節隱藏。 */
   function StatusSection({ gameId }) {
+    useLanguage()
     const { data: status } = useQuery('status', { gameId }, !!gameId)
     const progress = useProgress(gameId)
     if (!status || !status.isDefault) return null
@@ -85,6 +86,7 @@ export function createInGame(React, { ui, parts, store, hooks }) {
    * 預覽高度「一行／三行／完整」記在這台瀏覽器（介面 §8.5.2）；只有原本看在最底部時才跟著新字捲動。
    */
   function Composer({ gameId }) {
+    useLanguage()
     const progress = useProgress(gameId)
     // 順便讓 A5 的出現條件有資料可讀
     useQuery('status', { gameId }, !!gameId)
@@ -121,6 +123,7 @@ export function createInGame(React, { ui, parts, store, hooks }) {
 
   /** A3：每輪正文下方。只在本插件裁定過的輪出現；收合成一行，展開看事件和變量變化。 */
   function TurnSummary({ gameId, turn }) {
+    useLanguage()
     const { data: status } = useQuery('status', { gameId })
     const { data: read } = useQuery('record', { gameId, turn })
     if (!status || !status.display || status.display.turnSummary === false) return null
@@ -154,7 +157,7 @@ export function createInGame(React, { ui, parts, store, hooks }) {
     return h('div', { className: 'pj-fallback' },
       h('p', null, h(Tag, { tone: 'error' }, t('summary.fallback')), ' ', t('fallback.title')),
       failed ? h('p', { className: 'pj-muted' }, t('fallback.where', { where: failed.label || failed.id })) : null,
-      error.code ? h('p', { className: 'pj-muted' }, t('fallback.code', { code: error.code, message: error.message || '' })) : null)
+      error.code ? h('p', { className: 'pj-muted' }, t('fallback.code', { code: error.code, message: messageText(error.message || '') })) : null)
   }
 
   return { StatusSection, Composer, TurnSummary, FallbackNote }

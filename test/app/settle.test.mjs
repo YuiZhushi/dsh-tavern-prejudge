@@ -446,3 +446,68 @@ test('結算時清掉舊版留下的 applied 日誌', async () => {
   await after(host, commit(host, 2, text))
   assert.equal(journalOf(host).length, 0)
 })
+
+/** 模擬宿主編輯正文：換版本，舊版本上的紀錄讀不到；通知不帶輪號，之後對新版本再發一次 onTurnSettled。 */
+async function editBody(host, turn, version) {
+  Object.assign(host.state.games.g.timeline[turn], { textVersion: version, data: null })
+  await host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'edit' })
+  await host.state.settledHandlers.at(-1)({ gameId: 'g', turn, textVersion: version, text: '改過', rawText: '改過' })
+}
+
+test('正文被編輯（例如自動校對插件）：裁定紀錄搬到新版本，連改兩次也在；重啟後靠備份', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  await after(host, commit(host, 2, text))
+  const record = structuredClone(host.state.games.g.timeline[2].data)
+  for (const version of ['v2-a', 'v2-b']) {
+    await editBody(host, 2, version)
+    assert.deepEqual(host.state.games.g.timeline[2].data, record)
+  }
+  assert.equal(host.logs.filter(log => /裁定紀錄已搬到新版本/.test(log.message)).length, 2)
+  await boot(host)
+  await editBody(host, 2, 'v2-c')
+  assert.deepEqual(host.state.games.g.timeline[2].data, record)
+  assert.equal(host.state.games.g.data.lastRecord.textVersion, 'v2-c')
+})
+
+test('重新生成、回退之後由別人寫的正文：編輯時不會補上舊紀錄', async () => {
+  for (const kind of ['regenerate', 'rollback', 'none']) {
+    const host = makeHost(forest, answerer(ANSWERS))
+    const { generate } = await boot(host)
+    const { text } = await generate({ materials: materials('和阿青聊天。') })
+    await after(host, commit(host, 2, text))
+    if (kind !== 'none') await host.state.timelineHandlers.at(-1)({ gameId: 'g', kind, turn: kind === 'rollback' ? 1 : 2 })
+    await after(host, commit(host, 2, '原生寫的', { version: 'n2' }))
+    assert.equal(host.state.games.g.data.lastRecord, undefined, kind)
+    await editBody(host, 2, 'n2-a')
+    assert.equal(host.state.games.g.timeline[2].data, null, kind)
+  }
+})
+
+test('物件的鍵是數字：照鍵寫回，只管那個鍵，書記改同一個物件的其他鍵保留', async () => {
+  const stat = { 任務: { 1: { 進度: 0 }, 2: { 進度: 0 } }, 清單: [{ n: 1 }, { n: 1 }] }
+  const data = { name: '數字鍵', first_mes: '<initvar>' + JSON.stringify(stat) + '</initvar>', extensions: { 'dsh.prejudge': { format: 'dsh-prejudge', version: 1, stages: [{ id: 'go', type: 'program', steps: [
+    { let: 'id', value: '@{2}' },
+    { change: 'mvu.任務[2].進度', add: 1 },
+    { change: 'mvu.任務.2.進度', add: 1 },
+    { change: "mvu.任務['2'].進度", add: 1 },
+    { change: 'mvu.任務[@{id}].進度', add: 1 },
+    { change: 'mvu.清單[1].n', add: 1 },
+    { change: 'mvu.清單.1.n', add: 1 },
+  ] }] } } }
+  for (const dynamic of [false, true]) {
+    const cardData = structuredClone(data)
+    if (!dynamic) cardData.extensions['dsh.prejudge'].stages[0].steps.splice(4, 1)
+    const host = makeHost(cardData, answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(stat) } } } })
+    const { generate } = await boot(host)
+    const { text } = await generate({ materials: materials('走。', { stat }) })
+    const skip = await section(host, { gameId: 'g', turn: 2, text })
+    assert.match(skip, dynamic ? /\n- 任務(\n|$)/ : /\n- 任務\.2\.進度(\n|$)/)
+    await after(host, commit(host, 2, text, { base: stat, scribe: value => { value.任務[1].進度 = 9 } }))
+    assert.equal(statOf(host, 2).任務[2].進度, dynamic ? 4 : 3)
+    assert.equal(statOf(host, 2).清單[1].n, 3)
+    if (!dynamic) assert.equal(statOf(host, 2).任務[1].進度, 9)
+    assert.ok(host.state.games.g.timeline[2].data.ops.some(op => op.path === 'mvu.任務.2.進度'))
+  }
+})

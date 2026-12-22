@@ -1,5 +1,12 @@
-// 介面文字（介面.md §1.8）：所有畫面上的文字都放這裡，程式裡不直接寫文字。先只有繁體中文。
+// 介面文字（介面.md §1.8）：所有畫面上的文字都放這裡，程式裡不直接寫文字。這裡是繁體，簡體在 strings-hans.js，兩份的鍵和 {名稱} 要一樣。
 // {名稱} 會換成 t() 傳進來的值。
+// 語言（設定 display.language）：auto 照瀏覽器、hant 繁體、hans 簡體；只影響畫面，不影響送給模型的提示詞。
+// - t()：查字串表。
+// - ownText()：不在字串表裡、插件寫死的名稱和說明（設定欄位、已知插件），整句轉。
+// - messageText()：後端送來的訊息（後端只寫繁體），顯示時才轉，作者寫的名字和路徑不動。
+
+import { STRINGS_HANS } from './strings-hans.js'
+import { toHans, messageToHans } from './hans.js'
 
 export const STRINGS = {
   'plugin.title': '正文前裁定',
@@ -249,6 +256,9 @@ export const STRINGS = {
   'set.minus': '減少',
   'set.plus': '增加',
   'set.range': '範圍 {min}～{max}',
+  'set.language.auto': '自動',
+  'set.language.hant': '繁體',
+  'set.language.hans': '简体',
   'set.chars': '約 {n} 字',
   'set.cache.system': '改這裡會讓 system 的快取失效',
   'set.cache.lead': '改這裡會讓 ①② 和之後的快取失效',
@@ -396,6 +406,8 @@ export const STRINGS = {
   'editor.saveDraft': '存草稿',
   'editor.apply': '套用',
   'editor.applyBlocked': '先修好 {n} 個錯誤',
+  'editor.tooLongDraft': '規則原文太長（超過 240 K 字元），存不下',
+  'editor.tooLongApply': '規則原文太長（超過 240 K 字元），不能套用',
   'editor.applied': '已套用，從下一輪開始生效。',
   'editor.draftSaved': '已存成草稿。',
   'editor.expand': '放大',
@@ -497,9 +509,59 @@ export const STRINGS = {
   'common.no': '否',
 }
 
+/** 語言選項（和 lib/core/settings.js 的範圍一致）。 */
+export const LANGUAGES = ['auto', 'hant', 'hans']
+
+/** auto 時照瀏覽器語言：台灣、香港、澳門或標明繁體的用繁體，其他一律簡體。 */
+export function browserScript(tag) {
+  const text = String(tag || '').toLowerCase()
+  if (/^zh\b.*\bhans\b/.test(text)) return 'hans'
+  return /^zh\b.*\b(hant|tw|hk|mo)\b/.test(text) ? 'hant' : 'hans'
+}
+
+let setting = 'auto'
+let script = null // 目前用的字體：hant／hans；第一次用到時才算
+const listeners = new Set()
+
+function resolveScript() {
+  return setting === 'auto' ? browserScript(typeof navigator !== 'undefined' && navigator ? navigator.language : '') : setting
+}
+
+/** 目前畫面用繁體（hant）還是簡體（hans）。 */
+export function currentScript() {
+  if (!script) script = resolveScript()
+  return script
+}
+
+/** 換語言設定；字體真的變了才通知畫面重畫。不認得的值當成 auto。 */
+export function setLanguage(value) {
+  setting = LANGUAGES.includes(value) ? value : 'auto'
+  const next = resolveScript()
+  const changed = next !== currentScript()
+  script = next
+  if (changed) for (const listener of [...listeners]) { try { listener() } catch (ignored) {} }
+}
+
+/** 訂閱語言改變；回傳取消函式。 */
+export function onLanguage(listener) {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
+/** 插件寫死的文字（整句轉）；繁體時原樣。 */
+export function ownText(text) {
+  return text && currentScript() === 'hans' ? toHans(text) : text
+}
+
+/** 後端訊息（作者寫的名字、路徑不轉）；繁體時原樣。 */
+export function messageText(text) {
+  return text && currentScript() === 'hans' ? messageToHans(text) : text
+}
+
 /** 取一段介面文字；{名稱} 換成 vars 裡的值。找不到時回傳鍵本身（方便發現漏字）。 */
 export function t(key, vars) {
-  const text = Object.prototype.hasOwnProperty.call(STRINGS, key) ? STRINGS[key] : key
+  const table = currentScript() === 'hans' ? STRINGS_HANS : STRINGS
+  const text = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : key
   if (!vars) return text
   return text.replace(/\{(\w+)\}/g, (all, name) => (Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : all))
 }
@@ -509,4 +571,12 @@ export function num(value) {
   const n = Number(value)
   if (!Number.isFinite(n)) return String(value)
   return n.toLocaleString('en-US')
+}
+
+/** 快取說明：「」裡是段落的名稱（插件自己的），也要轉；名稱裡的預設條目名、外部段落標題照樣不動。 */
+export function cacheText(text) {
+  const match = /^快取斷在「(.*)」（(新增|少了|內容不同)/.exec(text || '')
+  if (!match) return messageText(text)
+  const from = '快取斷在「'.length
+  return messageText('快取斷在') + '「' + messageText(match[1]) + '」' + messageText(text.slice(from + match[1].length + 1))
 }

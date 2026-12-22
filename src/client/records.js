@@ -2,7 +2,7 @@
 // 窄版（< 480px）上面是輪次選擇列；寬版左欄是輪次清單、右欄是內容（CSS 容器查詢切換，兩種都畫）。
 // 生成中自動跳到最新一輪：已完成的階段一張張出現，進行中的那張轉圈；事件和大綱裁定完才出現。
 
-import { t, num } from './strings.js'
+import { t, num, messageText } from './strings.js'
 import { summaryTag } from './parts.js'
 
 /** 值的顯示文字。 */
@@ -127,7 +127,7 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
       record.kind === 'fallback' ? h(ingame.FallbackNote, { record }) : null,
       settle && settle.deferredTo ? h('p', { className: 'pj-muted' }, t('records.deferredTo', { turn: settle.deferredTo })) : null,
       notes.length ? h(Collapsible, { title: t('records.notes', { n: notes.length }), defaultOpen: true },
-        () => h('ul', { className: 'pj-notes' }, notes.map((note, index) => h('li', { key: index }, '⚠ ' + note)))) : null,
+        () => h('ul', { className: 'pj-notes' }, notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note))))) : null,
       finished && record.kind === 'normal' ? h(Collapsible, { title: t('records.events', { n: (record.events || []).length }), defaultOpen: true }, () => h(EventList, { events: record.events })) : null,
       h(Collapsible, { title: t('records.stages', { n: running && running.count ? running.count : order.length }), defaultOpen: true }, () => h('div', { className: 'pj-stages' }, stageCards)),
       record.outline ? h(Collapsible, { title: t('records.outline') }, () => h(RawText, { text: record.outline, mono: false })) : null,
@@ -193,7 +193,7 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
           h('p', { className: 'pj-subhead' }, t('detail.batch', { no: batch.no, model: batch.model })),
           batch.attempts.map((attempt, index) => h('div', { key: index },
             h('p', { className: 'pj-muted' }, t('detail.rawAttempt', { n: index + 1, ms: num(attempt.ms || 0) })),
-            attempt.error ? h('p', { className: 'pj-tone-error' }, t('detail.rawError', { error: attempt.error })) : null,
+            attempt.error ? h('p', { className: 'pj-tone-error' }, t('detail.rawError', { error: messageText(attempt.error) })) : null,
             attempt.toolArgs ? h(RawText, { text: attempt.toolArgs }) : null,
             attempt.text ? h(RawText, { text: attempt.text }) : null))))))
           : h('p', { className: 'pj-muted' }, t('detail.rawOnlyLatest')))

@@ -14,6 +14,9 @@ import { locateJson } from '../../lib/core/json-locate.js'
 import { createTemplate, templateViews, layersOf, fullText } from '../../src/client/template.js'
 import { FIELDS, groupsFor, sourceAt, overriddenBy, fieldOnLayer, parseNumber, modelKey, modelFromKey, sectionFields, matches, textLabel } from '../../src/client/settings-fields.js'
 
+// 介面語言預設照瀏覽器：測試固定成台灣，不受跑測試的電腦影響（簡體另外測）
+Object.defineProperty(globalThis, 'navigator', { value: { language: 'zh-TW' }, configurable: true, writable: true })
+
 function loadClient() {
   let loaded = null
   const output = readFileSync(new URL('../../client.js', import.meta.url), 'utf8')
@@ -120,6 +123,27 @@ test('A1：預設生成器時畫狀態一行和上一輪摘要；不是預設時
   registered.sections[0].render({ gameId: 'g' })
   await tick()
   assert.equal(registered.sections[0].render({ gameId: 'g' }), null)
+})
+
+test('介面語言：status 帶回簡體後，畫面和後端訊息都變簡體（M10b D1、D2）', async () => {
+  const plugin = loadClient().factory(() => fakeReact)
+  const { ctx, registered } = makeCtx({ status: { ...STATUS, display: { ...STATUS.display, language: 'hans' } } })
+  plugin.apply(ctx)
+  const Section = registered.sections[0].render
+  Section({ gameId: 'g' })
+  await tick()
+  const shown = text(Section({ gameId: 'g' }))
+  assert.match(shown, /● 裁定中 · 卡片规则/)
+  assert.match(shown, /上一轮：正常 · 3 个事件/)
+})
+
+test('介面語言：從 status、settings 取值；舊資料沒有這一項時不動', async () => {
+  const { languageOf } = await import('../../src/client/store.js')
+  assert.equal(languageOf('status', { display: { language: 'hans' } }), 'hans')
+  assert.equal(languageOf('settings', { value: { display: { language: 'hant' } } }), 'hant')
+  assert.equal(languageOf('settings', { value: { display: {} } }), null)
+  assert.equal(languageOf('rule', { display: { language: 'hans' } }), null)
+  assert.equal(languageOf('status', null), null)
 })
 
 test('A5：只在最新一輪、生效中、沒在生成時出現', async () => {
@@ -368,6 +392,22 @@ async function renderTwice(element) {
   for (let i = 0; i < 2; i += 1) { text(element); await tick() }
   return text(element)
 }
+
+test('插件頁有「介面語言」，本局頁沒有；選簡體後整頁變簡體', async () => {
+  const { setLanguage } = await import('../../src/client/strings.js')
+  const answers = { settings: SETTINGS('user', { layers: { ...SETTINGS('user').layers, user: { values: { display: { language: 'auto' } }, readOnly: false } } }) }
+  const views = settingsViews(answers)
+  const focus = 'display.language'
+  assert.match(await renderTwice(fakeReact.createElement(views.PluginTab, { gameId: 'g', focus })), /介面語言[\s\S]*自動[\s\S]*繁體[\s\S]*简体/)
+  assert.doesNotMatch(await renderTwice(fakeReact.createElement(views.SettingsForm, { gameId: 'g', layer: 'game', focus })), /简体/)
+  setLanguage('hans')
+  try {
+    const shown = text(fakeReact.createElement(settingsViews(answers).PluginTab, { gameId: 'g' })) + await renderTwice(fakeReact.createElement(views.PluginTab, { gameId: 'g', focus }))
+    assert.match(shown, /界面语言/)
+    assert.match(shown, /正文由谁写/)
+    assert.match(shown, /插件设置/)
+  } finally { setLanguage('hant') }
+})
 
 test('欄位目錄：每一層的區塊照介面 §8.2.1；writer.system 卡片層不能設；模型只在用戶層和本局層', () => {
   const titles = layer => groupsFor(layer).map(group => group.title)

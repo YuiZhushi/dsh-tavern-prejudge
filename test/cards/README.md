@@ -59,3 +59,14 @@
 | --- | --- | --- | --- |
 | `forest-herbs-polish.card.json` | 阿青（潤飾版） | `polish.enabled: true` | 大綱後面多一段【寫作建議】 |
 | `forest-herbs-runtime-error.card.json` | 阿青（程序出錯版） | `settle` 的 `rest` 分支換成 `@{mvu.背包.藥水.數量 + mvu.背包[route.action].數量}`（背包裡沒有「rest」，拿空值做加法；載入檢查抓不到） | 選「休息」時整輪回滾，改成自然續寫，參考資料照 `frontstage.fallback`；日誌指出 `settle〈休息時清點藥水〉` |
+
+## M10a 用的兩張卡（架構.md §7.6「M10 檢查清單」）
+
+由 `forest-herbs.card.json` 衍生，規則完全一樣（`test/app/yaml-card.test.mjs` 對照；改主卡後要一起改）：
+
+| 檔案 | 卡名 | 差別 | 預期 |
+| --- | --- | --- | --- |
+| `forest-herbs-yaml.card.json` | 阿青（YAML 變量版） | `<initvar>` 改用 YAML（外面包程式碼框）；體力 `98/100` | 規則有效、沒有「讀不懂」的提示；選「休息」一次，體力停在 `100/100` |
+| `forest-herbs-hidden-status.card.json` | 阿青（隱藏狀態欄版） | 開場和每輪正文結尾帶 `<status>隱藏記號HIDDEN…</status>`；一條「只作用於提示詞」的正則把它拿掉 | 畫面上看得到；寫作和判定提示詞的歷史裡都沒有「隱藏記號」 |
+
+看隱藏狀態欄時注意：人物描述裡的寫作格式說明本來就有「HIDDEN-2」，要看的是**歷史正文**那幾段。

@@ -1,7 +1,7 @@
 // 側欄面板（B0，介面.md §8.1）：頂端狀態、提醒、分頁（紀錄、本局、卡片、插件），紀錄頁裡用分段選擇切換裁定／前情／提示詞。
 // 跳轉（介面 §9.1）：面板讀 store 的 nav，切到指定的頁和區、選中指定的輪，然後清掉 nav。
 
-import { t, num } from './strings.js'
+import { t, num, messageText, cacheText } from './strings.js'
 import { modeText } from './parts.js'
 
 /** 「N 分鐘前」。 */
@@ -17,9 +17,10 @@ const TABS = ['records', 'template', 'game', 'card', 'plugin']
 export function createPanel(React, { ui, store, hooks, parts, records, volumes, settings, template }) {
   const h = React.createElement
   const { Notice, Collapsible, Dropdown, RawText, Frame, Segmented, TabBar, Tag } = ui
-  const { useQuery, useNav, useProgress } = hooks
+  const { useQuery, useNav, useProgress, useLanguage } = hooks
 
   function Panel({ gameId }) {
+    useLanguage()
     const nav = useNav()
     const { data: status } = useQuery('status', { gameId })
     const [section, setSection] = React.useState('ruling')
@@ -75,13 +76,13 @@ export function createPanel(React, { ui, store, hooks, parts, records, volumes, 
       h('div', { className: 'pj-prompt' },
         h('div', { className: 'pj-prompt-head' },
           h('span', null, t('prompt.request') + '：'),
-          h(Dropdown, { label: t('prompt.request'), value: current.id, options: list.map(item => ({ value: item.id, label: item.label, hint: num(item.chars) })), onChange: setPicked }),
+          h(Dropdown, { label: t('prompt.request'), value: current.id, options: list.map(item => ({ value: item.id, label: messageText(item.label), hint: num(item.chars) })), onChange: setPicked }),
           h('span', { className: 'pj-muted' }, agoText(data.at))),
-        h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(current.chars) }) + (current.id === 'writer' && data.cache ? ' · ' + data.cache : '') + (current.model ? ' · ' + current.model : '')),
+        h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(current.chars) }) + (current.id === 'writer' && data.cache ? ' · ' + cacheText(data.cache) : '') + (current.model ? ' · ' + current.model : '')),
         !data.presetBound && current.id === 'writer' ? h(Notice, { tone: 'warn' }, t('prompt.noPreset')) : null,
         data.passthrough ? h(Notice, { tone: 'info' }, t('prompt.passthrough')) : data.reused ? h(Notice, { tone: 'info' }, t('prompt.reused')) : null,
         current.id === 'writer' && Array.isArray(data.notes) && data.notes.length
-          ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + note))) : null,
+          ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note)))) : null,
         h('div', { className: 'pj-tree' }, current.tree.map(node => h(parts.PromptNode, { key: node.id, node })))))
   }
 

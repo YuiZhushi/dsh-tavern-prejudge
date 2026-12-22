@@ -163,3 +163,29 @@ test('重新生成最新一卷：背景重壓，蓋掉手動修改', async () =>
   assert.match(host.state.modelCalls[1].messages[0].text, /【第 5 輪】/)
   assert.doesNotMatch(host.state.modelCalls[1].messages[0].text, /【第 6 輪】/)
 })
+
+test('摘要跑到一半正文被編輯：等前一次中止後，照新版本再切一次', async () => {
+  const { host, timeline, volumes } = setup({ llm: [{ text: '半成品', delay: 20 }, { text: '新版本的卷' }] })
+  const running = createVolumes(host, { settler: { settledInfo: () => ({ turn: 8, breakWhen: true }) }, settingsOf: () => mergeSettings({ user: { history: HISTORY } }).value })
+  const first = running.settled({ gameId: 'g', turn: 8, textVersion: 'v8' })
+  await new Promise(resolve => setTimeout(resolve, 5))
+  timeline[8].textVersion = 'v8-a'
+  const second = running.settled({ gameId: 'g', turn: 8, textVersion: 'v8-a' })
+  host.state.versionSignals.at(-1).controller.abort()
+  await Promise.all([first, second])
+  assert.equal(timeline[6].outputs['story-volumes'].volumes[0].text, '新版本的卷')
+  assert.ok(volumes)
+})
+
+test('存卷的那一輪正文被編輯：卷搬到新版本；重新生成那一輪就不搬', async () => {
+  const { finish, volumes, timeline } = setup()
+  await finish(8)
+  const value = timeline[6].outputs['story-volumes']
+  Object.assign(timeline[6], { textVersion: 'v6-a', outputs: null })
+  await volumes.timeline({ gameId: 'g', kind: 'edit' })
+  assert.deepEqual(timeline[6].outputs['story-volumes'], value)
+  await volumes.timeline({ gameId: 'g', kind: 'regenerate', turn: 6 })
+  Object.assign(timeline[6], { textVersion: 'v6-b', outputs: null })
+  await volumes.timeline({ gameId: 'g', kind: 'edit' })
+  assert.equal(timeline[6].outputs, null)
+})

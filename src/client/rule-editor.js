@@ -7,7 +7,7 @@
 // - 套用：有錯誤時停用；卡片在編輯期間被改過時三選一（重新讀取／先存成草稿／取消）。
 // - 關閉（✕ 或 Esc）：有還沒存的修改時三選一（存草稿／丟棄／取消）。
 // - 浮層寬度（視窗寬度 − 32px）不到 720px 時改成一排分頁（原文、樹、錯誤、預覽、試跑），存草稿和套用固定在底部；原文分頁頂端提示一次可以請工作台 Agent 改。
-import { t } from './strings.js'
+import { t, messageText } from './strings.js'
 import { checkRuleText, formatRuleText } from '../../lib/core/rule-text.js'
 import { nodeOfPath } from '../../lib/core/json-locate.js'
 import { starterText } from '../../lib/core/starters.js'
@@ -43,7 +43,7 @@ export function lineMarks(check) {
 
 /** 樹節點的標籤：鍵名、陣列項有 id／type 時帶上（例如「[0] route · fuzzy」）、容器的項數、基本值的內容。 */
 export function treeLabel(node, text) {
-  const key = node.key === null ? '（最上層）' : typeof node.key === 'number' ? '[' + node.key + ']' : node.key
+  const key = node.key === null ? t('editor.errors.root') : typeof node.key === 'number' ? '[' + node.key + ']' : node.key
   if (node.kind === 'object' || node.kind === 'array') {
     let extra = ''
     if (node.kind === 'object' && typeof node.key === 'number') {
@@ -79,7 +79,8 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
   const { Button, Tag, Notice, Frame, confirm } = ui
   const trial = createTryrunViews(React, { ui, store, parts, records })
 
-  const errorText = error => (error && error.message) || String(error)
+  const errorText = error => messageText((error && error.message) || String(error))
+  // 比對的是後端原本的訊息（還沒照介面語言轉）
   const isConflict = error => !!error && (error.code === 'PJ_CARD_CHANGED' || /卡片在編輯期間被改過了/.test(String(error.message || '')))
 
   /**
@@ -130,7 +131,7 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
     return h('ul', { className: 'pj-problems' }, items.map((item, index) => h('li', { key: index, className: 'pj-problem pj-tone-' + item.tone },
       h('button', { type: 'button', className: 'pj-problem-btn', onClick: () => onLine(item.line, item.path) },
         h('span', { className: 'pj-problem-path' }, (item.tone === 'error' ? '✖ ' : '⚠ ') + (item.path || t('editor.errors.root'))),
-        h('span', { className: 'pj-problem-msg' }, item.message),
+        h('span', { className: 'pj-problem-msg' }, messageText(item.message)),
         item.line ? h('span', { className: 'pj-muted pj-problem-line' }, t('editor.errors.line', { line: item.line })) : null))))
   }
 
@@ -259,7 +260,7 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
     const canApply = !!check && !checking && check.ok && !busy && !(scope === 'card' && rule && !rule.writable)
 
     const saveDraft = async () => {
-      if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: '規則原文太長（超過 240 K 字元），存不下' }); return false }
+      if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: t('editor.tooLongDraft') }); return false }
       setBusy(true)
       try {
         await store.action('rule/save-draft', { gameId, scope, text })
@@ -276,7 +277,7 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
 
     const apply = async () => {
       if (!canApply) return
-      if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: '規則原文太長（超過 240 K 字元），不能套用' }); return }
+      if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: t('editor.tooLongApply') }); return }
       setBusy(true)
       try {
         const result = await store.action('rule/apply', { gameId, scope, text, revision })

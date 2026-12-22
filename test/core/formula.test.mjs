@@ -2,7 +2,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseFormula, evaluate, evaluateItems, formulaRoots, formatPath, FUNCTION_NAMES } from '../../lib/core/formula.js'
+import { parseFormula, evaluate, evaluateRefs, evaluateItems, formulaRoots, formatPath, FUNCTION_NAMES } from '../../lib/core/formula.js'
 import { createScope } from '../../lib/core/scope.js'
 
 const MVU = {
@@ -176,4 +176,23 @@ test('函數表和規格一致', () => {
   const spec = ['count', 'sum', 'len', 'max', 'min', 'abs', 'floor', 'ceil', 'clamp', 'has', 'get', 'join', 'union', 'keys', 'range', 'slice',
     'round', 'hasAny', 'hasAll', 'find', 'findAll', 'pathOf', 'keyOf', 'cur', 'cap', 'sortBy', 'num', 'text', 'why', 'usedDefault']
   assert.deepEqual([...FUNCTION_NAMES].sort(), [...spec].sort())
+})
+
+test('「.」後面可以接數字開頭或純數字的鍵；小數照舊', () => {
+  const scope = createScope({ mvu: { 背包: { '3號鑰匙': { n: 1 }, 2: 5 } } })
+  for (const [text, value] of [['mvu.背包.3號鑰匙.n', 1], ["mvu.背包['3號鑰匙'].n", 1], ['mvu.背包.2', 5], ['mvu.背包.2 + 1.5', 6.5], ['1.5 * 2', 3]]) {
+    assert.equal(evaluate(parseFormula(text), scope), value, text)
+  }
+})
+
+test('數字是鍵還是清單位置，看那一層實際是物件還是清單', () => {
+  const scope = createScope({ mvu: { 表: { 2: { n: 5 }, 10: { n: 6 } }, 清單: ['a', 'b', 'c'] } })
+  for (const text of ['mvu.表.2.n', 'mvu.表[2].n', "mvu.表['2'].n"]) {
+    assert.equal(evaluate(parseFormula(text), scope), 5, text)
+    assert.equal(formatPath(evaluateRefs(parseFormula(text), scope).refs[0].path), 'mvu.表.2.n', text)
+  }
+  for (const text of ['mvu.清單.1', 'mvu.清單[1]', "mvu.清單['1']"]) {
+    assert.equal(evaluate(parseFormula(text), scope), 'b', text)
+    assert.equal(formatPath(evaluateRefs(parseFormula(text), scope).refs[0].path), 'mvu.清單[1]', text)
+  }
 })

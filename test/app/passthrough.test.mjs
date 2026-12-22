@@ -164,6 +164,17 @@ test('預覽關閉：照樣推進度和字數，但不帶原文', async () => {
   assert.ok(writing.every(item => item.data.text === null))
 })
 
+test('介面語言不影響送給模型的提示詞（M10b D4）', async () => {
+  const prompts = []
+  for (const language of ['hant', 'hans']) {
+    const { host, generate } = await started(plainCard, { pluginData: { v: 1, settings: { display: { language } } } })
+    await generate({ materials: materials() })
+    assert.ok(host.state.modelCalls.length >= 1)
+    prompts.push(JSON.stringify(host.state.modelCalls.map(call => [call.system, call.messages])))
+  }
+  assert.equal(prompts[0], prompts[1])
+})
+
 test('沒有前台模型、空回覆、模型錯誤、取消：丟給宿主', async () => {
   let ctx = await started(plainCard, { gameExtra: { foregroundModel: null } })
   await assert.rejects(ctx.generate({ materials: materials() }), error => error.code === 'PJ_MODEL_NOT_CONFIGURED')

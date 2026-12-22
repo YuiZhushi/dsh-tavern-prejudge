@@ -107,3 +107,17 @@ test('從聲明取出設定部分', () => {
   assert.deepEqual(cardSettingsOf(decl), { texts: { need: { must: '一定' } }, polish: { enabled: true }, timeouts: {} })
   assert.deepEqual(cardSettingsOf(null), {})
 })
+
+test('介面語言：預設 auto，只放用戶層，值只能是 auto／hant／hans', () => {
+  assert.equal(DEFAULT_SETTINGS.display.language, 'auto')
+  const user = mergeSettings({ user: { display: { language: 'hans' } } })
+  assert.equal(user.value.display.language, 'hans')
+  assert.equal(user.sources['display.language'], 'user')
+  const game = mergeSettings({ user: { display: { language: 'hans' } }, game: { display: { language: 'hant', turnSummary: false } } })
+  assert.equal(game.value.display.language, 'hans')
+  assert.equal(game.value.display.turnSummary, false)
+  assert.equal(game.warnings[0].path, 'display.language')
+  const wrong = mergeSettings({ user: { display: { language: 'en' } } })
+  assert.equal(wrong.value.display.language, 'auto')
+  assert.equal(wrong.warnings.length, 1)
+})

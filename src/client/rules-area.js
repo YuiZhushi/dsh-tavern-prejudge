@@ -3,7 +3,7 @@
 // - 有草稿時摘要上面多一行「有未生效的草稿」＋[繼續編輯] [丟棄草稿]。
 // - 「建立規則」先選起點（空白、簡單、複雜，設計 §10.2）再打開編輯器。
 // - 「試跑」到 M8b 才能按（架構 §7.6）。
-import { t, num } from './strings.js'
+import { t, num, messageText } from './strings.js'
 
 /** 「12/17 14:30」。 */
 export function draftTime(at) {
@@ -49,7 +49,7 @@ export function createRulesArea(React, { ui, store, hooks, editor }) {
     const title = (check.errors.length ? t('rules.status.error') + ' · ' + t('rules.draftErrors', { n: check.errors.length }) : '') +
       (check.warnings.length ? (check.errors.length ? ' · ' : '') + t('rules.status.warnCount', { n: check.warnings.length }) : '')
     return h(Collapsible, { title, className: 'pj-set-check pj-tone-' + (check.errors.length ? 'error' : 'warn') },
-      () => h('ul', { className: 'pj-notes' }, items.map((item, index) => h('li', { key: index }, (item.tone === 'error' ? '✕ ' : '⚠ ') + (item.path ? item.path + '：' : '') + item.message)),
+      () => h('ul', { className: 'pj-notes' }, items.map((item, index) => h('li', { key: index }, (item.tone === 'error' ? '✕ ' : '⚠ ') + (item.path ? item.path + '：' : '') + messageText(item.message))),
         check.more ? h('li', { className: 'pj-muted' }, t('set.rules.more', { n: check.more })) : null))
   }
 
@@ -132,7 +132,7 @@ export function createRulesArea(React, { ui, store, hooks, editor }) {
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text || ''); setMessage(t('set.copy.copied')) } else setMessage(t('set.copy.noClipboard'))
   }
 
-  const errorText = error => (error && error.message) || String(error)
+  const errorText = error => messageText((error && error.message) || String(error))
 
   /** 卡片頁的規則區（§8.3.2）。 */
   function CardRules({ gameId, onGoto }) {

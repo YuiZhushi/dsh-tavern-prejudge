@@ -1,14 +1,22 @@
 // 分層設定表單的欄位目錄（介面.md §8.2）：每一列設定是什麼控件、在哪個區塊、哪幾層能設。
 // 純資料和純函式，畫面（settings.js）和測試共用。鍵名、範圍和 lib/core/settings.js 一致。
 
-import { DEFAULT_SETTINGS, SETTING_LAYERS } from '../../lib/core/settings.js'
+import { DEFAULT_SETTINGS, SETTING_LAYERS, PATH_LAYERS } from '../../lib/core/settings.js'
 import { knownPlugin } from '../../lib/core/known-plugins.js'
 import { DEFAULT_TEXTS, TEXT_KEYS_NOT_ON_CARD } from '../../lib/core/texts.js'
 import { ADJUSTABLE_LIMITS } from '../../lib/core/limits.js'
+import { ownText, LANGUAGES } from './strings.js'
+
+// 這個檔案裡的名稱和說明都寫繁體，畫面顯示時用 ownText 照介面語言轉（介面.md §1.8）
 
 /** 層的先後（越後面越優先）：內建 < 插件（用戶） < 卡片 < 本局。 */
 export const LAYER_ORDER = ['builtin', 'user', 'card', 'game']
 export const LAYER_LABEL = { builtin: '內建', user: '插件', card: '卡片', game: '本局' }
+
+/** 層的名稱（照介面語言）。 */
+export function layerLabel(layer) {
+  return ownText(LAYER_LABEL[layer])
+}
 
 /** 區塊（照常用程度排，介面 §8.2.1）。advanced 的區塊預設收合並標「進階」。 */
 export const GROUPS = [
@@ -137,6 +145,11 @@ const SWITCH_FIELDS = [
   { path: 'display.fullRecord', label: '查看完整裁定紀錄（含暗骰）', group: 'display', hint: '關閉時暗骰和隱藏數值會遮住。' },
 ]
 
+// 分段選擇：選項文字在字串表 set.language.*
+const CHOICE_FIELDS = [
+  { path: 'display.language', label: '介面語言', group: 'display', options: LANGUAGES, optionKey: 'set.language.', hint: '自動：照瀏覽器語言，台灣、香港、澳門用繁體，其他用簡體。只改插件的畫面，不影響正文和送給模型的提示詞。' },
+]
+
 const MODEL_FIELDS = [
   { path: 'models.judge', label: '判定模型', follow: 'background' },
   { path: 'models.polish', label: '潤飾模型', follow: 'background' },
@@ -151,16 +164,23 @@ function topOf(path) {
 /** 全部欄位（固定的；放行表和預設條目是依資料動態產生，見 sectionFields、presetFields）。 */
 export const FIELDS = [
   ...MODEL_FIELDS,
+  ...CHOICE_FIELDS.map(field => ({ ...field, kind: 'choice' })),
   ...SWITCH_FIELDS.map(field => ({ ...field, kind: 'switch' })),
   ...NUMBER_FIELDS.map(field => ({ ...field, kind: 'number' })),
   ...LIMIT_FIELDS.map(field => ({ ...field, kind: 'number' })),
   ...textFields(),
-].map(field => ({ layers: SETTING_LAYERS[topOf(field.path)], ...field }))
+].map(field => ({ layers: PATH_LAYERS[field.path] || SETTING_LAYERS[topOf(field.path)], ...field }))
 
-/** 設定路徑的名稱（設定表單用的那個）；找不到時就是路徑本身。 */
+/** 顯示用的欄位：名稱、說明、單位照介面語言（預設條目的名稱是使用者的，不轉）。 */
+export function shownField(field) {
+  if (field.kind === 'preset') return field
+  return { ...field, label: ownText(field.label), ...(field.hint ? { hint: ownText(field.hint) } : {}), ...(field.unit ? { unit: ownText(field.unit) } : {}) }
+}
+
+/** 設定路徑的名稱（設定表單用的那個，照介面語言）；找不到時就是路徑本身。 */
 export function textLabel(path) {
   const field = FIELDS.find(item => item.path === path)
-  return field ? field.label : path
+  return field ? ownText(field.label) : path
 }
 
 /** 這一層能設這個欄位嗎。 */
@@ -211,11 +231,12 @@ export function countSet(values, fields) {
   return fields.filter(field => layerHas(values, field.path)).length
 }
 
-/** 搜尋：標籤、路徑、說明、單位，和畫面另外畫的文字（extra，例如框下的快取提示）裡有就算。 */
+/** 搜尋（繁體、畫面上的字都比對得到）：標籤、路徑、說明、單位，和畫面另外畫的文字（extra，例如框下的快取提示）裡有就算。 */
 export function matches(field, query, extra = []) {
   const q = String(query || '').trim().toLowerCase()
   if (!q) return true
-  return [field.label, field.path, field.hint || '', field.unit || '', ...extra].some(text => String(text).toLowerCase().includes(q))
+  const shown = shownField(field)
+  return [field.label, shown.label, field.path, field.hint || '', shown.hint || '', shown.unit || '', ...extra].some(text => String(text).toLowerCase().includes(q))
 }
 
 /**
@@ -258,7 +279,7 @@ export function modelFromKey(key) {
 /** 數字輸入：解析並檢查範圍。回傳 { ok, value, message }。 */
 export function parseNumber(text, field) {
   const value = Number(String(text).replace(/,/g, '').trim())
-  if (String(text).trim() === '' || !Number.isFinite(value)) return { ok: false, message: '要填數字' }
-  if (value < field.min || value > field.max) return { ok: false, message: '要在 ' + field.min + '～' + field.max + ' 之間' }
+  if (String(text).trim() === '' || !Number.isFinite(value)) return { ok: false, message: ownText('要填數字') }
+  if (value < field.min || value > field.max) return { ok: false, message: ownText('要在 ' + field.min + '～' + field.max + ' 之間') }
   return { ok: true, value }
 }

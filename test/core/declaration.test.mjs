@@ -292,10 +292,16 @@ test('env：世界書、隱藏屬性、dsh.rules、初始變量', () => {
   assert.equal(yaml.notices.length, 1)
 })
 
-test('readInitvar：開場白優先，其次 [initvar] 條目；不是 JSON 時標成 unparsed', () => {
+test('readInitvar：讀法和宿主一致（開場白優先、每條 [initvar] 合併、程式碼框、YAML）', () => {
   assert.deepEqual(readInitvar({ first_mes: '開場<initvar>{"a":1}</initvar>' }), { kind: 'json', value: { a: 1 } })
   assert.deepEqual(readInitvar({ first_mes: '沒有', character_book: { entries: [{ comment: '[initvar]初始', content: '{"b":2}' }] } }), { kind: 'json', value: { b: 2 } })
-  assert.deepEqual(readInitvar({ first_mes: '<initvar>a: 1</initvar>' }), { kind: 'unparsed' })
+  assert.deepEqual(readInitvar({ first_mes: '<initvar>a: 1</initvar>' }), { kind: 'json', value: { a: 1 } })
+  assert.deepEqual(readInitvar({ first_mes: '開場<initvar>\n```yaml\n阿青:\n  信任: 40\n```\n</initvar>', character_book: { entries: [{ comment: '[initvar]', content: '{"b":2}' }] } }), { kind: 'json', value: { 阿青: { 信任: 40 } } })
+  const book = (...entries) => ({ first_mes: '', character_book: { entries: entries.map(([comment, content]) => ({ comment, content })) } })
+  assert.deepEqual(readInitvar(book(['[initvar]一', '{"a":1,"b":{"x":1}}'], ['[InitVar]二', '<initvar>\nb:\n  y: 2\n</initvar>'], ['說明 [initvar]', 'c: 3'])), { kind: 'json', value: { a: 1, b: { y: 2 } } })
+  assert.deepEqual(readInitvar(book(['[initvar]一', 'a: 1'], ['[initvar]二', '<% if (x) { %>b: 1<% } %>'])), { kind: 'unparsed', value: { a: 1 } })
+  assert.deepEqual(readInitvar({ first_mes: '<initvar>a: &x 1</initvar>' }), { kind: 'unparsed', value: {} })
+  assert.deepEqual(readInitvar({ first_mes: '<initvar>- 1</initvar>' }), { kind: 'unparsed', value: {} })
   assert.equal(readInitvar({}), null)
 })
 
@@ -392,4 +398,25 @@ test('settle：警告初始變量裡沒有的路徑、沒有 change 會改到的
   assert.ok(messages.some(text => /初始變量裡找不到「時間」/.test(text)))
   assert.ok(messages.some(text => /「天氣」沒有 change 會改到/.test(text)))
   assert.ok(!messages.some(text => /「阿青\.信任」沒有 change/.test(text)))
+})
+
+test('試算：change、公式、@{…} 裡寫死的路徑找不到就提醒；可新增的容器底下不提醒', () => {
+  const initvar = { kind: 'json', value: { 主角: { 體力: 5, 錢: null }, 背包: { $meta: { extensible: true }, 小刀: { 耐久: 1 } }, 清單: ['$__META_EXTENSIBLE__$'], '3號門': { 開: false } } }
+  const load = steps => loadDeclaration({ format: 'dsh-prejudge', version: 1, stages: [{ id: 'go', type: 'program', steps }] }, { hasMvu: true, initvar })
+    .warnings.filter(item => /初始變量裡找不到/.test(item.message)).map(item => item.path + '：' + item.message)
+  assert.deepEqual(load([
+    { change: 'mvu.主角.體刀', add: 1 },
+    { let: 'a', value: '@{mvu.主角.體刀 + mvuStart.主角.體立 + mvu.主角.體刀}' },
+    { event: '門：@{mvu.4號門.開}' },
+  ]), [
+    'stages[0].steps[0].change：初始變量裡找不到「mvu.主角.體刀」',
+    'stages[0].steps[1].value：初始變量裡找不到「mvu.主角.體刀」',
+    'stages[0].steps[1].value：初始變量裡找不到「mvuStart.主角.體立」',
+    "stages[0].steps[2].event：初始變量裡找不到「mvu.4號門.開」",
+  ])
+  assert.deepEqual(load([
+    { change: 'mvu.3號門.開', set: true },
+    { change: 'mvu.背包.藥草.數量', set: 1 },
+    { event: '@{mvu.背包.小刀.附魔}@{mvu.清單[0].名稱}@{mvu.主角.錢.金幣}@{mvu.主角.體力}' },
+  ]), [])
 })

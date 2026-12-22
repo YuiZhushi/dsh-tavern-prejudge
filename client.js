@@ -10,10 +10,615 @@ window.__ModuleLoader__.load({
 
       return { PLUGIN_ID }
     })()
+    // ---- src/client/strings-hans.js ----
+    const __m_src_client_strings_hans = (() => {
+      // 介面文字的簡體版（介面.md §1.8）：用詞照 DSH（設定→设置、呼叫→调用、快取→缓存、潤飾→润色…）。
+      // 鍵和 {名稱} 要和 strings.js 完全一樣，由 test/core/hans.test.mjs 檢查；改了繁體的句子，這裡也要一起改。
+
+      const STRINGS_HANS = {
+        'plugin.title': '正文前裁定',
+
+        // 狀態一行（A1、面板頂端）
+        'mode.active': '● 裁定中 · 卡片规则',
+        'mode.activeCopy': '● 裁定中 · 本局改版规则',
+        'mode.passthrough.none': '○ 直通（卡片没有声明）',
+        'mode.passthrough.error': '○ 直通（声明有错）',
+        'mode.passthrough.newer': '○ 直通（需要更新插件）',
+        'mode.passthrough.manual': '○ 直通（本局手动）',
+        'mode.warnings': ' · {n} 个警告',
+        'mode.missed': '⚠ 上一轮没经过本插件',
+        'damper.alert': '⚠ 叙事阻尼器开着',
+        'damper.hint': '这张卡由本插件裁定，阻尼器在本插件下不会影响正文，但每轮仍会调用一次模型、照样扣费，建议到「插件 › 叙事阻尼器」关掉。本插件不会自动关它。',
+        'mode.missedHint': '上一轮正文不是本插件写的，可能被其他插件或本局生成设置接管。下一轮正常经过本插件时，这条提醒会自己消失。',
+        'mode.notDefault': '本插件目前不是默认正文生成器',
+        'status.openPanel': '面板 ›',
+        'status.generating': '生成中：阶段 {done}/{count}',
+        'status.generatingWrite': '生成中：写作',
+        'status.generatingThink': '生成中：模型思考中',
+        'status.generatingPrepare': '生成中：准备材料',
+        'status.generatingPolish': '生成中：润色大纲',
+        'status.last': '上一轮：{summary}',
+        'status.lastNone': '上一轮没有裁定记录',
+
+        // 摘要
+        'summary.normal': '正常',
+        'summary.reused': '沿用',
+        'summary.fallback': 'fallback',
+        'summary.passthrough': '直通',
+        'summary.running': '裁定中',
+        'summary.events': '{n} 个事件',
+        'summary.changes': '改了 {n} 个变量',
+        'summary.stages': '{n} 个阶段',
+        'summary.calls': '调用 {n} 次',
+        'summary.seconds': '{n} 秒',
+        'summary.rejudge': '第 {n} 次裁定',
+        'summary.settling': '变量结算中',
+
+        // A2
+        'progress.preparing': '◐ 准备材料中…',
+        'progress.ruling': '◐ 裁定中 · 阶段 {index}/{count}：{name}',
+        'progress.rulingType.fuzzy': '模糊',
+        'progress.rulingType.program': '程序',
+        'progress.batch': '第 {no} 批',
+        'progress.polish': '◐ 润色大纲中…',
+        'progress.writing': '✎ 写作中 · 已写 {chars} 字',
+        'progress.thinking': '✎ 模型思考中…（思考完才开始写正文）',
+        'progress.seconds': '{n} 秒',
+        'progress.view': '预览高度',
+        'progress.view.one': '一行',
+        'progress.view.three': '三行',
+        'progress.view.full': '完整',
+
+        // A5
+        'action.rejudge': '重新裁定',
+
+        // A3
+        'turn.title': '本轮裁定',
+        'turn.detail': '详细 ›',
+        'turn.changes': '变量变化',
+        'turn.events': '事件',
+
+        // 事件
+        'need.must': '必须',
+        'need.may': '可略过',
+        'need.never': '禁止',
+        'need.end': '停止点',
+
+        // 變量變化
+        'change.new': '（新增）',
+        'change.delete': '（删除）',
+        'change.transient': '（新增又删除）',
+        'change.push': '（加一项）',
+        'change.reverted': '已改回（书记改成 {value}）',
+        'change.revertedOnly': '书记改了，已改回',
+        'change.rejected': '被拒绝',
+        'change.deferred': '第 {turn} 轮补上',
+        'change.none': '这一轮没有改动变量',
+        'change.empty': '（空）',
+
+        // fallback
+        'fallback.title': '裁定出错，已改走自然续写',
+        'fallback.where': '出错位置：{where}',
+        'fallback.code': '错误：{code} {message}',
+
+        // 遮蔽
+        'mask.note': '已遮住，可在设置里打开',
+
+        // 面板
+        'panel.tab.records': '记录',
+        'panel.section.ruling': '裁定',
+        'panel.section.prompt': '提示词',
+        'panel.notFound': '找不到第 {turn} 轮（可能已回退）',
+
+        // 紀錄 › 裁定
+        'records.prev': '上一轮',
+        'records.next': '下一轮',
+        'records.latest': '回到最新',
+        'records.turn': '第 {turn} 轮',
+        'records.turnRunning': '生成中的这一轮',
+        'records.empty': '这局还没有裁定记录。送出第一轮后，这里会显示每轮怎么判的。',
+        'records.none.passthrough': '这一轮没有裁定（直通，或由酒馆原生生成器写的）。',
+        'records.none.gone': '这一轮已不在剧情里（可能已回退），记录已作废。',
+        'records.none.waiting': '这一轮还在结算或等待补写，稍后就会出现记录。',
+        'records.error': '读不到第 {turn} 轮的记录',
+        'records.loadError': '读不到记录',
+        'records.events': '事件（{n}）',
+        'records.stages': '阶段（{n}）',
+        'records.outline': '大纲',
+        'records.suggestion': '写作建议',
+        'records.changes': '变量变化（{n}）',
+        'records.frontstage': '写作用的材料',
+        'records.notes': '提醒（{n}）',
+        'records.noEvents': '这一轮没有事件',
+        'records.input': '「{input}」',
+        'records.noInput': '（没有玩家输入）',
+        'records.runningHint': '裁定中，已完成的阶段会一个个出现；事件和大纲裁定完才有。',
+        'records.writingHint': '裁定完成，正在写正文；结算后会换成完整记录。',
+        'records.stageSkipped': '没有执行（{why}）',
+        'records.skip.when': '条件不成立',
+        'records.skip.stopped': '前面停止了',
+        'records.stageFailed': '在这个阶段出错',
+        'records.stageRunning': '进行中',
+        'records.type.fuzzy': '模糊',
+        'records.type.program': '程序',
+        'records.usedDefault': '（使用默认答案）',
+        'records.deferredTo': '这一轮的变量变化顺延到第 {turn} 轮才写进去。',
+
+        // 階段詳情
+        'detail.close': '关闭',
+        'detail.stage': '阶段 {index}：{name}（{type}）',
+        'detail.answer': '答案：{value}',
+        'detail.reason': '理由：{value}',
+        'detail.problem': '用了默认答案：{value}',
+        'detail.batch': '第 {no} 批 · 模型 {model}',
+        'detail.prompt': '题目原文（第 {no} 批）',
+        'detail.raw': '模型原始回复',
+        'detail.rawOnlyLatest': '模型原始回复只保留最新一轮。',
+        'detail.rawAttempt': '第 {n} 次 · {ms} 毫秒',
+        'detail.rawError': '失败：{error}',
+        'detail.trace': '执行的步骤（{n}）',
+        'detail.results': '设置的值',
+        'detail.rolls': '掷骰',
+        'detail.changes': '改了哪些值',
+        'detail.noChanges': '这个阶段没有改值',
+        'detail.roll': '🎲 {dice} = {total}',
+        'detail.secret': '（暗骰）',
+
+        // 紀錄 › 提示詞
+        'prompt.request': '请求',
+        'prompt.total': '合计 {chars} 字',
+        'prompt.empty': '还没有送出过请求。重启 DSH 后，要等下一轮生成才会有。',
+        'prompt.generating': '生成中，送出后更新',
+        'prompt.passthrough': '直通轮没有裁定和润色请求',
+        'prompt.reused': '这一轮沿用之前的裁定，没有送出判定和润色请求',
+        'prompt.noPreset': '没有绑定酒馆预设，只用插件写作规范',
+        'prompt.cached': '缓存 ✓',
+        'prompt.uncached': '每轮重算',
+        'prompt.chars': '{n} 字',
+        'prompt.region': '区段原文',
+        'prompt.ago': '{n} 分钟前',
+        'prompt.justNow': '刚刚',
+
+        // 紀錄 › 前情、A4（介面 §8.1.2、§8.5.4）
+        'panel.section.volumes': '前情',
+        'vol.window': '原文窗口：第 {from}～{to} 轮 · 约 {tokens} tokens',
+        'vol.windowEmpty': '原文窗口：还没有写完的轮',
+        'vol.untilLow': '距下次可切卷还差约 {n} tokens',
+        'vol.betweenLowHigh': '可以切卷了：等段落结束（卡片的断点），最晚再约 {n} tokens 一定切',
+        'vol.overHigh': '已到上限：下一轮结算完会切卷',
+        'vol.tip': '建议把酒馆的自动压缩设成手动，历史压缩交给本插件',
+        'vol.tipDetail': '酒馆自己的自动压缩（按轮数或百分比）会在后台另外压一份本插件读不到的摘要，重复花额度。到酒馆的「生成设置 › 上下文压缩」改成手动；书记、舞台成员自己的压缩不受影响。插件读不到这个设置，所以这行提示一直都在。',
+        'vol.overviewTitle': '《前情总览》 · {tokens} tokens · 涵盖第 {from}～{to} 轮',
+        'vol.volumeTitle': '第 {no} 卷 · 第 {from}～{to} 轮 · {tokens} tokens',
+        'vol.edited': '已手动修改',
+        'vol.editing': '编辑中',
+        'vol.edit': '编辑',
+        'vol.copy': '复制',
+        'vol.edit.tokens': '约 {n} tokens（原本 {before}）',
+        'vol.edit.cacheNote': '保存后，下一轮送出时从「③ 前情」开始的缓存会失效，那一轮的费用会比平常高。',
+        'vol.edit.busy': '正在整理摘要，稍后再改',
+        'vol.milestones': '里程碑与伏笔',
+        'vol.context': '剧情脉络',
+        'vol.empty': '原文还不到 {low} tokens，还没有分卷。',
+        'vol.inactive': '这局不是用本插件写的，没有分卷。',
+        'vol.newer': '前情摘要来自较新版的本插件，这一版不读，请更新插件。',
+        'vol.stopped': '摘要连续 {n} 轮失败，已停止自动重试，原文窗口暂时加长（最多到上限的 1.375 倍）。最后一次：{message}',
+        'vol.failed': '上一次摘要失败（连续 {n} 次），下一轮结算完会再试：{message}',
+        'vol.dropped': '原文窗口超过上限：第 {from}～{to} 轮没有摘要，已不在提示词里。',
+        'vol.retry': '重新生成摘要',
+        'vol.job.cut': '正在压缩第 {no} 卷…',
+        'vol.job.merge': '正在整理《前情总览》…',
+        'vol.job.regenerate': '正在重新生成第 {no} 卷…',
+        'vol.total': '摘要总量：{tokens} / {max} tokens · {n} / {maxVolumes} 卷',
+        'vol.regen.menu': '重新生成最新一卷',
+        'vol.regen.title': '重新生成第 {no} 卷摘要？',
+        'vol.regen.body': '会调用摘要模型（花额度），并盖掉这一卷的手动修改。',
+        'vol.regen.go': '重新生成',
+        'vol.divider': '── 第 {no} 卷结束 · 第 {from}～{to} 轮 ──',
+        'vol.dividerSummary': '摘要',
+        'vol.openInPanel': '在面板中查看',
+
+        // 設定分頁（B2～B4，介面 §8.2、§8.3.3）
+        'plugin.summary': '依卡片声明在写正文前完成判定，再交给写作模型。',
+        'panel.tab.template': '模板',
+        'tpl.request': '请求',
+        'tpl.view': '查看',
+        'tpl.full': '完整',
+        'tpl.tree': '结构',
+        'tpl.copyAll': '复制全部',
+        'tpl.writer': '写作',
+        'tpl.judge': '判定',
+        'tpl.polish': '润色',
+        'tpl.summary': '分卷摘要',
+        'tpl.intro': '这一局目前生效的模板；〔 〕是每轮才填入的数据。',
+        'tpl.introPassthrough': '这一局目前是直通，写作照直通的样子组；〔 〕是每轮才填入的数据。',
+        'tpl.from': '来自 {layer} · 改',
+        'panel.tab.game': '本局',
+        'panel.tab.card': '卡片',
+        'panel.tab.plugin': '插件',
+        'set.title.game': '本局设置',
+        'set.title.card': '卡片设置',
+        'set.title.user': '插件设置',
+        'set.intro.game': '只影响这一局，优先于卡片和插件设置。',
+        'set.intro.card': '写进卡库里这张卡的工作版，用这张卡的每一局都会用到（本局有设置的除外）。',
+        'set.intro.user': '所有游戏的默认值；卡片和本局有设置时以它们为准。',
+        'set.outside': '进入一局游戏后才能设置这一层。',
+        'set.search': '搜索设置',
+        'set.mine': '只看这一层设过的',
+        'set.mineEmpty': '这一层还没有设置任何项目，全部跟随下一层',
+        'set.searchEmpty': '没有符合的设置。',
+        'set.from': '来自 {layer}',
+        'set.overridden': '{layer}已改成{value}，这里的值在这局不生效。',
+        'set.goto': '前往{layer}',
+        'set.clear': '清除这一层',
+        'set.count': '{layer}设了 {n} 项',
+        'set.advanced': '高级',
+        'set.saved': '已保存',
+        'set.busy': '这一轮正在生成，修改从下一轮开始生效',
+        'set.readOnly': '设置数据读取有问题，暂时不能修改；用的是内置值。',
+        'set.cardChanged': '卡片刚被改过',
+        'set.reload': '重新读取',
+        'set.on': '开',
+        'set.off': '关',
+        'set.minus': '减少',
+        'set.plus': '增加',
+        'set.range': '范围 {min}～{max}',
+        'set.language.auto': '自动',
+        'set.language.hant': '繁體',
+        'set.language.hans': '简体',
+        'set.chars': '约 {n} 字',
+        'set.cache.system': '改这里会让 system 的缓存失效',
+        'set.cache.lead': '改这里会让 ①② 和之后的缓存失效',
+        'set.cache.prologue': '改这里会让前情和之后的缓存失效',
+        'set.model.followBackground': '跟随后台模型',
+        'set.model.followForeground': '跟随前台模型',
+        'set.model.current': '（目前：{model}）',
+        'set.model.missing': '已不在清单中',
+        'set.model.outside': '进入游戏后才能选模型',
+        'set.effort.label': '{name}的推理强度',
+        'set.effort.default': '模型默认',
+        'set.effort.follow': '跟着上面的模型',
+        'set.effort.recommended': '推荐',
+        'set.effort.none': '这个模型不能调推理强度',
+        'set.effort.unavailable': '这个 DSH 版本没提供推理强度清单',
+        'set.effort.error': '读取推理强度失败：{message}',
+        'set.preset.none': '这局没有绑定酒馆预设',
+        'set.preset.bound': '预设条目　绑定的预设：「{name}」。开关只影响本插件的写作请求，不改预设本身。',
+        'set.preset.ejs': '已略过：含 EJS',
+        'set.preset.volatile': '内容每轮会变，每轮都会打断缓存',
+        'set.sections.none': '上面是一直列出的已知插件；其他插件还没检测到（重启后要先玩一轮才列得出来）。',
+        'set.sections.found': '上面是一直列出的已知插件；另外检测到 {n} 个插件有段落。',
+        'set.sections.writer': '写作',
+        'set.sections.polish': '润色',
+        'set.sections.judge': '判定',
+        'set.sections.follow': '跟随',
+        'set.sections.allow': '放行',
+        'set.sections.block': '屏蔽',
+        'set.sections.placement': '放在',
+        'set.sections.external': '外部段落区',
+        'set.sections.preset': '预设区',
+        'set.sections.playerBlock': '你屏蔽了「判定」，作者的材料{names}用到它，用到这些材料的题目会少一份材料',
+        'set.limits.warning': '调高会让一轮更久、更花额度，大纲也可能长到写不完；调低可能让原本正常的卡出错。作者在调高的设置下写的卡，分享后在默认设置下可能跑不动。',
+        'set.limits.adjusted': '已调整',
+        'set.history.order': '三个数字要符合：保留原文 < 防抖下限 < 强制上限。',
+        'set.card.noDeclaration': '这张卡没有裁定声明，卡片层的设置要写在声明里；可以先在上面创建规则。',
+        'set.card.notLibrary': '读不到卡库里这张卡（可能已删除），卡片设置暂时不能修改。',
+        'set.card.unused': '卡片的声明有错，这一局没有采用卡片设置；修好声明后才会生效。',
+        'set.card.write': '卡片设置写回卡库的工作版，用这张卡的其他局下一轮也会用到。',
+        'set.rules.gameTitle': '本局规则',
+        'set.rules.cardTitle': '卡片规则',
+        'set.rules.copyInUse': '这一局用的是本局副本，卡片规则的改动不会影响这一局。',
+        'set.rules.noDeclaration': '没有声明',
+        'set.rules.ok': '规则有效',
+        'set.rules.errors': '{n} 个错误',
+        'set.rules.warnings': ' · {n} 个警告',
+        'set.rules.more': '另外还有 {n} 项没列出',
+        'set.copy.followCard': '跟着卡片。',
+        'set.copy.hint': '改写本局规则会复制卡片目前的规则给这一局用，卡片之后改版也不影响这一局。只复制规则，不复制卡片设置。',
+        'set.copy.create': '改写本局规则',
+        'set.copy.created': '已创建本局副本。',
+        'set.copy.noCard': '规则来源：卡片没有声明',
+        'set.copy.source': '本局副本 · 第 {turn} 轮创建',
+        'set.copy.stale': '创建副本后卡片规则改过了',
+        'set.copy.rebuild': '用卡片最新版重建',
+        'set.copy.rebuildTitle': '用卡片最新版重建本局副本？',
+        'set.copy.rebuildBody': '目前的本局副本会被卡片最新的规则取代，从下一轮开始生效。',
+        'set.copy.rebuilt': '已用卡片最新版重建。',
+        'set.copy.restore': '还原为跟着卡片',
+        'set.copy.restoreTitle': '删除本局副本？',
+        'set.copy.restoreBody': '这一局之后改回跟随卡片的规则，本局副本会删掉，不能恢复。',
+        'set.copy.restored': '已还原为跟着卡片。',
+        'set.copy.json': '复制 JSON',
+        'set.copy.copied': '已复制到剪贴板。',
+        'diag.copy': '复制诊断信息',
+        'diag.copied': '已复制诊断信息（插件与宿主接口版本、这局最近 200 条事件；不含正文、提示词、玩家输入）。反馈问题时贴给作者即可。',
+        'set.copy.noClipboard': '这个浏览器不能写入剪贴板。',
+        'set.passthrough': '直通模式（这局暂停裁定）',
+        'set.defaults.unavailable': '无法使用：{reason}',
+        'set.defaults.regexOn': '宿主正则已开启。',
+        'set.defaults.regexOff': '宿主正则已关闭。',
+        'set.defaults.title': '正文由谁写',
+        'set.defaults.plugin': '本插件',
+        'set.defaults.native': '酒馆原生',
+        'set.defaults.note': '选「本插件」时，先依卡片声明裁定，再写正文；卡片没有声明时直接写。',
+
+        // 共用
+        'rules.status.ok': '有效',
+        'rules.status.warn': '有警告',
+        'rules.status.error': '有错误',
+        'rules.status.errorHint': '本卡暂时以直通模式运行',
+        'rules.status.warnCount': '{n} 个警告',
+        'rules.counts': '{stages} 个阶段 · {materials} 份材料 · 润色{polish}',
+        'rules.polishOn': '开',
+        'rules.polishOff': '关',
+        'rules.estimate': '预估每轮至少 {n} 次模糊调用，最慢约 {s} 秒',
+        'rules.estimateNone': '没有模糊阶段，不调用判定模型',
+        'rules.type.fuzzy': '模糊',
+        'rules.type.program': '程序',
+        'rules.type.unknown': '类型不明',
+        'rules.count.fuzzy': '{n} 题',
+        'rules.count.program': '{n} 步',
+        'rules.when': '有条件',
+        'rules.outline': '大纲：{outline} · 分卷断点：{breakWhen}',
+        'rules.outline.builtin': '默认模板',
+        'rules.outline.custom': '自定义模板',
+        'rules.noStages': '还没有任何阶段',
+        'rules.busy': '这一轮正在生成，修改从下一轮开始生效。',
+        'rules.edit.card': '编辑卡片规则',
+        'rules.edit.game': '编辑本局规则',
+        'rules.tryrun': '试跑',
+        'rules.json': '复制 JSON',
+        'rules.delete': '删除卡片规则',
+        'rules.deleteTitle': '删除这张卡的裁定规则？',
+        'rules.deleteBody': '卡片页下面的设置也会一起删掉。这张卡之后改走直通；可以用酒馆的「恢复人物卡」还原成导入时的版本。',
+        'rules.deleted': '已删除卡片规则，之后改走直通。',
+        'rules.create': '创建规则',
+        'rules.createGame': '创建本局规则',
+        'rules.createGameHint': '只用在这一局，不改卡片',
+        'rules.noDeclaration': '这张卡没有裁定声明，目前以直通模式运行。',
+        'rules.workbenchHint': '也可以在 DSH 的卡片工作台请 Agent 帮你写。',
+        'rules.copyInUse': '这局使用本局副本，卡片规则在这局不生效，改了会影响之后开的新局。',
+        'rules.gotoGame': '前往本局',
+        'rules.notLibrary': '读不到卡库里这张卡（可能已删除），卡片规则暂时不能修改。',
+        'rules.draft': '有未生效的草稿：{state} · {at} 存',
+        'rules.draftOk': '没有错误',
+        'rules.draftErrors': '{n} 个错误',
+        'rules.draftContinue': '继续编辑',
+        'rules.draftDiscard': '丢弃草稿',
+        'rules.draftDiscardTitle': '丢弃草稿？',
+        'rules.draftDiscardBody': '草稿里还没应用的修改会删掉，不能恢复。',
+        'rules.openWhich': '要打开哪一份？',
+        'rules.openWhichBody': '这份规则有一份还没应用的草稿。',
+        'rules.openActive': '生效中的规则',
+        'rules.openDraft': '草稿',
+        'rules.start.title': '从哪里开始？',
+        'rules.start.blank': '空白',
+        'rules.start.blankHint': '只有基本字段，自己从头写',
+        'rules.start.simple': '简单',
+        'rules.start.simpleHint': '市集讨价还价：两个模糊判定＋一个程序判定',
+        'rules.start.complex': '复杂',
+        'rules.start.complexHint': '森林采集：各种题型、步骤、材料都用到',
+        'rules.start.go': '开始编辑',
+        'editor.title.card': '编辑卡片规则',
+        'editor.title.game': '编辑本局规则',
+        'editor.title.createCard': '创建卡片规则',
+        'editor.title.createGame': '创建本局规则',
+        'editor.title.draft': '（草稿）',
+        'editor.state.dirty': '有未存的修改',
+        'editor.state.draft': '已存草稿',
+        'editor.state.applied': '已应用',
+        'editor.state.same': '和生效中相同',
+        'editor.format': '格式化',
+        'editor.formatFail': '原文有语法错误，不能格式化',
+        'editor.saveDraft': '存草稿',
+        'editor.apply': '应用',
+        'editor.applyBlocked': '先修好 {n} 个错误',
+        'editor.tooLongDraft': '规则原文太长（超过 240 K 字符），存不下',
+        'editor.tooLongApply': '规则原文太长（超过 240 K 字符），不能应用',
+        'editor.applied': '已应用，从下一轮开始生效。',
+        'editor.draftSaved': '已存成草稿。',
+        'editor.expand': '放大',
+        'editor.shrink': '还原',
+        'editor.tab.source': '原文',
+        'editor.tab.tree': 'JSON 树',
+        'editor.tab.errors': '错误',
+        'editor.tab.errorsCount': '错误 {n}',
+        'editor.tab.preview': '预览',
+        'editor.tab.tryrun': '试跑',
+        'editor.status.pos': '第 {line} 行 · 第 {col} 列',
+        'editor.status.counts': '✖ {errors} 个错误 · ⚠ {warnings} 个警告',
+        'editor.status.checking': '检查中…',
+        'editor.status.done': '检查完毕',
+        'editor.copyNote': '这局用本局副本，这里改的是卡片，对这局没有影响。',
+        'editor.busy': '这一轮正在生成，应用后从下一轮开始生效。',
+        'editor.narrowHint': '也可以在 DSH 卡片工作台请 Agent 帮你改。',
+        'editor.tree.search': '搜索键或值',
+        'editor.tree.stale': '原文目前有语法错误，下面是上一次的结果。',
+        'editor.tree.empty': '原文还解析不了，没有可以显示的结构。',
+        'editor.tree.noMatch': '找不到符合的键或值。',
+        'editor.errors.none': '没有错误也没有警告。',
+        'editor.errors.line': '第 {line} 行 ›',
+        'editor.errors.root': '（最上层）',
+        'editor.close': '关闭',
+        'editor.closeTitle': '有还没存的修改',
+        'editor.closeBody': '关掉编辑器前要怎么处理这些修改？',
+        'editor.closeDraft': '存草稿',
+        'editor.closeDiscard': '丢弃',
+        'editor.conflictTitle': '卡片在编辑期间被改过了',
+        'editor.conflictBody': '有人（或别的插件）改过这张卡。重新读取会丢掉这里的修改；也可以先存成草稿，之后再对照着改。',
+        'editor.conflictReload': '重新读取（丢掉我的修改）',
+        'editor.conflictDraft': '先存成草稿',
+        'editor.loadFail': '读不到规则：{message}',
+        // ---- 預覽、試跑（介面 §8.4.2、§8.4.3，M8b） ----
+        'tryrun.preview.pick': '预览',
+        'tryrun.preview.material': '{from}『{name}』',
+        'tryrun.preview.outline': '大纲模板',
+        'tryrun.preview.outlineDefault': '大纲模板（默认）',
+        'tryrun.preview.frontstage': 'frontstage {which}',
+        'tryrun.preview.none': '规则里没有可以预览的材料、大纲模板或 frontstage。',
+        'tryrun.preview.blocked': '原文有错误，修好后才会更新预览。',
+        'tryrun.preview.fromTrial': '阶段结果来自最近一次试跑',
+        'tryrun.preview.noTrial': '还没试跑，阶段结果显示占位',
+        'tryrun.preview.masked': '隐藏数值已遮住（插件设置可改成查看完整裁定记录）',
+        'tryrun.preview.failed': '算不出来：{message}',
+        'tryrun.preview.empty': '（空的）',
+        'tryrun.state.turn': '用的状态：第 {n} 轮的变量',
+        'tryrun.state.noTurn': '用的状态：读不到变量',
+        'tryrun.state.afterTrial': '用的状态：试跑裁定后的变量',
+        'tryrun.state.loading': '读取本局状态…',
+        'tryrun.state.limits': '试跑时没有这一轮召回的世界书、玩家人设和其他插件的段落',
+        'tryrun.input': '玩家输入',
+        'tryrun.judge': '模糊判定',
+        'tryrun.mode.manual': '手动作答',
+        'tryrun.mode.model': '调用模型 · 花额度',
+        'tryrun.polish': '也跑润色（花额度）',
+        'tryrun.dice': '指定骰子结果（{n} 颗）',
+        'tryrun.diceRandom': '空白就随机掷',
+        'tryrun.diceLoop': '循环里每次都用这个值',
+        'tryrun.start': '试跑',
+        'tryrun.again': '再跑一次',
+        'tryrun.stop': '停止',
+        'tryrun.blocked': '原文有错误，先修好才能试跑。',
+        'tryrun.costTitle': '这次试跑会调用模型',
+        'tryrun.costBody': '调用模型或跑润色会花你的模型额度。',
+        'tryrun.costNoAsk': '这次编辑期间不再询问',
+        'tryrun.starting': '试跑中…',
+        'tryrun.running': '试跑中 · 阶段 {index}/{count}：{id}（{type}）',
+        'tryrun.paused': '试跑中 · 阶段 {index}/{count}：{id}（模糊）等你作答',
+        'tryrun.useDefaults': '用默认答案',
+        'tryrun.continue': '继续',
+        'tryrun.answer.default': '默认：{value}',
+        'tryrun.answer.empty': '（空）',
+        'tryrun.answer.none': '都不是',
+        'tryrun.answer.listHint': '一行一项',
+        'tryrun.answer.addRow': '新增一行',
+        'tryrun.answer.removeRow': '删除这行',
+        'tryrun.type.single': '单选',
+        'tryrun.type.multi': '多选',
+        'tryrun.type.fill': '填空',
+        'tryrun.type.list': '列举',
+        'tryrun.failed': '试跑出错：{message}',
+        'tryrun.done': '试跑完成 · {seconds} 秒 · 调用 {calls} 次',
+        'tryrun.result': '试跑结果',
+        'tryrun.tab.ruling': '裁定',
+        'tryrun.tab.material': '写作材料',
+        'tryrun.tab.prompt': '提示词',
+        'tryrun.noNormal': '这次裁定出错、改成自然续写，没有 normal 的写作材料。',
+        'tryrun.noPrompt': '这次没有组出请求。',
+        'tryrun.promptNote': '试跑的写作请求只带最近 50 轮原文，没有前情摘要、召回的世界书和其他插件的段落；正式生成时会比这里完整。',
+        'common.cancel': '取消',
+        'common.save': '保存',
+        'common.more': '更多',
+        'common.loading': '读取中…',
+        'common.retry': '重试',
+        'common.error': '出错了：{message}',
+        'common.yes': '是',
+        'common.no': '否',
+      }
+
+      return { STRINGS_HANS }
+    })()
+    // ---- src/client/hans.js ----
+    const __m_src_client_hans = (() => {
+      // 繁體轉簡體（介面.md §1.8，架構.md §7.6 M10b）：只給畫面上「插件自己寫的字」用，不碰送給模型的提示詞。
+      // - 先換用詞（TERMS，照 DSH 的說法，長的先比），再逐字換（CHARS）。
+      // - ownText：插件寫死的文字（欄位名稱、說明），整句都轉。
+      // - messageText：後端送來的訊息，裡面可能夾著作者寫的名字，下面這些原樣保留：
+      //   「」『』〈〉和英文雙引號裡的內容、@{…}、階段 ID、判斷 ID、JSON 路徑、外部段落的標題。
+      // 後端新增訊息用到表裡沒有的字時，test/core/hans.test.mjs 會列出缺哪幾個字。
+
+      // 一個繁體字接一個簡體字
+      const CHAR_PAIRS = '灣湾後后於于丟丢並并佔占併并來来係系個个們们側侧偵侦備备傳传傷伤價价優优儲储兒儿內内兩两冊册別别刪删則则剛刚劇剧動动務务勝胜匯汇區区參参叢丛員员問问啟启單单嗎吗嘆叹圍围圖图執执報报場场壓压壞坏夠够夾夹寫写尋寻對对導导層层屬属帶带幣币幫帮幾几庫库廢废張张強强徑径從从復复態态慘惨慮虑憶忆應应戰战戲戏戶户採采換换揮挥搖摇擊击擋挡據据擲掷擴扩攔拦敗败敘叙敵敌數数斷断時时暫暂書书會会東东條条棄弃構构標标樣样樹树機机檔档檢检檻槛欄栏歷历歸归殺杀氣气決决沒没淨净減减測测湊凑準准潤润瀏浏灘滩為为烏乌無无熱热狀状獨独獲获現现環环產产畢毕畫画異异當当疊叠發发盡尽監监確确碼码種种稱称穫获筆笔節节範范簡简紀纪約约純纯級级細细組组結结絕绝絡络給给綁绑經经綱纲綴缀緒绪線线編编縮缩總总繞绕繼继續续義义聲声聽听脈脉脫脱與与舉举舊旧萊莱著着蓋盖薦荐藥药處处號号衝冲補补裡里製制複复見见規规視视覽览觸触訂订計计訊讯討讨記记設设診诊註注評评詞词詢询試试話话該该詳详誌志認认語语誤误說说誰谁調调談谈請请論论譯译議议讀读變变讓让負负貫贯費费貼贴資资較较載载輪轮輯辑輸输轉转辭辞迴回這这連连進进遊游運运過过達达遠远適适選选還还邊边針针鈕钮銅铜銜衔銷销錄录錢钱錯错鍵键鐘钟鑰钥鑽钻長长門门閃闪閉闭開开閒闲間间閘闸閱阅關关陣阵陳陈隊队階阶隨随險险隱隐雙双雜杂離离難难雲云靜静響响頁页項项順顺須须預预領领頭头頻频顆颗題题額额願愿類类顧顾顯显飾饰餘余館馆駐驻驟骤體体鬥斗麼么點点'
+
+      // 用詞對照：[繁體說法, DSH 的說法]。預設有兩個意思：酒館預設（preset）照樣叫预设，其他的是默认
+      const TERMS = [
+        ['酒館預設', '酒馆预设'], ['預設條目', '预设条目'], ['預設佔位', '预设占位'], ['預設規則', '预设规则'], ['預設區', '预设区'],
+        ['預設本身', '预设本身'], ['綁定的預設', '绑定的预设'], ['綁預設', '绑预设'], ['預設裡', '预设里'],
+        ['預設 front', '预设 front'], ['預設 middle', '预设 middle'], ['預設 back', '预设 back'], ['預設不是', '预设不是'],
+        ['預設', '默认'],
+        ['恢復人物卡', '恢复人物卡'], ['復原', '恢复'], ['設定', '设置'], ['載入', '加载'], ['儲存', '保存'], ['呼叫', '调用'], ['快取', '缓存'],
+        ['剪貼簿', '剪贴板'], ['匯入', '导入'], ['匯出', '导出'], ['物件', '对象'], ['陣列', '数组'], ['位元組', '字节'], ['字元', '字符'], ['字串', '字符串'],
+        ['介面', '界面'], ['檔案', '文件'], ['資料夾', '文件夹'], ['參考資料', '参考资料'], ['資料', '数据'], ['資訊', '信息'], ['訊息', '消息'], ['搜尋', '搜索'],
+        ['啟用', '启用'], ['函式', '函数'], ['迴圈', '循环'], ['逾時', '超时'], ['網路', '网络'], ['程式碼', '代码'], ['程式', '程序'], ['重新整理', '刷新'],
+        ['視窗', '窗口'], ['支援', '支持'], ['串流', '流式'], ['即時', '实时'], ['使用者', '用户'], ['自訂', '自定义'], ['型別', '类型'], ['巢狀', '嵌套'],
+        ['欄位', '字段'], ['運作', '运行'], ['進階', '高级'], ['檢視', '查看'], ['內建', '内置'], ['透過', '通过'], ['回覆', '回复'], ['引導詞', '引导词'],
+        ['紀錄', '记录'], ['潤飾', '润色'], ['套用', '应用'], ['建立', '创建'], ['偵測', '检测'], [' 筆', ' 条'], ['回報', '反馈'], ['一列', '一行'], ['這列', '这行'], ['後台', '后台'],
+      ]
+
+      const CHARS = new Map()
+      for (let index = 0; index < CHAR_PAIRS.length; index += 2) CHARS.set(CHAR_PAIRS[index], CHAR_PAIRS[index + 1])
+      const TERM_MAP = new Map(TERMS)
+      const TERM_RE = new RegExp(TERMS.map(item => item[0]).sort((a, b) => b.length - a.length).join('|'), 'g')
+      const HAN_RE = /[\u4e00-\u9fff]/g
+
+      /** 整句轉簡體。 */
+      function toHans(text) {
+        // 換過的用詞已經是簡體，逐字換時不會再變
+        return String(text).replace(TERM_RE, term => TERM_MAP.get(term)).replace(HAN_RE, char => CHARS.get(char) || char)
+      }
+
+      const OPEN = { '「': '」', '『': '』', '〈': '〉' }
+      // 沒有引號包住、但也是作者寫的東西：外部段落標題、階段 ID、判斷 ID、點開頭或中間有點的路徑（mvu.主角.體力、@.數量、材料[0].from）
+      const PATH = '(?:@|[\\p{L}_$][\\p{L}\\p{N}_$]*)(?:\\[[^\\]\\s]*\\]|\\.(?=[\\p{L}\\p{N}_$*])[\\p{L}\\p{N}_$*]+)+'
+      const KEEP_RE = new RegExp('(?<title>外部段落：).+|(?<id>(?:階段|判定|判斷) )[^\\s：（），、。；]+|@\\{[^}]*\\}|' + PATH, 'gu')
+
+      function convertOpen(text) {
+        let out = ''
+        let last = 0
+        for (const match of text.matchAll(KEEP_RE)) {
+          const lead = match.groups.title || match.groups.id || ''
+          out += toHans(text.slice(last, match.index) + lead) + match[0].slice(lead.length)
+          last = match.index + match[0].length
+        }
+        return out + toHans(text.slice(last))
+      }
+
+      /** 後端訊息轉簡體：引號裡的內容和路徑原樣保留；引號沒關時，後面全部保留。 */
+      function messageToHans(text) {
+        const source = String(text)
+        let out = ''
+        let start = 0
+        let index = 0
+        while (index < source.length) {
+          if (source[index] === '"') {
+            // 英文雙引號（JSON 寫法的值）；沒有配對就當一般字
+            const quoted = /^"(?:[^"\\]|\\.)*"/.exec(source.slice(index))
+            if (!quoted) { index++; continue }
+            out += convertOpen(source.slice(start, index)) + quoted[0]
+            index += quoted[0].length
+            start = index
+            continue
+          }
+          const close = OPEN[source[index]]
+          if (!close) { index++; continue }
+          const open = source[index]
+          let depth = 1
+          let end = index + 1
+          while (end < source.length && depth) {
+            if (source[end] === open) depth++
+            else if (source[end] === close) depth--
+            end++
+          }
+          out += convertOpen(source.slice(start, index)) + source.slice(index, end)
+          start = end
+          index = end
+        }
+        return out + convertOpen(source.slice(start))
+      }
+
+      return { toHans, messageToHans }
+    })()
     // ---- src/client/strings.js ----
     const __m_src_client_strings = (() => {
-      // 介面文字（介面.md §1.8）：所有畫面上的文字都放這裡，程式裡不直接寫文字。先只有繁體中文。
+      // 介面文字（介面.md §1.8）：所有畫面上的文字都放這裡，程式裡不直接寫文字。這裡是繁體，簡體在 strings-hans.js，兩份的鍵和 {名稱} 要一樣。
       // {名稱} 會換成 t() 傳進來的值。
+      // 語言（設定 display.language）：auto 照瀏覽器、hant 繁體、hans 簡體；只影響畫面，不影響送給模型的提示詞。
+      // - t()：查字串表。
+      // - ownText()：不在字串表裡、插件寫死的名稱和說明（設定欄位、已知插件），整句轉。
+      // - messageText()：後端送來的訊息（後端只寫繁體），顯示時才轉，作者寫的名字和路徑不動。
+
+      const { STRINGS_HANS } = __m_src_client_strings_hans
+      const { toHans, messageToHans } = __m_src_client_hans
 
       const STRINGS = {
         'plugin.title': '正文前裁定',
@@ -263,6 +868,9 @@ window.__ModuleLoader__.load({
         'set.minus': '減少',
         'set.plus': '增加',
         'set.range': '範圍 {min}～{max}',
+        'set.language.auto': '自動',
+        'set.language.hant': '繁體',
+        'set.language.hans': '简体',
         'set.chars': '約 {n} 字',
         'set.cache.system': '改這裡會讓 system 的快取失效',
         'set.cache.lead': '改這裡會讓 ①② 和之後的快取失效',
@@ -410,6 +1018,8 @@ window.__ModuleLoader__.load({
         'editor.saveDraft': '存草稿',
         'editor.apply': '套用',
         'editor.applyBlocked': '先修好 {n} 個錯誤',
+        'editor.tooLongDraft': '規則原文太長（超過 240 K 字元），存不下',
+        'editor.tooLongApply': '規則原文太長（超過 240 K 字元），不能套用',
         'editor.applied': '已套用，從下一輪開始生效。',
         'editor.draftSaved': '已存成草稿。',
         'editor.expand': '放大',
@@ -511,9 +1121,59 @@ window.__ModuleLoader__.load({
         'common.no': '否',
       }
 
+      /** 語言選項（和 lib/core/settings.js 的範圍一致）。 */
+      const LANGUAGES = ['auto', 'hant', 'hans']
+
+      /** auto 時照瀏覽器語言：台灣、香港、澳門或標明繁體的用繁體，其他一律簡體。 */
+      function browserScript(tag) {
+        const text = String(tag || '').toLowerCase()
+        if (/^zh\b.*\bhans\b/.test(text)) return 'hans'
+        return /^zh\b.*\b(hant|tw|hk|mo)\b/.test(text) ? 'hant' : 'hans'
+      }
+
+      let setting = 'auto'
+      let script = null // 目前用的字體：hant／hans；第一次用到時才算
+      const listeners = new Set()
+
+      function resolveScript() {
+        return setting === 'auto' ? browserScript(typeof navigator !== 'undefined' && navigator ? navigator.language : '') : setting
+      }
+
+      /** 目前畫面用繁體（hant）還是簡體（hans）。 */
+      function currentScript() {
+        if (!script) script = resolveScript()
+        return script
+      }
+
+      /** 換語言設定；字體真的變了才通知畫面重畫。不認得的值當成 auto。 */
+      function setLanguage(value) {
+        setting = LANGUAGES.includes(value) ? value : 'auto'
+        const next = resolveScript()
+        const changed = next !== currentScript()
+        script = next
+        if (changed) for (const listener of [...listeners]) { try { listener() } catch (ignored) {} }
+      }
+
+      /** 訂閱語言改變；回傳取消函式。 */
+      function onLanguage(listener) {
+        listeners.add(listener)
+        return () => { listeners.delete(listener) }
+      }
+
+      /** 插件寫死的文字（整句轉）；繁體時原樣。 */
+      function ownText(text) {
+        return text && currentScript() === 'hans' ? toHans(text) : text
+      }
+
+      /** 後端訊息（作者寫的名字、路徑不轉）；繁體時原樣。 */
+      function messageText(text) {
+        return text && currentScript() === 'hans' ? messageToHans(text) : text
+      }
+
       /** 取一段介面文字；{名稱} 換成 vars 裡的值。找不到時回傳鍵本身（方便發現漏字）。 */
       function t(key, vars) {
-        const text = Object.prototype.hasOwnProperty.call(STRINGS, key) ? STRINGS[key] : key
+        const table = currentScript() === 'hans' ? STRINGS_HANS : STRINGS
+        const text = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : key
         if (!vars) return text
         return text.replace(/\{(\w+)\}/g, (all, name) => (Object.prototype.hasOwnProperty.call(vars, name) ? String(vars[name]) : all))
       }
@@ -525,7 +1185,15 @@ window.__ModuleLoader__.load({
         return n.toLocaleString('en-US')
       }
 
-      return { STRINGS, t, num }
+      /** 快取說明：「」裡是段落的名稱（插件自己的），也要轉；名稱裡的預設條目名、外部段落標題照樣不動。 */
+      function cacheText(text) {
+        const match = /^快取斷在「(.*)」（(新增|少了|內容不同)/.exec(text || '')
+        if (!match) return messageText(text)
+        const from = '快取斷在「'.length
+        return messageText('快取斷在') + '「' + messageText(match[1]) + '」' + messageText(text.slice(from + match[1].length + 1))
+      }
+
+      return { STRINGS, LANGUAGES, browserScript, currentScript, setLanguage, onLanguage, ownText, messageText, t, num, cacheText }
     })()
     // ---- lib/core/texts.js ----
     const __m_lib_core_texts = (() => {
@@ -741,7 +1409,7 @@ window.__ModuleLoader__.load({
         allowSections: { writer: {}, polish: {}, judge: {} },
         sectionPlacement: {},
         presetEntries: {},
-        display: { turnSummary: true, streamPreview: true, previewInterval: 0.5, fullRecord: false },
+        display: { turnSummary: true, streamPreview: true, previewInterval: 0.5, fullRecord: false, language: 'auto' },
       }
 
       // 每個頂層鍵能在哪幾層設定。
@@ -759,6 +1427,9 @@ window.__ModuleLoader__.load({
         display: ['user', 'game'],
       }
 
+      // 比整組更嚴的個別設定：介面語言是整個插件的介面，只放用戶層。
+      const PATH_LAYERS = { 'display.language': ['user'] }
+
       // 數值設定的範圍（超出就忽略並提醒）。
       const NUMBER_RANGES = {
         'timeouts.judgeTotal': [10, 600], 'timeouts.judgeCall': [5, 300], 'timeouts.polish': [5, 300], 'timeouts.summary': [10, 600],
@@ -770,7 +1441,7 @@ window.__ModuleLoader__.load({
       }
       for (const [key, spec] of Object.entries(ADJUSTABLE_LIMITS)) NUMBER_RANGES['limits.' + key] = [spec.min, spec.max]
 
-      const ENUMS = {}
+      const ENUMS = { 'display.language': ['auto', 'hant', 'hans'] }
       // 鍵名不固定的物件：鍵是插件 ID 或條目 ID，值是列舉或是非。
       const MAP_VALUES = {
         'allowSections.writer': ['allow', 'block'],
@@ -852,6 +1523,10 @@ window.__ModuleLoader__.load({
             }
             if (layer === 'card' && TEXT_KEYS_NOT_ON_CARD.includes(childPath.replace(/^texts\./, ''))) {
               warnings.push({ path: childPath, message: '插件寫作規範只能在插件設定或本局設定，卡片寫了不採用' })
+              continue
+            }
+            if (PATH_LAYERS[childPath] && !PATH_LAYERS[childPath].includes(layer)) {
+              warnings.push({ path: childPath, message: '「' + childPath + '」不能在' + layerName(layer) + '設定，已忽略' })
               continue
             }
             const child = sanitizeValue(childPath, item, reference[key], layer, warnings)
@@ -977,7 +1652,7 @@ window.__ModuleLoader__.load({
         return out
       }
 
-      return { LAYERS, DEFAULT_SETTINGS, SETTING_LAYERS, sanitizeLayer, cardSettingsOf, mergeSettings, sourceOf, sectionAllowed, deepClone }
+      return { LAYERS, DEFAULT_SETTINGS, SETTING_LAYERS, PATH_LAYERS, sanitizeLayer, cardSettingsOf, mergeSettings, sourceOf, sectionAllowed, deepClone }
     })()
     // ---- lib/core/known-plugins.js ----
     const __m_lib_core_known_plugins = (() => {
@@ -1061,14 +1736,22 @@ window.__ModuleLoader__.load({
       // 分層設定表單的欄位目錄（介面.md §8.2）：每一列設定是什麼控件、在哪個區塊、哪幾層能設。
       // 純資料和純函式，畫面（settings.js）和測試共用。鍵名、範圍和 lib/core/settings.js 一致。
 
-      const { DEFAULT_SETTINGS, SETTING_LAYERS } = __m_lib_core_settings
+      const { DEFAULT_SETTINGS, SETTING_LAYERS, PATH_LAYERS } = __m_lib_core_settings
       const { knownPlugin } = __m_lib_core_known_plugins
       const { DEFAULT_TEXTS, TEXT_KEYS_NOT_ON_CARD } = __m_lib_core_texts
       const { ADJUSTABLE_LIMITS } = __m_lib_core_limits
+      const { ownText, LANGUAGES } = __m_src_client_strings
+
+      // 這個檔案裡的名稱和說明都寫繁體，畫面顯示時用 ownText 照介面語言轉（介面.md §1.8）
 
       /** 層的先後（越後面越優先）：內建 < 插件（用戶） < 卡片 < 本局。 */
       const LAYER_ORDER = ['builtin', 'user', 'card', 'game']
       const LAYER_LABEL = { builtin: '內建', user: '插件', card: '卡片', game: '本局' }
+
+      /** 層的名稱（照介面語言）。 */
+      function layerLabel(layer) {
+        return ownText(LAYER_LABEL[layer])
+      }
 
       /** 區塊（照常用程度排，介面 §8.2.1）。advanced 的區塊預設收合並標「進階」。 */
       const GROUPS = [
@@ -1197,6 +1880,11 @@ window.__ModuleLoader__.load({
         { path: 'display.fullRecord', label: '查看完整裁定紀錄（含暗骰）', group: 'display', hint: '關閉時暗骰和隱藏數值會遮住。' },
       ]
 
+      // 分段選擇：選項文字在字串表 set.language.*
+      const CHOICE_FIELDS = [
+        { path: 'display.language', label: '介面語言', group: 'display', options: LANGUAGES, optionKey: 'set.language.', hint: '自動：照瀏覽器語言，台灣、香港、澳門用繁體，其他用簡體。只改插件的畫面，不影響正文和送給模型的提示詞。' },
+      ]
+
       const MODEL_FIELDS = [
         { path: 'models.judge', label: '判定模型', follow: 'background' },
         { path: 'models.polish', label: '潤飾模型', follow: 'background' },
@@ -1211,16 +1899,23 @@ window.__ModuleLoader__.load({
       /** 全部欄位（固定的；放行表和預設條目是依資料動態產生，見 sectionFields、presetFields）。 */
       const FIELDS = [
         ...MODEL_FIELDS,
+        ...CHOICE_FIELDS.map(field => ({ ...field, kind: 'choice' })),
         ...SWITCH_FIELDS.map(field => ({ ...field, kind: 'switch' })),
         ...NUMBER_FIELDS.map(field => ({ ...field, kind: 'number' })),
         ...LIMIT_FIELDS.map(field => ({ ...field, kind: 'number' })),
         ...textFields(),
-      ].map(field => ({ layers: SETTING_LAYERS[topOf(field.path)], ...field }))
+      ].map(field => ({ layers: PATH_LAYERS[field.path] || SETTING_LAYERS[topOf(field.path)], ...field }))
 
-      /** 設定路徑的名稱（設定表單用的那個）；找不到時就是路徑本身。 */
+      /** 顯示用的欄位：名稱、說明、單位照介面語言（預設條目的名稱是使用者的，不轉）。 */
+      function shownField(field) {
+        if (field.kind === 'preset') return field
+        return { ...field, label: ownText(field.label), ...(field.hint ? { hint: ownText(field.hint) } : {}), ...(field.unit ? { unit: ownText(field.unit) } : {}) }
+      }
+
+      /** 設定路徑的名稱（設定表單用的那個，照介面語言）；找不到時就是路徑本身。 */
       function textLabel(path) {
         const field = FIELDS.find(item => item.path === path)
-        return field ? field.label : path
+        return field ? ownText(field.label) : path
       }
 
       /** 這一層能設這個欄位嗎。 */
@@ -1271,11 +1966,12 @@ window.__ModuleLoader__.load({
         return fields.filter(field => layerHas(values, field.path)).length
       }
 
-      /** 搜尋：標籤、路徑、說明、單位，和畫面另外畫的文字（extra，例如框下的快取提示）裡有就算。 */
+      /** 搜尋（繁體、畫面上的字都比對得到）：標籤、路徑、說明、單位，和畫面另外畫的文字（extra，例如框下的快取提示）裡有就算。 */
       function matches(field, query, extra = []) {
         const q = String(query || '').trim().toLowerCase()
         if (!q) return true
-        return [field.label, field.path, field.hint || '', field.unit || '', ...extra].some(text => String(text).toLowerCase().includes(q))
+        const shown = shownField(field)
+        return [field.label, shown.label, field.path, field.hint || '', shown.hint || '', shown.unit || '', ...extra].some(text => String(text).toLowerCase().includes(q))
       }
 
       /**
@@ -1318,12 +2014,12 @@ window.__ModuleLoader__.load({
       /** 數字輸入：解析並檢查範圍。回傳 { ok, value, message }。 */
       function parseNumber(text, field) {
         const value = Number(String(text).replace(/,/g, '').trim())
-        if (String(text).trim() === '' || !Number.isFinite(value)) return { ok: false, message: '要填數字' }
-        if (value < field.min || value > field.max) return { ok: false, message: '要在 ' + field.min + '～' + field.max + ' 之間' }
+        if (String(text).trim() === '' || !Number.isFinite(value)) return { ok: false, message: ownText('要填數字') }
+        if (value < field.min || value > field.max) return { ok: false, message: ownText('要在 ' + field.min + '～' + field.max + ' 之間') }
         return { ok: true, value }
       }
 
-      return { LAYER_ORDER, LAYER_LABEL, GROUPS, TEXT_GROUPS, FIELDS, textLabel, fieldOnLayer, groupsFor, valueAt, layerHas, sourceAt, overriddenBy, countSet, matches, sectionFields, presetFields, builtinAt, modelKey, modelFromKey, parseNumber }
+      return { LAYER_ORDER, LAYER_LABEL, layerLabel, GROUPS, TEXT_GROUPS, FIELDS, shownField, textLabel, fieldOnLayer, groupsFor, valueAt, layerHas, sourceAt, overriddenBy, countSet, matches, sectionFields, presetFields, builtinAt, modelKey, modelFromKey, parseNumber }
     })()
     // ---- src/client/settings.js ----
     const __m_src_client_settings = (() => {
@@ -1331,8 +2027,8 @@ window.__ModuleLoader__.load({
       // 存法照 §2.4：開關、下拉、分段選擇一改就存；數字在離開輸入框或按 Enter 時存；多行文字逐框 [取消] [儲存]。
       // 規則區（上半部）在 rules-area.js（介面 §8.3，M8a）；這裡是下半部的分層設定表單。
 
-      const { t, num } = __m_src_client_strings
-      const { FIELDS, TEXT_GROUPS, LAYER_LABEL, fieldOnLayer, groupsFor, valueAt, layerHas, sourceAt, overriddenBy, countSet, matches, sectionFields, presetFields, builtinAt, textLabel, modelKey, modelFromKey, parseNumber } = __m_src_client_settings_fields
+      const { t, num, ownText, messageText } = __m_src_client_strings
+      const { FIELDS, TEXT_GROUPS, layerLabel, shownField, fieldOnLayer, groupsFor, valueAt, layerHas, sourceAt, overriddenBy, countSet, matches, sectionFields, presetFields, builtinAt, textLabel, modelKey, modelFromKey, parseNumber } = __m_src_client_settings_fields
       const { knownPlugin } = __m_lib_core_known_plugins
 
       const SECTION_DEFAULT = { writer: 'block', polish: 'block', judge: 'allow' }
@@ -1352,7 +2048,7 @@ window.__ModuleLoader__.load({
       function createSettings(React, { ui, store, hooks, rulesArea }) {
         const h = React.createElement
         const { Button, Tag, Notice, Dropdown, Frame, Collapsible, confirm, MoreMenu } = ui
-        const { useQuery } = hooks
+        const { useQuery, useLanguage } = hooks
         const components = ui.components || {}
 
         function Switch({ label, checked, onChange, disabled }) {
@@ -1390,12 +2086,12 @@ window.__ModuleLoader__.load({
           return h('div', { className: 'pj-set-row' + (wide ? ' pj-set-wide' : '') + (here ? '' : ' pj-set-inherited') + (error ? ' pj-set-error' : ''), 'data-path': field.path },
             h('div', { className: 'pj-set-label' },
               h('span', { className: 'pj-set-name' }, field.label),
-              here ? h(Tag, { tone: 'accent' }, LAYER_LABEL[layer]) : h('span', { className: 'pj-muted pj-set-from' }, t('set.from', { layer: LAYER_LABEL[source] }))),
+              here ? h(Tag, { tone: 'accent' }, layerLabel(layer)) : h('span', { className: 'pj-muted pj-set-from' }, t('set.from', { layer: layerLabel(source) }))),
             h('div', { className: 'pj-set-control' }, children),
             field.hint ? h('p', { className: 'pj-muted pj-set-hint' }, field.hint) : null,
-            over ? h('p', { className: 'pj-set-over' }, t('set.overridden', { layer: LAYER_LABEL[over], value: valueText ? valueText(valueAt(data.value, field.path)) : '' }), ' ',
-              h(Button, { kind: 'link', onClick: () => onGoto(over) }, t('set.goto', { layer: LAYER_LABEL[over] }))) : null,
-            error ? h('p', { className: 'pj-set-message', role: 'alert' }, error.message, ' ', h(Button, { kind: 'link', onClick: error.retry }, t('common.retry'))) : null,
+            over ? h('p', { className: 'pj-set-over' }, t('set.overridden', { layer: layerLabel(over), value: valueText ? valueText(valueAt(data.value, field.path)) : '' }), ' ',
+              h(Button, { kind: 'link', onClick: () => onGoto(over) }, t('set.goto', { layer: layerLabel(over) }))) : null,
+            error ? h('p', { className: 'pj-set-message', role: 'alert' }, messageText(error.message), ' ', h(Button, { kind: 'link', onClick: error.retry }, t('common.retry'))) : null,
             here && !disabled ? h('div', { className: 'pj-set-foot' }, h(Button, { kind: 'link', onClick: () => onClear(field.path) }, '↺ ' + t('set.clear'))) : null)
         }
 
@@ -1410,6 +2106,12 @@ window.__ModuleLoader__.load({
           const off = field.disabledWhen && valueAt(ctx.data.value, field.disabledWhen.path) === field.disabledWhen.value
           return h(Row, { field, ctx, valueText: v => (v ? t('set.on') : t('set.off')) },
             h(Switch, { label: field.label, checked: value === true, disabled: ctx.disabled || off, onChange: next => ctx.onSave(field.path, next) }))
+        }
+
+        function ChoiceRow({ field, ctx }) {
+          const text = value => t(field.optionKey + value)
+          return h(Row, { field, ctx, valueText: text },
+            h(Choice, { label: field.label, value: shown(ctx, field), disabled: ctx.disabled, options: field.options.map(value => ({ value, label: text(value) })), onChange: next => ctx.onSave(field.path, next) }))
         }
 
         function NumberRow({ field, ctx }) {
@@ -1485,7 +2187,7 @@ window.__ModuleLoader__.load({
           if (effort && !efforts.some(item => item.id === effort)) effortOptions.push({ value: effort, label: effort, hint: t('set.model.missing') })
           for (const item of efforts) effortOptions.push({ value: item.id, label: item.name, hint: item.id === 'high' ? t('set.effort.recommended') : undefined })
           const effortNote = !key ? null
-            : reasoning.error ? t('set.effort.error', { message: reasoning.error.message || String(reasoning.error) })
+            : reasoning.error ? t('set.effort.error', { message: reasoning.error })
               : reasoning.data && !reasoning.data.available ? t('set.effort.unavailable')
                 : reasoning.data && !efforts.length ? t('set.effort.none') : null
           const saveEffort = next => ctx.onSave(field.path, { provider: value.provider, model: value.model, ...(next ? { reasoningEffort: next } : {}) })
@@ -1525,7 +2227,7 @@ window.__ModuleLoader__.load({
         function Group({ group, title, count, alerts, adjusted, forceOpen, layer, children }) {
           const [open, setOpen] = useAutoOpen(forceOpen)
           const isOpen = open
-          const info = [count ? t('set.count', { layer: LAYER_LABEL[layer], n: count }) : '', alerts ? '⚠ ' + alerts : '', adjusted ? t('set.limits.adjusted') : '', group && group.advanced ? t('set.advanced') : ''].filter(Boolean).join(' · ')
+          const info = [count ? t('set.count', { layer: layerLabel(layer), n: count }) : '', alerts ? '⚠ ' + alerts : '', adjusted ? t('set.limits.adjusted') : '', group && group.advanced ? t('set.advanced') : ''].filter(Boolean).join(' · ')
           return h('section', { className: 'pj-set-group' + (isOpen ? ' pj-open' : '') },
             h('button', { type: 'button', className: 'pj-collapsible-head', 'aria-expanded': isOpen, onClick: () => setOpen(!open) },
               h('span', { className: 'pj-caret', 'aria-hidden': true }, isOpen ? '▾' : '▸'),
@@ -1534,8 +2236,10 @@ window.__ModuleLoader__.load({
             isOpen ? h('div', { className: 'pj-collapsible-body' }, children) : null)
         }
 
-        function fieldRow(field, ctx) {
+        function fieldRow(source, ctx) {
+          const field = shownField(source)
           const key = field.path
+          if (field.kind === 'choice') return h(ChoiceRow, { key, field, ctx })
           if (field.kind === 'switch') return h(SwitchRow, { key, field, ctx })
           if (field.kind === 'number') return h(NumberRow, { key, field, ctx })
           if (field.kind === 'text') return h(TextRow, { key, field, ctx })
@@ -1556,8 +2260,8 @@ window.__ModuleLoader__.load({
               const used = materials.filter(item => item.plugin === plugin)
               const known = knownPlugin(plugin)
               return h('div', { key: plugin, className: 'pj-set-plugin' },
-                h('div', { className: 'pj-set-plugin-head' }, known ? h('span', { className: 'pj-set-name' }, known.name) : null, h('span', { className: 'pj-mono' + (known ? ' pj-muted' : '') }, plugin)),
-                known && known.note ? h('p', { className: 'pj-muted pj-set-hint' }, known.note) : null,
+                h('div', { className: 'pj-set-plugin-head' }, known ? h('span', { className: 'pj-set-name' }, ownText(known.name)) : null, h('span', { className: 'pj-mono' + (known ? ' pj-muted' : '') }, plugin)),
+                known && known.note ? h('p', { className: 'pj-muted pj-set-hint' }, ownText(known.note)) : null,
                 own.map(field => {
                   const here = valueAt(values, field.path)
                   const source = sourceAt(ctx.data.sources, field.path)
@@ -1578,9 +2282,9 @@ window.__ModuleLoader__.load({
                         options: [{ value: 'follow', label: t('set.sections.follow') }, { value: 'allow', label: t('set.sections.allow') }, { value: 'block', label: t('set.sections.block') }],
                         onChange: next => (next === 'follow' ? ctx.onClear(field.path) : ctx.onSave(field.path, next)),
                       }),
-                      h('span', { className: 'pj-muted' }, '→ ' + t('set.sections.' + result) + ' · ' + (source === 'builtin' ? LAYER_LABEL.builtin : t('set.from', { layer: LAYER_LABEL[source] })))),
+                      h('span', { className: 'pj-muted' }, '→ ' + t('set.sections.' + result) + ' · ' + (source === 'builtin' ? layerLabel('builtin') : t('set.from', { layer: layerLabel(source) })))),
                     playerBlock ? h('p', { className: 'pj-set-over' }, '⚠ ' + t('set.sections.playerBlock', { names: used.map(item => '『' + item.name + '』').join('') })) : null,
-                    ctx.errors[field.path] ? h('p', { className: 'pj-set-message', role: 'alert' }, ctx.errors[field.path].message, ' ', h(Button, { kind: 'link', onClick: ctx.errors[field.path].retry }, t('common.retry'))) : null)
+                    ctx.errors[field.path] ? h('p', { className: 'pj-set-message', role: 'alert' }, messageText(ctx.errors[field.path].message), ' ', h(Button, { kind: 'link', onClick: ctx.errors[field.path].retry }, t('common.retry'))) : null)
                 }))
             }))
         }
@@ -1593,7 +2297,7 @@ window.__ModuleLoader__.load({
           const [mine, setMine] = React.useState(false)
           const [errors, setErrors] = React.useState({})
           const [cardChanged, setCardChanged] = React.useState(false)
-          const [saved, setSaved] = React.useState('')
+          const [saved, setSaved] = React.useState(false)
           if (read.loading && !read.data) return h(Frame, { state: 'loading' })
           if (read.error && !read.data) return h(Frame, { state: 'error', message: read.error, onRetry: read.reload })
           const data = read.data
@@ -1603,11 +2307,11 @@ window.__ModuleLoader__.load({
           const disabled = !!info.readOnly || cardBlocked
 
           const run = async (path, body) => {
-            setSaved('')
+            setSaved(false)
             try {
               await store.action('settings/set', { layer, path, ...(gameId ? { gameId } : {}), ...(layer === 'card' ? { revision: info.revision } : {}), ...body })
               setErrors(previous => { const next = { ...previous }; delete next[path]; return next })
-              setSaved(t('set.saved'))
+              setSaved(true)
               await store.reload('settings', args)
               return true
             } catch (error) {
@@ -1626,16 +2330,16 @@ window.__ModuleLoader__.load({
               const fields = sectionFields(plugins).filter(filter)
               if ((query.trim() || mine) && !fields.length) return null
               const alerts = layer === 'card' ? 0 : (data.pluginMaterials || []).filter(item => allowResult(valueAt(data.value, 'allowSections.judge.' + item.plugin), 'judge') === 'block' && sourceAt(data.sources, 'allowSections.judge.' + item.plugin) === layer).length
-              return h(Group, { key: group.id, layer, group, title: group.title, count: countSet(info.values, fields), alerts, forceOpen }, h(SectionsGroup, { ctx, plugins: plugins.filter(plugin => fields.some(field => field.plugin === plugin)), fields }))
+              return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), alerts, forceOpen }, h(SectionsGroup, { ctx, plugins: plugins.filter(plugin => fields.some(field => field.plugin === plugin)), fields }))
             }
             if (group.id === 'writing') {
               const preset = data.preset
               const fields = preset && preset.bound ? presetFields(preset.entries).filter(filter) : []
               if ((query.trim() || mine) && !fields.length) return null
-              return h(Group, { key: group.id, layer, group, title: group.title, count: countSet(info.values, fields), forceOpen },
+              return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), forceOpen },
                 !preset || !preset.bound ? h('p', { className: 'pj-muted' }, t('set.preset.none')) : h(React.Fragment, null,
                   h('p', { className: 'pj-muted' }, t('set.preset.bound', { name: preset.name || '—' })),
-                  preset.error ? h(Notice, { tone: 'warn' }, preset.error) : null,
+                  preset.error ? h(Notice, { tone: 'warn' }, messageText(preset.error)) : null,
                   ['middle', 'back'].map(phase => {
                     const rows = fields.filter(field => field.entry.phase === phase)
                     return rows.length ? h('div', { key: phase, className: 'pj-set-sub' }, h('div', { className: 'pj-set-subtitle' }, phase), rows.map(field => fieldRow(field, ctx))) : null
@@ -1644,15 +2348,15 @@ window.__ModuleLoader__.load({
             const fields = FIELDS.filter(field => field.group === group.id).filter(filter)
             if (!fields.length) return null
             if (group.id === 'texts') {
-              return h(Group, { key: group.id, layer, group, title: group.title, count: countSet(info.values, fields), forceOpen },
+              return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), forceOpen },
                 TEXT_GROUPS.map(sub => {
                   const rows = fields.filter(field => field.textGroup === sub.id)
                   if (!rows.length) return null
-                  return h(SubGroup, { key: sub.id, layer, title: sub.title, advanced: sub.advanced, count: countSet(info.values, rows), forceOpen }, rows.map(field => fieldRow(field, ctx)))
+                  return h(SubGroup, { key: sub.id, layer, title: ownText(sub.title), advanced: sub.advanced, count: countSet(info.values, rows), forceOpen }, rows.map(field => fieldRow(field, ctx)))
                 }))
             }
             const adjusted = group.id === 'limits' && fields.some(field => valueAt(data.value, field.path) !== builtinAt(field.path))
-            return h(Group, { key: group.id, layer, group, title: group.title, count: countSet(info.values, fields), adjusted, forceOpen },
+            return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), adjusted, forceOpen },
               group.id === 'limits' ? h(Notice, { tone: 'warn' }, t('set.limits.warning')) : null,
               group.id === 'history' ? h('p', { className: 'pj-muted' }, t('set.history.order')) : null,
               fields.map(field => fieldRow(field, ctx)))
@@ -1672,14 +2376,14 @@ window.__ModuleLoader__.load({
               h('div', { className: 'pj-set-tools' },
                 h(Search, { value: query, onChange: setQuery }),
                 h('label', { className: 'pj-set-mine' }, h(Switch, { label: t('set.mine'), checked: mine, onChange: setMine }), h('span', null, t('set.mine')))),
-              saved ? h('p', { className: 'pj-muted pj-set-saved', role: 'status' }, saved) : null,
+              saved ? h('p', { className: 'pj-muted pj-set-saved', role: 'status' }, t('set.saved')) : null,
               groups.length ? groups : h(Frame, { state: 'empty', message: mine ? t('set.mineEmpty') : t('set.searchEmpty') })))
         }
 
         function SubGroup({ title, advanced, count, forceOpen, layer, children }) {
           const [open, setOpen] = useAutoOpen(forceOpen)
           const isOpen = open
-          const info = [count ? t('set.count', { layer: LAYER_LABEL[layer], n: count }) : '', advanced ? t('set.advanced') : ''].filter(Boolean).join(' · ')
+          const info = [count ? t('set.count', { layer: layerLabel(layer), n: count }) : '', advanced ? t('set.advanced') : ''].filter(Boolean).join(' · ')
           return h('div', { className: 'pj-set-sub' + (isOpen ? ' pj-open' : '') },
             h('button', { type: 'button', className: 'pj-collapsible-head', 'aria-expanded': isOpen, onClick: () => setOpen(!open) },
               h('span', { className: 'pj-caret', 'aria-hidden': true }, isOpen ? '▾' : '▸'),
@@ -1704,6 +2408,7 @@ window.__ModuleLoader__.load({
 
         /** B4 插件：最上面設為預設正文生成器／切回酒館原生，再來是插件層的設定表單。 */
         function PluginTab({ gameId, onGoto, focus }) {
+          useLanguage()
           const read = useQuery('settings', gameId ? { gameId } : {})
           const [busy, setBusy] = React.useState(false)
           const [message, setMessage] = React.useState('')
@@ -1711,7 +2416,7 @@ window.__ModuleLoader__.load({
           const change = async active => {
             setBusy(true)
             setMessage('')
-            try { await store.action('defaults/set', { active, ...(gameId ? { gameId } : {}) }); await store.reload('settings', gameId ? { gameId } : {}) } catch (error) { setMessage((error && error.message) || String(error)) } finally { setBusy(false) }
+            try { await store.action('defaults/set', { active, ...(gameId ? { gameId } : {}) }); await store.reload('settings', gameId ? { gameId } : {}) } catch (error) { setMessage(messageText((error && error.message) || String(error))) } finally { setBusy(false) }
           }
           const canUse = !!(defaults && defaults.available)
           // ⋯ › 複製診斷資訊（M9a，介面 §8.2.4）：插件與宿主接口版本、這局最近事件；不含正文、提示詞、輸入
@@ -1722,10 +2427,10 @@ window.__ModuleLoader__.load({
               if (typeof navigator === 'undefined' || !navigator.clipboard || !navigator.clipboard.writeText) { setMessage(t('set.copy.noClipboard')); return }
               await navigator.clipboard.writeText(result && result.text ? result.text : '')
               setMessage(t('diag.copied'))
-            } catch (error) { setMessage((error && error.message) || String(error)) }
+            } catch (error) { setMessage(messageText((error && error.message) || String(error))) }
           }
           let hint = t('common.loading')
-          if (defaults && !defaults.available) hint = t('set.defaults.unavailable', { reason: defaults.reason })
+          if (defaults && !defaults.available) hint = t('set.defaults.unavailable', { reason: messageText(defaults.reason) })
           else if (defaults) hint = t('set.defaults.note') + (defaults.active ? ' ' + (defaults.hostRegex ? t('set.defaults.regexOn') : t('set.defaults.regexOff')) : '')
           return h('div', { className: 'pj-set-page' },
             h('div', { className: 'pj-set-page-tools' }, h(MoreMenu, { items: [{ label: t('diag.copy'), onSelect: () => { copyDiagnostics() } }] })),
@@ -1754,7 +2459,7 @@ window.__ModuleLoader__.load({
       // - 有草稿時摘要上面多一行「有未生效的草稿」＋[繼續編輯] [丟棄草稿]。
       // - 「建立規則」先選起點（空白、簡單、複雜，設計 §10.2）再打開編輯器。
       // - 「試跑」到 M8b 才能按（架構 §7.6）。
-      const { t, num } = __m_src_client_strings
+      const { t, num, messageText } = __m_src_client_strings
 
       /** 「12/17 14:30」。 */
       function draftTime(at) {
@@ -1800,7 +2505,7 @@ window.__ModuleLoader__.load({
           const title = (check.errors.length ? t('rules.status.error') + ' · ' + t('rules.draftErrors', { n: check.errors.length }) : '') +
             (check.warnings.length ? (check.errors.length ? ' · ' : '') + t('rules.status.warnCount', { n: check.warnings.length }) : '')
           return h(Collapsible, { title, className: 'pj-set-check pj-tone-' + (check.errors.length ? 'error' : 'warn') },
-            () => h('ul', { className: 'pj-notes' }, items.map((item, index) => h('li', { key: index }, (item.tone === 'error' ? '✕ ' : '⚠ ') + (item.path ? item.path + '：' : '') + item.message)),
+            () => h('ul', { className: 'pj-notes' }, items.map((item, index) => h('li', { key: index }, (item.tone === 'error' ? '✕ ' : '⚠ ') + (item.path ? item.path + '：' : '') + messageText(item.message))),
               check.more ? h('li', { className: 'pj-muted' }, t('set.rules.more', { n: check.more })) : null))
         }
 
@@ -1883,7 +2588,7 @@ window.__ModuleLoader__.load({
           if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text || ''); setMessage(t('set.copy.copied')) } else setMessage(t('set.copy.noClipboard'))
         }
 
-        const errorText = error => (error && error.message) || String(error)
+        const errorText = error => messageText((error && error.message) || String(error))
 
         /** 卡片頁的規則區（§8.3.2）。 */
         function CardRules({ gameId, onGoto }) {
@@ -2063,10 +2768,10 @@ window.__ModuleLoader__.load({
 
       const IDENT_START = /[\p{L}_]/u
       const IDENT_PART = /[\p{L}\p{N}_]/u
-      const SAFE_KEY = /^[\p{L}_][\p{L}\p{N}_]*$/u
+      const SAFE_KEY = /^[\p{L}\p{N}_]+$/u
 
       function syntaxError(message, source) {
-        return new PjError('PJ_RULE_LOAD_FAILED', '公式寫法錯誤：' + message + (source !== undefined ? '（' + String(source).slice(0, 80) + '）' : ''))
+        return new PjError('PJ_RULE_LOAD_FAILED', '公式寫法錯誤：' + message + (source !== undefined ? '（「' + String(source).slice(0, 80) + '」）' : ''))
       }
       function typeError(message) {
         return new PjError('PJ_RULE_TYPE', message)
@@ -2082,6 +2787,15 @@ window.__ModuleLoader__.load({
           const ch = source[i]
           if (/\s/.test(ch)) { i++; continue }
           const at = i
+          // 「.」後面的數字是鍵名，不是數值：mvu.背包.3號鑰匙、mvu.表.2（規格 §3.5）
+          const before = tokens[tokens.length - 1]
+          if (/\p{N}/u.test(ch) && before && before.kind === 'op' && before.value === '.') {
+            let j = i + 1
+            while (j < n && IDENT_PART.test(source[j])) j++
+            tokens.push({ kind: 'id', value: source.slice(i, j), at })
+            i = j
+            continue
+          }
           if (/[0-9]/.test(ch)) {
             let j = i
             while (j < n && /[0-9]/.test(source[j])) j++
@@ -2340,6 +3054,15 @@ window.__ModuleLoader__.load({
         return { value: value === undefined ? null : value, path, holder, key }
       }
 
+      /**
+       * 路徑裡的數字是鍵還是清單位置，看那一層實際是什麼（規格 §3.5），不看寫法：
+       * 物件一律當鍵（[2]、.2、['2'] 都是鍵 "2"），清單一律當位置。
+       */
+      function keyFor(holder, key) {
+        if (Array.isArray(holder)) return typeof key === 'string' && /^\d+$/.test(key) ? Number(key) : key
+        return isObject(holder) && typeof key === 'number' ? String(key) : key
+      }
+
       /** 路徑陣列 → 文字，例如 ['mvu','背包',0,'item1'] → mvu.背包[0].item1。 */
       function formatPath(path) {
         if (!path || !path.length) return null
@@ -2359,8 +3082,9 @@ window.__ModuleLoader__.load({
         return ref
       }
 
-      function child(scope, parent, key) {
+      function child(scope, parent, name) {
         const holder = parent.value
+        const key = keyFor(holder, name)
         let value = null
         if (Array.isArray(holder)) value = typeof key === 'number' && key >= 0 && key < holder.length ? holder[key] : null
         else if (isObject(holder)) value = Object.prototype.hasOwnProperty.call(holder, key) ? holder[key] : null
@@ -2414,7 +3138,7 @@ window.__ModuleLoader__.load({
                 next.push(child(scope, ref, seg.name))
                 break
               case 'index': {
-                const key = evaluate(seg.expr, scope)
+                const key = keyFor(value, evaluate(seg.expr, scope))
                 if (Array.isArray(value)) {
                   if (typeof key !== 'number' || !Number.isInteger(key)) throw typeError('清單的位置要是整數，拿到 ' + JSON.stringify(key))
                   next.push(child(scope, ref, key))
@@ -2701,7 +3425,7 @@ window.__ModuleLoader__.load({
         throw typeError('需要清單或物件，拿到 ' + JSON.stringify(value))
       }
 
-      return { RESERVED_ROOTS, META_KEY, META_EXTENSIBLE, tokenize, parseFormula, parseFragments, walkFormula, formulaRoots, staticPath, makeRef, formatPath, evaluateRefs, FUNCTIONS, FUNCTION_NAMES, evaluate, evaluateItems }
+      return { RESERVED_ROOTS, META_KEY, META_EXTENSIBLE, tokenize, parseFormula, parseFragments, walkFormula, formulaRoots, staticPath, makeRef, keyFor, formatPath, evaluateRefs, FUNCTIONS, FUNCTION_NAMES, evaluate, evaluateItems }
     })()
     // ---- lib/core/template.js ----
     const __m_lib_core_template = (() => {
@@ -3515,6 +4239,304 @@ window.__ModuleLoader__.load({
 
       return { covers, joinPath, resolveOwnership, ownerOf, skipLists, skipText, buildGuard, enforceGuard }
     })()
+    // ---- lib/core/yaml.js ----
+    const __m_lib_core_yaml = (() => {
+      // 小型 YAML 解析器，只給卡片的初始變量用（聲明規格.md §7「試算」、架構.md §7.6 M10a）。純函式，不帶別人的套件。
+      // 支援：巢狀的物件和清單、行內 { }／[ ]（可跨行）、單雙引號、數字、true／false、null／~、# 註解、|／> 多行文字。
+      // 看不懂的寫法一律丟錯（name 是 YamlError），不猜：錨點與別名（& *）、標籤（!）、? 鍵、<< 合併、沒加引號而換行的文字、多份文件、用 Tab 縮排。
+      // 純量的規則和宿主的 yaml 套件一樣（YAML 1.2 core）：yes／no 是文字；test/contract/yaml-host.test.mjs 逐條對照。
+
+      function yamlError(message) {
+        const error = new Error(message)
+        error.name = 'YamlError'
+        return error
+      }
+
+      const MAX_DEPTH = 40
+      const ESCAPES = { 0: '\0', a: '\x07', b: '\b', e: '\x1b', f: '\f', n: '\n', r: '\r', t: '\t', v: '\v', N: '\x85', _: '\xa0', L: '\u2028', P: '\u2029', ' ': ' ', '"': '"', '/': '/', '\\': '\\', '\t': '\t' }
+      const HEX = { x: 2, u: 4, U: 8 }
+
+      function scalar(text) {
+        if (/^(?:~|null|Null|NULL|)$/.test(text)) return null
+        if (/^(?:true|True|TRUE)$/.test(text)) return true
+        if (/^(?:false|False|FALSE)$/.test(text)) return false
+        if (/^[-+]?[0-9]+$/.test(text)) return Number(text)
+        if (/^0o[0-7]+$/.test(text)) return parseInt(text.slice(2), 8)
+        if (/^0x[0-9a-fA-F]+$/.test(text)) return parseInt(text.slice(2), 16)
+        if (/^[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?$/.test(text)) return Number(text)
+        if (/^(?:[-+]?\.(?:inf|Inf|INF)|\.nan|\.NaN|\.NAN)$/.test(text)) throw yamlError('不支援無限大和 NaN')
+        return text
+      }
+
+      /** 解析 YAML 文字，回傳值；看不懂就丟錯（name 是 YamlError）。 */
+      function parseYaml(input) {
+        let src = String(input).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+        const starts = [0]
+        for (let i = 0; i < src.length; i++) if (src[i] === '\n') starts.push(i + 1)
+        let row = 0
+
+        const endOf = index => (index + 1 < starts.length ? starts[index + 1] - 1 : src.length)
+        const lineOf = offset => { let low = row; while (low + 1 < starts.length && starts[low + 1] <= offset) low++; return low }
+        const fail = (message, index = row) => { throw yamlError('第 ' + (index + 1) + ' 行：' + message) }
+        const indentOf = index => { let at = starts[index]; while (src[at] === ' ') at++; return at - starts[index] }
+        const isBlank = index => /^[ \t]*(?:#.*)?$/.test(src.slice(starts[index], endOf(index)))
+
+        /** 移到下一個有內容的行，回傳它的縮排；沒有了回傳 -1。 */
+        function next() {
+          while (row < starts.length && isBlank(row)) row++
+          if (row >= starts.length) return -1
+          const indent = indentOf(row)
+          const at = starts[row] + indent
+          if (src[at] === '\t') fail('不能用 Tab 縮排')
+          if (indent === 0 && /^(?:---|\.\.\.)(?:[ \t]|$)/.test(src.slice(at, endOf(row)))) fail('不支援多份文件')
+          return indent
+        }
+        const isDash = at => src[at] === '-' && (at + 1 >= src.length || /[ \t\n]/.test(src[at + 1]))
+
+        function quoted(at) {
+          const mark = src[at]
+          let out = ''
+          for (let i = at + 1; i < src.length; i++) {
+            const char = src[i]
+            if (char === '\n') fail('引號裡不能換行', lineOf(i))
+            if (char === mark) {
+              if (mark === "'" && src[i + 1] === "'") { out += "'"; i++; continue }
+              return { value: out, end: i + 1 }
+            }
+            if (mark === '"' && char === '\\') {
+              const code = src[++i]
+              if (HEX[code]) {
+                const digits = src.slice(i + 1, i + 1 + HEX[code])
+                if (digits.length !== HEX[code] || !/^[0-9a-fA-F]+$/.test(digits) || parseInt(digits, 16) > 0x10ffff) fail('跳脫字元寫錯', lineOf(i))
+                out += String.fromCodePoint(parseInt(digits, 16)); i += HEX[code]
+              } else if (Object.prototype.hasOwnProperty.call(ESCAPES, code)) out += ESCAPES[code]
+              else fail('看不懂的跳脫字元', lineOf(i))
+              continue
+            }
+            out += char
+          }
+          return fail('引號沒有結束', lineOf(at))
+        }
+
+        /** 沒加引號的文字不能用這些開頭。 */
+        function checkPlain(text, at) {
+          if (/^[&*!|>%@`"'\[\]{},#]/.test(text) || /^[?:-](?:\s|$)/.test(text)) fail('不支援的寫法「' + text.slice(0, 12) + '」', lineOf(at))
+        }
+        function put(target, key, value, at) {
+          if (key === null || key === '<<' || key === '__proto__') fail('不支援的鍵', lineOf(at))
+          const name = String(key)
+          if (Object.prototype.hasOwnProperty.call(target, name)) fail('鍵「' + name + '」重複', lineOf(at))
+          target[name] = value
+        }
+
+        // ---- 行內寫法 { }、[ ]；parent 是外層的縮排，換行後要縮得比它多（最外層結尾的括號可以一樣） ----
+        function flow(at, parent, depth, outer = false) {
+          if (depth > MAX_DEPTH) fail('巢狀太深', lineOf(at))
+          const skip = from => {
+            let i = from
+            for (;;) {
+              while (src[i] === ' ' || src[i] === '\t') i++
+              if (src[i] === '#' && (i === 0 || /\s/.test(src[i - 1]))) while (i < src.length && src[i] !== '\n') i++
+              if (src[i] !== '\n') return i
+              i++
+              const line = lineOf(i)
+              if (isBlank(line)) continue
+              const indent = indentOf(line)
+              const char = src[i + indent]
+              if (indent < parent || (indent === parent && !(outer && (char === '}' || char === ']')))) fail('行內寫法的縮排不夠', line)
+            }
+          }
+          const open = src[at]
+          if (open === '"' || open === "'") return quoted(at)
+          if (open !== '{' && open !== '[') {
+            let end = at
+            while (end < src.length && !/[\n,\[\]{}]/.test(src[end])
+              && !(src[end] === ':' && (end + 1 >= src.length || /[\s,\[\]{}]/.test(src[end + 1])))
+              && !(src[end] === '#' && /\s/.test(src[end - 1]))) end++
+            const text = src.slice(at, end).trim()
+            if (!text) fail('少了內容', lineOf(at))
+            checkPlain(text, at)
+            return { value: scalar(text), end, plain: text }
+          }
+          const close = open === '{' ? '}' : ']'
+          const out = open === '{' ? {} : []
+          let i = skip(at + 1)
+          while (src[i] !== close) {
+            if (i >= src.length) fail('括號沒有結束', lineOf(at))
+            const item = flow(i, parent, depth + 1)
+            const itemLine = lineOf(i)
+            let after = skip(item.end)
+            if (open === '{') {
+              if (src[i] === '{' || src[i] === '[') fail('不支援的鍵', itemLine)
+              if (src[after] !== ':' || lineOf(after) !== itemLine) fail('少了冒號', itemLine)
+              const from = skip(after + 1)
+              if (src[from] === ',' || src[from] === '}') { put(out, item.value, null, i); after = from }
+              else {
+                const value = flow(from, parent, depth + 1)
+                put(out, item.value, value.value, i)
+                after = skip(value.end)
+              }
+            } else out.push(item.value)
+            if (src[after] === ',') i = skip(after + 1)
+            else if (src[after] === close) i = after
+            else fail('少了逗號或括號', lineOf(Math.min(after, src.length)))
+          }
+          return { value: out, end: i + 1 }
+        }
+
+        /** 引號或行內寫法之後，那一行只能剩註解。 */
+        function finishLine(end) {
+          row = lineOf(end)
+          const rest = src.slice(end, endOf(row))
+          if (!/^[ \t]*$|^[ \t]+#/.test(rest)) fail('後面多了內容')
+          row++
+        }
+
+        // ---- 多行文字 | 和 > ----
+        function blockText(at, parent) {
+          const header = /^([|>])([+-]?)[ \t]*(?:[ \t]#.*)?$/.exec(src.slice(at, endOf(row)))
+          if (!header) fail('不支援的多行文字寫法')
+          row++
+          const lines = []
+          let indent = -1
+          for (; row < starts.length; row++) {
+            const line = src.slice(starts[row], endOf(row))
+            if (/^ *$/.test(line)) {
+              if (indent < 0 && line.length > parent + 1) fail('多行文字開頭的空行縮排太多')
+              lines.push(indent >= 0 && line.length > indent ? line.slice(indent) : '')
+              continue
+            }
+            const own = indentOf(row)
+            if (line[own] === '\t' && (indent < 0 || own < indent)) fail('不能用 Tab 縮排')
+            if (indent < 0) { if (own <= parent) break; indent = own }
+            if (own < indent) { if (own > parent) fail('多行文字的縮排不一致'); break }
+            lines.push(line.slice(indent))
+          }
+          let tail = 0
+          while (lines.length && lines[lines.length - 1] === '') { lines.pop(); tail++ }
+          // 檔案結尾的換行會多切出一個空行
+          if (row >= starts.length && tail) tail--
+          let text = ''
+          if (header[1] === '|') text = lines.join('\n')
+          else {
+            if (lines.some(line => /^[ \t]/.test(line))) fail('不支援 > 裡再縮排')
+            let blanks = 0
+            lines.forEach((line, index) => {
+              if (line === '') { blanks++; return }
+              text += index === 0 ? '' : blanks ? '\n'.repeat(blanks) : ' '
+              text += line
+              blanks = 0
+            })
+          }
+          if (header[2] === '-') return text
+          if (header[2] === '+') return text + '\n'.repeat(lines.length ? tail + 1 : tail)
+          return lines.length ? text + '\n' : ''
+        }
+
+        /** 這一行開頭是不是「鍵:」；是就回傳鍵和冒號後面的位置。 */
+        function keyAt(at) {
+          const end = endOf(row)
+          if (src[at] === '"' || src[at] === "'") {
+            const { value, end: after } = quoted(at)
+            const match = /^[ \t]*:(?=[ \t]|$)/.exec(src.slice(after, end))
+            return match ? { key: value, after: after + match[0].length } : null
+          }
+          if (src[at] === '{' || src[at] === '[') return null
+          for (let i = at; i < end; i++) {
+            if (src[i] === '#' && i > at && /[ \t]/.test(src[i - 1])) return null
+            if (src[i] === ':' && (i + 1 >= end || /[ \t]/.test(src[i + 1]))) {
+              const text = src.slice(at, i).trim()
+              if (!text) fail('少了鍵')
+              checkPlain(text, at)
+              return { key: scalar(text), after: i + 1 }
+            }
+          }
+          return null
+        }
+
+        /** 冒號或 - 後面的值；parent 是這個鍵的縮排。 */
+        function valueAfter(from, parent, depth, inMap) {
+          let at = from
+          while (src[at] === ' ' || src[at] === '\t') at++
+          if (at >= endOf(row) || (src[at] === '#' && at > from)) {
+            const from = ++row
+            const indent = next()
+            for (let line = from; line < row; line++) if (/^ *\t/.test(src.slice(starts[line], endOf(line)))) fail('不能用 Tab 縮排', line)
+            if (indent > parent) return node(indent, depth + 1)
+            if (inMap && indent === parent && isDash(starts[row] + indent)) return list(indent, depth + 1)
+            return null
+          }
+          return inline(at, parent, depth)
+        }
+
+        function inline(at, parent, depth) {
+          const char = src[at]
+          if (char === '|' || char === '>') return blockText(at, parent)
+          if ('{["\''.includes(char)) {
+            const { value, end } = flow(at, parent, depth + 1, true)
+            finishLine(end)
+            return value
+          }
+          const text = src.slice(at, endOf(row)).replace(/[ \t]#.*$/, '').trim()
+          checkPlain(text, at)
+          if (/:(?:[ \t]|$)/.test(text)) fail('一行只能有一個冒號，文字裡有冒號請加引號')
+          row++
+          const mark = row
+          if (next() > parent) fail('沒加引號的文字不能換行')
+          if (row > starts.length) row = mark
+          return scalar(text)
+        }
+
+        function map(indent, depth) {
+          const out = {}
+          while (next() === indent) {
+            const at = starts[row] + indent
+            if (isDash(at)) fail('物件裡混了清單')
+            const found = keyAt(at)
+            if (!found) fail('少了冒號')
+            put(out, found.key, valueAfter(found.after, indent, depth, true), at)
+          }
+          if (next() > indent) fail('縮排不一致')
+          return out
+        }
+
+        function list(indent, depth) {
+          const out = []
+          while (next() === indent && isDash(starts[row] + indent)) {
+            const at = starts[row] + indent
+            let content = at + 1
+            while (src[content] === ' ') content++
+            if (src[content] === '\t') fail('不能用 Tab 縮排')
+            const empty = content >= endOf(row) || src[content] === '#'
+            // 「- 鍵: 值」「- - 值」：把 - 換成空白，後面就是縮排更深的一層
+            if (!empty && (isDash(content) || keyAt(content))) {
+              src = src.slice(0, at) + ' ' + src.slice(at + 1)
+              out.push(node(indentOf(row), depth + 1))
+            } else out.push(valueAfter(at + 1, indent, depth, false))
+          }
+          if (next() > indent) fail('縮排不一致')
+          return out
+        }
+
+        function node(indent, depth) {
+          if (depth > MAX_DEPTH) fail('巢狀太深')
+          const at = starts[row] + indent
+          if (isDash(at)) return list(indent, depth)
+          if (keyAt(at)) return map(indent, depth)
+          return inline(at, indent - 1, depth)
+        }
+
+        while (row < starts.length && isBlank(row)) row++
+        if (row < starts.length && /^---[ \t]*$/.test(src.slice(starts[row], endOf(row)))) row++
+        const indent = next()
+        if (indent < 0) return null
+        const value = node(indent, 0)
+        if (next() >= 0) fail('縮排不一致')
+        return value
+      }
+
+      return { parseYaml }
+    })()
     // ---- lib/core/declaration.js ----
     const __m_lib_core_declaration = (() => {
       // 聲明解析與載入檢查（聲明規格.md §7）。
@@ -3524,7 +4546,7 @@ window.__ModuleLoader__.load({
       // M1 先做「只看聲明本身就能確定」的檢查；需要宿主資料的檢查由 env 提供資料時才做：
       //   env.limits         目前生效的五項上限（沒給用預設）
       //   env.hasMvu         false 時引用 mvu／mvuStart、用 change 算錯誤
-      //   env.initvar        { kind: 'json', value } | { kind: 'unparsed' } | null：試算固定的 mvu 路徑
+      //   env.initvar        { kind: 'json', value } | { kind: 'unparsed', value } | null（readInitvar）：試算固定的 mvu 路徑
       //   env.worldbook      [{ title, enabled }]：固定標題存不存在、啟用中的 [裁定] 條目
       //   env.hasDshRules    同時聲明 dsh.rules 時警告
       //   env.hiddenPaths    隱藏屬性路徑（相對 stat_data，例如 '阿青.好感'）：note 引用時提醒
@@ -3532,12 +4554,13 @@ window.__ModuleLoader__.load({
       // dsh.rules 管的路徑、動態選項試算、每輪呼叫次數估算、骰式語法。
 
       const { PjError } = __m_lib_core_errors
-      const { parseFormula, walkFormula, staticPath, formulaRoots, RESERVED_ROOTS, evaluate } = __m_lib_core_formula
+      const { parseFormula, walkFormula, staticPath, formulaRoots, RESERVED_ROOTS, evaluate, formatPath, keyFor } = __m_lib_core_formula
       const { compileTemplate, templateParts, checkFieldShape, isLocalName } = __m_lib_core_template
       const { effectiveLimits, FIXED_LIMITS } = __m_lib_core_limits
       const { cardSettingsOf, sanitizeLayer } = __m_lib_core_settings
       const { createScope } = __m_lib_core_scope
       const { resolveOwnership, covers } = __m_lib_core_owner
+      const { parseYaml } = __m_lib_core_yaml
 
       const FORMAT = 'dsh-prejudge'
       const SUPPORTED_VERSION = 1
@@ -3624,6 +4647,7 @@ window.__ModuleLoader__.load({
         const warn = (path, message) => warnings.push({ path, message })
 
         const autoOwned = []
+        const changeTargets = [] // 固定的 change 目標（含動態目標的固定開頭），試算時核對存不存在
         let ownership = { program: [], except: [], shared: [] }
         const result = () => ({ ok: errors.length === 0, errors, warnings, notices, compiled, declaration: raw, ownership })
 
@@ -3770,7 +4794,7 @@ window.__ModuleLoader__.load({
         for (const [name, info] of materialInfo) {
           for (const target of info.embeds) if (!materialInfo.has(target)) error('materials.' + name + '.text', '嵌入了不存在的材料「' + target + '」')
         }
-        for (const cycle of findCycles(materialInfo)) error('materials.' + cycle[0], '材料循環嵌入：' + cycle.join(' → '))
+        for (const cycle of findCycles(materialInfo)) error('materials.' + cycle[0], '材料循環嵌入：' + cycle.map(name => '「' + name + '」').join(' → '))
 
         // ---- 階段 ----
         const stages = Array.isArray(raw.stages) ? raw.stages : []
@@ -4204,7 +5228,7 @@ window.__ModuleLoader__.load({
               if (!parts || (tree.t !== 'name' && tree.t !== 'path')) { error(path, 'change 的目標要是路徑'); return }
               if (parts[0] !== 'mvu') error(path, parts[0] === 'mvuStart' ? 'mvuStart 是唯讀的，change 不能寫' : 'change 的目標一律從 mvu 開始')
               if (tree.t === 'path' && tree.segs.some(seg => seg.k === 'all' || seg.k === 'keys' || seg.k === 'deep')) error(path, 'change 的目標不能有 [*]、$*、**（一次只改一個位置）')
-              else if (parts[0] === 'mvu') ownTarget(path, parts.slice(1))
+              else if (parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); changeTargets.push({ path, tree }) }
               return
             }
             if (/^\s*mvuStart\b/.test(target)) error(path, 'mvuStart 是唯讀的，change 不能寫')
@@ -4212,9 +5236,21 @@ window.__ModuleLoader__.load({
             // 動態目標：歸屬取到動態部分之前（設計 §7.1「路徑歸屬」）
             const prefix = target.slice(0, target.indexOf('@')).replace(/[\s.\[]+$/, '')
             let parts = null
-            try { const tree = parseFormula(prefix); parts = staticPath(tree) } catch (ignored) {}
-            if (parts && parts[0] === 'mvu') ownTarget(path, parts.slice(1))
+            let tree = null
+            try { tree = parseFormula(prefix); parts = staticPath(tree) } catch (ignored) {}
+            if (parts && parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); changeTargets.push({ path, tree }) }
             else if (!prefix.trim()) ownTarget(path, [])
+          }
+          // 歸屬取到清單那一層為止。[2] 是鍵還是清單位置要看初始變量；看不到時當成清單位置，停在上一層
+          function ownedSegments(tree) {
+            let node = env.initvar && env.initvar.kind === 'json' ? env.initvar.value : undefined
+            const out = []
+            for (const segment of fixedSegments(tree)) {
+              if (Array.isArray(node) || (typeof segment === 'number' && !isObject(node))) break
+              out.push(String(segment))
+              node = isObject(node) ? node[segment] : undefined
+            }
+            return out
           }
           function ownTarget(path, segments) {
             if (!segments.length) { notices.push({ path, message: 'change 的目標從最上層就是動態的，推算不出歸屬，這個 change 改的路徑不會自動列入程序管的路徑（需要的話在 settle.program 補列）' }); return }
@@ -4336,7 +5372,7 @@ window.__ModuleLoader__.load({
                 }
                 seen.set(id, owner)
                 owned[owner].push(segments)
-                if (env.initvar && env.initvar.kind === 'json' && valueAtPath(env.initvar.value, segments) === undefined) warn(at, '初始變量裡找不到「' + id + '」')
+                if (env.initvar && env.initvar.kind === 'json' && probePath(env.initvar.value, segments) === 'missing') warn(at, '初始變量裡找不到「' + id + '」')
               })
             }
           }
@@ -4349,30 +5385,70 @@ window.__ModuleLoader__.load({
 
         // ---- 試算：卡片初始變量 ----
         if (env.initvar && env.initvar.kind === 'unparsed') {
-          notices.push({ path: '', message: '<initvar> 不是 JSON（可能是 YAML），路徑檢查改在開局後用實際變量做' })
+          notices.push({ path: '', message: '卡片的初始變量（<initvar>）有一部分讀不懂：不是 JSON，也不是支援的 YAML 寫法，或含有 EJS。路徑和「能不能新增」這次不檢查' })
         } else if (env.initvar && env.initvar.kind === 'json') {
           for (const [name, material] of Object.entries(isObject(materials) ? materials : {})) {
             if (!isObject(material) || material.from !== 'mvu' || !Array.isArray(material.paths)) continue
             material.paths.forEach((text, index) => {
               if (typeof text !== 'string' || text.includes('@') || text === 'mvu') return
               try {
-                const value = evaluate(parseFormula(text), createScope({ mvu: env.initvar.value }))
+                const tree = parseFormula(text)
+                if (probePath(env.initvar.value, fixedSegments(tree)) === 'open') return
+                const value = evaluate(tree, createScope({ mvu: env.initvar.value }))
                 if (value === null || (Array.isArray(value) && !value.length)) warn(join(join('materials.' + name, 'paths'), index), '初始變量裡找不到「' + text + '」')
               } catch (ignored) {}
             })
           }
+          // change 的目標和所有公式、@{…} 裡寫死的 mvu 路徑（規格 §7「試算」）
+          const reported = new Set()
+          const probe = (path, node) => {
+            const parts = staticPath(node)
+            if (!parts || (parts[0] !== 'mvu' && parts[0] !== 'mvuStart')) return
+            const segments = fixedSegments(node)
+            if (!segments.length || probePath(env.initvar.value, segments) !== 'missing') return
+            let holder = env.initvar.value
+            const text = formatPath([parts[0], ...segments.map(segment => {
+              const key = keyFor(holder, segment)
+              holder = holder !== null && typeof holder === 'object' ? holder[key] : undefined
+              return key
+            })])
+            if (reported.has(path + '\n' + text)) return
+            reported.add(path + '\n' + text)
+            warn(path, '初始變量裡找不到「' + text + '」')
+          }
+          for (const item of changeTargets) probe(item.path, item.tree)
+          for (const { path, parts } of fieldRecords) for (const formula of parts.formulas) walkFormula(formula, node => { if (node.t === 'path') probe(path, node) })
         }
 
         return result()
       }
 
-      function valueAtPath(root, segments) {
+      /** 路徑節點根名之後寫死的片段：.鍵、['鍵']、[0]；遇到要計算的部分就停。 */
+      function fixedSegments(node) {
+        const out = []
+        for (const seg of (node && node.t === 'path' && node.segs) || []) {
+          if (seg.k === 'key') out.push(seg.name)
+          else if (seg.k === 'index' && seg.expr.t === 'lit' && (typeof seg.expr.v === 'string' || Number.isInteger(seg.expr.v))) out.push(seg.expr.v)
+          else break
+        }
+        return out
+      }
+
+      /**
+       * 初始變量裡有沒有這條路徑：ok、missing、open。
+       * open＝經過可新增項目的容器（$meta.extensible、$__META_EXTENSIBLE__$）、清單的位置，或原本是空值：之後才會有，不算找不到。
+       */
+      function probePath(root, segments) {
         let node = root
         for (const segment of segments) {
-          if (node === null || typeof node !== 'object' || !Object.prototype.hasOwnProperty.call(node, segment)) return undefined
+          if (node === null || node === undefined) return 'open'
+          if (Array.isArray(node)) return node.includes('$__META_EXTENSIBLE__$') || /^\d+$/.test(String(segment)) ? 'open' : 'missing'
+          if (typeof node !== 'object') return 'missing'
+          if (isObject(node.$meta) && node.$meta.extensible === true) return 'open'
+          if (!Object.prototype.hasOwnProperty.call(node, segment)) return 'missing'
           node = node[segment]
         }
-        return node
+        return 'ok'
       }
 
       function snapshotSize(env) {
@@ -4463,21 +5539,47 @@ window.__ModuleLoader__.load({
         return (Array.isArray(worldbook) ? worldbook : []).filter(entry => entry && typeof entry.title === 'string' && entry.title.startsWith('[裁定]') && entry.enabled)
       }
 
-      /** 從卡片的第一個開場白或 [initvar] 條目取出 <initvar> 內容（規格 §7「試算」）。 */
+      const FENCE = /^\s*```[^\n]*\r?\n([\s\S]*?)\r?\n```\s*$/
+
+      /** 一個來源的文字 → 物件；讀不懂、不是物件、含 EJS 都回傳 null。比照宿主先去掉程式碼框和多包的一層 <initvar>。 */
+      function parseInitvar(source) {
+        let text = String(source).trim().replace(FENCE, '$1').trim()
+        const tagged = /^\s*<initvar\b[^>]*>([\s\S]*?)<\/initvar>\s*$/i.exec(text)
+        if (tagged) text = tagged[1].trim()
+        text = text.replace(FENCE, '$1').trim()
+        if (!text) return {}
+        if (text.includes('<%')) return null
+        let value
+        try { value = JSON.parse(text) } catch (ignored) {
+          try { value = parseYaml(text) } catch (error) { return null }
+        }
+        return isObject(value) ? value : null
+      }
+
+      /**
+       * 卡片的初始變量（規格 §7「試算」），讀法和宿主 mvu-limits.js 的 initialValues 一致：
+       * 第一個開場白有 <initvar> 就只用它；沒有才讀標題以 [initvar] 開頭的每一條世界書，最上層的鍵後面的蓋前面的。內容是 JSON 或 YAML。
+       * 回傳 { kind: 'json', value }（已解析好的物件，不管原本是哪一種寫法）；
+       * 有來源讀不懂時回傳 { kind: 'unparsed', value }，value 是讀得懂的那幾條（宿主也會照用），可能是空物件；完全沒有來源回傳 null。
+       */
       function readInitvar(card) {
-        const sources = []
-        if (card && typeof card.first_mes === 'string') sources.push(card.first_mes)
+        const block = /<initvar>([\s\S]*?)<\/initvar>/i.exec(card && typeof card.first_mes === 'string' ? card.first_mes : '')
+        const sources = block ? [block[1]] : []
         const entries = card && card.character_book && Array.isArray(card.character_book.entries) ? card.character_book.entries : []
-        for (const entry of entries) {
-          const title = entry.comment || entry.name || ''
-          if (/\[initvar\]/i.test(title) && typeof entry.content === 'string') sources.push('<initvar>' + entry.content + '</initvar>')
+        if (!block) {
+          for (const entry of entries) {
+            if (entry && /^\s*\[initvar\]/i.test(String(entry.comment || entry.name || '')) && typeof entry.content === 'string') sources.push(entry.content)
+          }
         }
-        for (const text of sources) {
-          const match = text.match(/<initvar>([\s\S]*?)<\/initvar>/i)
-          if (!match) continue
-          try { return { kind: 'json', value: JSON.parse(match[1]) } } catch (ignored) { return { kind: 'unparsed' } }
+        if (!sources.length) return null
+        let value = {}
+        let unread = 0
+        for (const source of sources) {
+          const parsed = parseInitvar(source)
+          if (parsed) value = { ...value, ...parsed }
+          else unread++
         }
-        return null
+        return { kind: unread ? 'unparsed' : 'json', value }
       }
 
       function declarationError(result) {
@@ -5767,7 +6869,7 @@ window.__ModuleLoader__.load({
       //   動作 tryrun/start 開跑，進度從 pj-tryrun 推來，再查 tryrun 拿完整狀態；手動作答時暫停等 tryrun/answer。
       //   呼叫模型或潤飾要花額度：按「試跑」時確認，可勾「這次編輯期間不再詢問」（關掉編輯器後恢復詢問）。
       //   結果：裁定（紀錄 › 裁定的畫面，暗骰一律顯示）、寫作材料（normal／fallback）、提示詞（結構樹）。
-      const { t, num } = __m_src_client_strings
+      const { t, num, messageText } = __m_src_client_strings
       const { diceSteps, previewTargets } = __m_lib_core_tryrun
 
       /** 預覽下拉的選項。 */
@@ -5813,7 +6915,7 @@ window.__ModuleLoader__.load({
       function createTryrunViews(React, { ui, store, parts, records }) {
         const h = React.createElement
         const { Button, Notice, Frame, Dropdown, Segmented, RawText, Spinner, confirm } = ui
-        const errorText = error => (error && error.message) || String(error)
+        const errorText = error => messageText((error && error.message) || String(error))
 
         /** 預覽分頁。value：最後一次解析成功的聲明；ok：原文目前沒有錯誤。 */
         function PreviewTab({ gameId, scope, text, value, ok, trialId }) {
@@ -5850,9 +6952,9 @@ window.__ModuleLoader__.load({
             ].filter(Boolean).join(' · ')) : null,
             read.state === 'loading' && !data ? h(Frame, { state: 'loading' }) : null,
             read.state === 'error' ? h(Notice, { tone: 'error' }, read.message) : null,
-            data && data.ok === false ? h(Notice, { tone: 'error' }, t('tryrun.preview.failed', { message: data.error.message })) : null,
+            data && data.ok === false ? h(Notice, { tone: 'error' }, t('tryrun.preview.failed', { message: messageText(data.error.message) })) : null,
             data && data.ok ? h('div', { className: 'pj-tryrun-box' }, data.text ? h(RawText, { text: data.text, mono: false }) : h('p', { className: 'pj-muted' }, t('tryrun.preview.empty'))) : null,
-            data && data.notes && data.notes.length ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + note))) : null)
+            data && data.notes && data.notes.length ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note)))) : null)
         }
 
         /** 一題的作答控件（介面 §8.4.3）。 */
@@ -6000,7 +7102,7 @@ window.__ModuleLoader__.load({
 
           let body = null
           if (live && live.state === 'paused' && live.pending) body = h(Questions, { key: live.pending.stage + ':' + live.pending.index, pending: live.pending, busy, onSubmit: answer, onDefaults: () => answer({}) })
-          else if (live && live.state === 'error') body = h(Notice, { tone: 'error' }, t('tryrun.failed', { message: live.error ? live.error.message : '' }))
+          else if (live && live.state === 'error') body = h(Notice, { tone: 'error' }, t('tryrun.failed', { message: live.error ? messageText(live.error.message) : '' }))
           else if (live && live.state === 'done' && live.result) body = h(Result, { gameId, run: live, resultTab, setResultTab, frontTab, setFrontTab, request, setRequest })
 
           return h('div', { className: 'pj-tryrun' },
@@ -6033,7 +7135,7 @@ window.__ModuleLoader__.load({
             content = current
               ? h('div', { className: 'pj-prompt' },
                 h('div', { className: 'pj-prompt-head' }, h('span', null, t('prompt.request') + '：'),
-                  h(Dropdown, { label: t('prompt.request'), value: current.id, options: list.map(item => ({ value: item.id, label: item.label, hint: num(item.chars) })), onChange: setRequest })),
+                  h(Dropdown, { label: t('prompt.request'), value: current.id, options: list.map(item => ({ value: item.id, label: messageText(item.label), hint: num(item.chars) })), onChange: setRequest })),
                 h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(current.chars) }) + (current.model ? ' · ' + current.model : '')),
                 current.id === 'writer' ? h(Notice, { tone: 'info' }, t('tryrun.promptNote')) : null,
                 h('div', { className: 'pj-tree' }, current.tree.map(node => h(parts.PromptNode, { key: node.id, node }))))
@@ -6041,7 +7143,7 @@ window.__ModuleLoader__.load({
           }
           return h('div', { className: 'pj-tryrun-result' },
             head, tabs,
-            extraNotes.length ? h('ul', { className: 'pj-notes' }, extraNotes.map((note, index) => h('li', { key: index }, '⚠ ' + note))) : null,
+            extraNotes.length ? h('ul', { className: 'pj-notes' }, extraNotes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note)))) : null,
             content)
         }
 
@@ -6061,7 +7163,7 @@ window.__ModuleLoader__.load({
       // - 套用：有錯誤時停用；卡片在編輯期間被改過時三選一（重新讀取／先存成草稿／取消）。
       // - 關閉（✕ 或 Esc）：有還沒存的修改時三選一（存草稿／丟棄／取消）。
       // - 浮層寬度（視窗寬度 − 32px）不到 720px 時改成一排分頁（原文、樹、錯誤、預覽、試跑），存草稿和套用固定在底部；原文分頁頂端提示一次可以請工作台 Agent 改。
-      const { t } = __m_src_client_strings
+      const { t, messageText } = __m_src_client_strings
       const { checkRuleText, formatRuleText } = __m_lib_core_rule_text
       const { nodeOfPath } = __m_lib_core_json_locate
       const { starterText } = __m_lib_core_starters
@@ -6097,7 +7199,7 @@ window.__ModuleLoader__.load({
 
       /** 樹節點的標籤：鍵名、陣列項有 id／type 時帶上（例如「[0] route · fuzzy」）、容器的項數、基本值的內容。 */
       function treeLabel(node, text) {
-        const key = node.key === null ? '（最上層）' : typeof node.key === 'number' ? '[' + node.key + ']' : node.key
+        const key = node.key === null ? t('editor.errors.root') : typeof node.key === 'number' ? '[' + node.key + ']' : node.key
         if (node.kind === 'object' || node.kind === 'array') {
           let extra = ''
           if (node.kind === 'object' && typeof node.key === 'number') {
@@ -6133,7 +7235,8 @@ window.__ModuleLoader__.load({
         const { Button, Tag, Notice, Frame, confirm } = ui
         const trial = createTryrunViews(React, { ui, store, parts, records })
 
-        const errorText = error => (error && error.message) || String(error)
+        const errorText = error => messageText((error && error.message) || String(error))
+        // 比對的是後端原本的訊息（還沒照介面語言轉）
         const isConflict = error => !!error && (error.code === 'PJ_CARD_CHANGED' || /卡片在編輯期間被改過了/.test(String(error.message || '')))
 
         /**
@@ -6184,7 +7287,7 @@ window.__ModuleLoader__.load({
           return h('ul', { className: 'pj-problems' }, items.map((item, index) => h('li', { key: index, className: 'pj-problem pj-tone-' + item.tone },
             h('button', { type: 'button', className: 'pj-problem-btn', onClick: () => onLine(item.line, item.path) },
               h('span', { className: 'pj-problem-path' }, (item.tone === 'error' ? '✖ ' : '⚠ ') + (item.path || t('editor.errors.root'))),
-              h('span', { className: 'pj-problem-msg' }, item.message),
+              h('span', { className: 'pj-problem-msg' }, messageText(item.message)),
               item.line ? h('span', { className: 'pj-muted pj-problem-line' }, t('editor.errors.line', { line: item.line })) : null))))
         }
 
@@ -6313,7 +7416,7 @@ window.__ModuleLoader__.load({
           const canApply = !!check && !checking && check.ok && !busy && !(scope === 'card' && rule && !rule.writable)
 
           const saveDraft = async () => {
-            if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: '規則原文太長（超過 240 K 字元），存不下' }); return false }
+            if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: t('editor.tooLongDraft') }); return false }
             setBusy(true)
             try {
               await store.action('rule/save-draft', { gameId, scope, text })
@@ -6330,7 +7433,7 @@ window.__ModuleLoader__.load({
 
           const apply = async () => {
             if (!canApply) return
-            if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: '規則原文太長（超過 240 K 字元），不能套用' }); return }
+            if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: t('editor.tooLongApply') }); return }
             setBusy(true)
             try {
               const result = await store.action('rule/apply', { gameId, scope, text, revision })
@@ -6523,8 +7626,8 @@ window.__ModuleLoader__.load({
       // 兩種檢視：「完整」照送出的順序拼好整份訊息（預設，看總覽）；「結構」和「紀錄 › 提示詞」一樣是結構樹，
       // 每段標用到的固定文字從哪一層來，點來源跳到那一層的分頁並搜尋那一項。
 
-      const { t, num } = __m_src_client_strings
-      const { LAYER_LABEL, textLabel } = __m_src_client_settings_fields
+      const { t, num, messageText } = __m_src_client_strings
+      const { layerLabel, textLabel } = __m_src_client_settings_fields
 
       const LAYER_ORDER = ['game', 'card', 'user', 'builtin']
 
@@ -6557,24 +7660,24 @@ window.__ModuleLoader__.load({
         function SourceTags({ sources }) {
           const layers = layersOf(sources)
           if (!layers.length) return null
-          return h('span', { className: 'pj-tpl-tags' }, layers.map(layer => h(Tag, { key: layer, tone: layer === 'builtin' ? 'muted' : 'accent' }, LAYER_LABEL[layer])))
+          return h('span', { className: 'pj-tpl-tags' }, layers.map(layer => h(Tag, { key: layer, tone: layer === 'builtin' ? 'muted' : 'accent' }, layerLabel(layer))))
         }
 
         function SourceList({ sources, onGoto }) {
           if (!sources || !sources.length) return null
           return h('ul', { className: 'pj-tpl-sources' }, sources.map(item => h('li', { key: item.path },
             h('span', null, textLabel(item.path)), ' ',
-            h(Button, { kind: 'link', onClick: () => onGoto(item.layer, item.path) }, t('tpl.from', { layer: LAYER_LABEL[item.layer] })))))
+            h(Button, { kind: 'link', onClick: () => onGoto(item.layer, item.path) }, t('tpl.from', { layer: layerLabel(item.layer) })))))
         }
 
         function Node({ node, depth, onGoto }) {
           const info = h('span', { className: 'pj-tree-info' }, t('prompt.chars', { n: num(node.chars) }), ' ', node.sources ? h(SourceTags, { sources: node.sources }) : null)
           const className = 'pj-tree-node' + (depth ? ' pj-tree-nested' : '')
           if (Array.isArray(node.children)) {
-            return h(Collapsible, { title: node.label, info, className }, () => node.children.map(child => h(Node, { key: child.id, node: child, depth: depth + 1, onGoto })))
+            return h(Collapsible, { title: messageText(node.label), info, className }, () => node.children.map(child => h(Node, { key: child.id, node: child, depth: depth + 1, onGoto })))
           }
-          return h(Collapsible, { title: node.label, info, className: className + ' pj-tree-leaf' },
-            () => h(React.Fragment, null, node.empty && !node.text ? h('p', { className: 'pj-muted' }, node.empty) : h(RawText, { text: node.text || '' }), h(SourceList, { sources: node.sources, onGoto })))
+          return h(Collapsible, { title: messageText(node.label), info, className: className + ' pj-tree-leaf' },
+            () => h(React.Fragment, null, node.empty && !node.text ? h('p', { className: 'pj-muted' }, messageText(node.empty)) : h(RawText, { text: node.text || '' }), h(SourceList, { sources: node.sources, onGoto })))
         }
 
         function Tree({ entry, onGoto }) {
@@ -6602,12 +7705,12 @@ window.__ModuleLoader__.load({
           const entries = current === 'summary' ? data.list.filter(item => item.id.startsWith('summary')) : data.list.filter(item => item.id === current)
           const writer = data.list.find(item => item.id === 'writer')
           const copyAll = async () => {
-            const text = entries.map(entry => (entries.length > 1 ? '【' + entry.label + '】\n' : '') + fullText(entry.messages)).join('\n\n')
+            const text = entries.map(entry => (entries.length > 1 ? '【' + messageText(entry.label) + '】\n' : '') + fullText(entry.messages)).join('\n\n')
             try {
               if (typeof navigator === 'undefined' || !navigator.clipboard || !navigator.clipboard.writeText) { setCopied(t('set.copy.noClipboard')); return }
               await navigator.clipboard.writeText(text)
               setCopied(t('set.copy.copied'))
-            } catch (error) { setCopied((error && error.message) || String(error)) }
+            } catch (error) { setCopied(messageText((error && error.message) || String(error))) }
           }
           return h('div', { className: 'pj-tpl' },
             h(Segmented, { label: t('tpl.request'), size: 'mini', value: current, onChange: next => { setCopied(''); setView(next) }, options: views }),
@@ -6617,9 +7720,9 @@ window.__ModuleLoader__.load({
             copied ? h('p', { className: 'pj-muted', role: 'status' }, copied) : null,
             h('p', { className: 'pj-muted' }, t(data.mode === 'active' ? 'tpl.intro' : 'tpl.introPassthrough')),
             current === 'writer' && writer && Array.isArray(writer.notes) && writer.notes.length
-              ? h(Notice, { tone: 'info' }, writer.notes.join('；')) : null,
+              ? h(Notice, { tone: 'info' }, writer.notes.map(messageText).join('；')) : null,
             entries.map(entry => h('section', { key: entry.id, className: 'pj-tpl-entry' },
-              entries.length > 1 ? h('div', { className: 'pj-set-subtitle' }, entry.label + ' · ' + t('prompt.chars', { n: num(entry.chars) })) : h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(entry.chars) })),
+              entries.length > 1 ? h('div', { className: 'pj-set-subtitle' }, messageText(entry.label) + ' · ' + t('prompt.chars', { n: num(entry.chars) })) : h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(entry.chars) })),
               mode === 'full' ? h(Full, { entry }) : h(Tree, { entry, onGoto }))))
         }
 
@@ -6638,8 +7741,32 @@ window.__ModuleLoader__.load({
       // - 不做「先假設成功」的畫面更新：資料一律以後端回傳為準。
 
       const { PLUGIN_ID } = __m_src_client_plugin_id
+      const { setLanguage, onLanguage, messageText, LANGUAGES } = __m_src_client_strings
 
       const PANEL_ID = 'prejudge'
+
+      // 介面語言（設定 display.language）：查到 status、settings 時跟著更新；記在這台瀏覽器，下次還沒查到資料前先用它，免得閃一下
+      const LANGUAGE_KEY = PLUGIN_ID + ':language'
+
+      function restoreLanguage() {
+        try {
+          const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(LANGUAGE_KEY) : null
+          if (LANGUAGES.includes(saved)) setLanguage(saved)
+        } catch (ignored) {}
+      }
+
+      /** 從查詢結果取出介面語言；不是這兩種查詢時回傳 null。 */
+      function languageOf(name, data) {
+        const display = !data ? null : name === 'status' ? data.display : name === 'settings' ? data.value && data.value.display : null
+        return display && LANGUAGES.includes(display.language) ? display.language : null
+      }
+
+      function learnLanguage(name, data) {
+        const language = languageOf(name, data)
+        if (!language) return
+        setLanguage(language)
+        try { if (typeof localStorage !== 'undefined') localStorage.setItem(LANGUAGE_KEY, language) } catch (ignored) {}
+      }
 
       /** 每個查詢依賴版本表的哪幾項（架構 §5.2）。 */
       const QUERY_DEPS = {
@@ -6692,6 +7819,7 @@ window.__ModuleLoader__.load({
         const tryruns = new Map() // gameId → { data, listeners }：試跑進度 pj-tryrun，只有規則編輯器訂閱（架構 §5.2）
         let nav = null
         const navListeners = new Set()
+        restoreLanguage()
 
         function call(name, args) {
           if (!ui || typeof ui.callHost !== 'function') return Promise.reject(new Error('這版 DSH Tavern 沒有 callHost'))
@@ -6745,6 +7873,7 @@ window.__ModuleLoader__.load({
             if (seq !== entry.seq) return
             entry.data = data
             entry.error = null
+            learnLanguage(entry.name, data)
           } catch (error) {
             if (seq !== entry.seq) return
             entry.error = messageOf(error)
@@ -6880,7 +8009,7 @@ window.__ModuleLoader__.load({
         }
       }
 
-      /** React hooks：useQuery、useProgress、useNav、usePersisted。 */
+      /** React hooks：useQuery、useProgress、useNav、usePersisted、useClock、useLanguage。 */
       function createHooks(React, store) {
         function useTick() {
           const [, tick] = React.useReducer(count => count + 1, 0)
@@ -6894,7 +8023,8 @@ window.__ModuleLoader__.load({
           const entry = key ? store.peek(name, args) : null
           return {
             data: entry ? entry.data : null,
-            error: entry ? entry.error : null,
+            // 後端訊息只寫繁體，顯示時才照介面語言轉
+            error: entry && entry.error ? messageText(entry.error) : null,
             loading: !!key && (!entry || entry.loading || (entry.data === null && entry.error === null)),
             reload: () => (key ? store.reload(name, args) : null),
           }
@@ -6940,14 +8070,20 @@ window.__ModuleLoader__.load({
           }, [active])
         }
 
-        return { useQuery, useProgress, useNav, usePersisted, useClock }
+        /** 介面語言改變時重畫；每個獨立掛上的畫面（面板、狀態一節、每輪下方…）各用一次。 */
+        function useLanguage() {
+          const tick = useTick()
+          React.useEffect(() => onLanguage(tick), [])
+        }
+
+        return { useQuery, useProgress, useNav, usePersisted, useClock, useLanguage }
       }
 
       function warn(what, error) {
         try { console.warn('[' + PLUGIN_ID + '] ' + what + '：', error && error.message) } catch (ignored) {}
       }
 
-      return { PANEL_ID, QUERY_DEPS, keyOf, messageOf, changedKeys, createStore, createHooks }
+      return { PANEL_ID, languageOf, QUERY_DEPS, keyOf, messageOf, changedKeys, createStore, createHooks }
     })()
     // ---- src/client/ui.js ----
     const __m_src_client_ui = (() => {
@@ -7166,7 +8302,7 @@ window.__ModuleLoader__.load({
     const __m_src_client_parts = (() => {
       // 本插件專用組合（介面.md §5）：狀態一行、摘要、事件清單、變量變化清單。A1、A3、面板共用。
 
-      const { t, num } = __m_src_client_strings
+      const { t, num, messageText } = __m_src_client_strings
 
       /** 狀態一行的文字（A1 第一行、面板頂端）。 */
       function modeText(status) {
@@ -7268,12 +8404,12 @@ window.__ModuleLoader__.load({
           const info = h('span', { className: 'pj-tree-info' }, t('prompt.chars', { n: num(node.chars) }), ' ', cacheTag(node))
           const className = 'pj-tree-node' + (depth ? ' pj-tree-nested' : '')
           if (Array.isArray(node.children)) {
-            return h(ui.Collapsible, { title: node.label, info, className },
+            return h(ui.Collapsible, { title: messageText(node.label), info, className },
               () => node.children.map(child => h(PromptNode, { key: child.id, node: child, depth: depth + 1 })))
           }
           // empty：這一區目前沒有內容時的說明（例如 ① 後面的其他插件固定規則）
-          return h(ui.Collapsible, { title: node.label, info, className: className + ' pj-tree-leaf' },
-            () => (node.empty && !node.text ? h('p', { className: 'pj-muted' }, node.empty) : h(ui.RawText, { text: node.text || '' })))
+          return h(ui.Collapsible, { title: messageText(node.label), info, className: className + ' pj-tree-leaf' },
+            () => (node.empty && !node.text ? h('p', { className: 'pj-muted' }, messageText(node.empty)) : h(ui.RawText, { text: node.text || '' })))
         }
 
         return { EventList, ChangeList, SummaryLine, PromptNode }
@@ -7286,7 +8422,7 @@ window.__ModuleLoader__.load({
     const __m_src_client_ingame = (() => {
       // 遊戲中常駐（介面.md §8.5）：A1 狀態一行、A2 生成進度、A3 本輪裁定、A5 重新裁定的出現條件。
 
-      const { t, num } = __m_src_client_strings
+      const { t, num, messageText } = __m_src_client_strings
       const { modeText } = __m_src_client_parts
 
       /** A2 第一行的文字。 */
@@ -7342,7 +8478,7 @@ window.__ModuleLoader__.load({
         const h = React.createElement
         const { Button, Tag, Collapsible, Segmented } = ui
         const { EventList, ChangeList, SummaryLine } = parts
-        const { useQuery, useProgress, usePersisted, useClock } = hooks
+        const { useQuery, useProgress, usePersisted, useClock, useLanguage } = hooks
 
         const summaryText = summary => {
           const tag = summary.kind === 'fallback' ? t('summary.fallback') : summary.reused ? t('summary.reused') : t('summary.normal')
@@ -7354,6 +8490,7 @@ window.__ModuleLoader__.load({
 
         /** A1：酒館狀態頁的一節。本插件不是預設正文生成器時整節隱藏。 */
         function StatusSection({ gameId }) {
+          useLanguage()
           const { data: status } = useQuery('status', { gameId }, !!gameId)
           const progress = useProgress(gameId)
           if (!status || !status.isDefault) return null
@@ -7371,6 +8508,7 @@ window.__ModuleLoader__.load({
          * 預覽高度「一行／三行／完整」記在這台瀏覽器（介面 §8.5.2）；只有原本看在最底部時才跟著新字捲動。
          */
         function Composer({ gameId }) {
+          useLanguage()
           const progress = useProgress(gameId)
           // 順便讓 A5 的出現條件有資料可讀
           useQuery('status', { gameId }, !!gameId)
@@ -7407,6 +8545,7 @@ window.__ModuleLoader__.load({
 
         /** A3：每輪正文下方。只在本插件裁定過的輪出現；收合成一行，展開看事件和變量變化。 */
         function TurnSummary({ gameId, turn }) {
+          useLanguage()
           const { data: status } = useQuery('status', { gameId })
           const { data: read } = useQuery('record', { gameId, turn })
           if (!status || !status.display || status.display.turnSummary === false) return null
@@ -7440,7 +8579,7 @@ window.__ModuleLoader__.load({
           return h('div', { className: 'pj-fallback' },
             h('p', null, h(Tag, { tone: 'error' }, t('summary.fallback')), ' ', t('fallback.title')),
             failed ? h('p', { className: 'pj-muted' }, t('fallback.where', { where: failed.label || failed.id })) : null,
-            error.code ? h('p', { className: 'pj-muted' }, t('fallback.code', { code: error.code, message: error.message || '' })) : null)
+            error.code ? h('p', { className: 'pj-muted' }, t('fallback.code', { code: error.code, message: messageText(error.message || '') })) : null)
         }
 
         return { StatusSection, Composer, TurnSummary, FallbackNote }
@@ -7454,7 +8593,7 @@ window.__ModuleLoader__.load({
       // 窄版（< 480px）上面是輪次選擇列；寬版左欄是輪次清單、右欄是內容（CSS 容器查詢切換，兩種都畫）。
       // 生成中自動跳到最新一輪：已完成的階段一張張出現，進行中的那張轉圈；事件和大綱裁定完才出現。
 
-      const { t, num } = __m_src_client_strings
+      const { t, num, messageText } = __m_src_client_strings
       const { summaryTag } = __m_src_client_parts
 
       /** 值的顯示文字。 */
@@ -7579,7 +8718,7 @@ window.__ModuleLoader__.load({
             record.kind === 'fallback' ? h(ingame.FallbackNote, { record }) : null,
             settle && settle.deferredTo ? h('p', { className: 'pj-muted' }, t('records.deferredTo', { turn: settle.deferredTo })) : null,
             notes.length ? h(Collapsible, { title: t('records.notes', { n: notes.length }), defaultOpen: true },
-              () => h('ul', { className: 'pj-notes' }, notes.map((note, index) => h('li', { key: index }, '⚠ ' + note)))) : null,
+              () => h('ul', { className: 'pj-notes' }, notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note))))) : null,
             finished && record.kind === 'normal' ? h(Collapsible, { title: t('records.events', { n: (record.events || []).length }), defaultOpen: true }, () => h(EventList, { events: record.events })) : null,
             h(Collapsible, { title: t('records.stages', { n: running && running.count ? running.count : order.length }), defaultOpen: true }, () => h('div', { className: 'pj-stages' }, stageCards)),
             record.outline ? h(Collapsible, { title: t('records.outline') }, () => h(RawText, { text: record.outline, mono: false })) : null,
@@ -7645,7 +8784,7 @@ window.__ModuleLoader__.load({
                 h('p', { className: 'pj-subhead' }, t('detail.batch', { no: batch.no, model: batch.model })),
                 batch.attempts.map((attempt, index) => h('div', { key: index },
                   h('p', { className: 'pj-muted' }, t('detail.rawAttempt', { n: index + 1, ms: num(attempt.ms || 0) })),
-                  attempt.error ? h('p', { className: 'pj-tone-error' }, t('detail.rawError', { error: attempt.error })) : null,
+                  attempt.error ? h('p', { className: 'pj-tone-error' }, t('detail.rawError', { error: messageText(attempt.error) })) : null,
                   attempt.toolArgs ? h(RawText, { text: attempt.toolArgs }) : null,
                   attempt.text ? h(RawText, { text: attempt.text }) : null))))))
                 : h('p', { className: 'pj-muted' }, t('detail.rawOnlyLatest')))
@@ -7678,7 +8817,7 @@ window.__ModuleLoader__.load({
       // 側欄面板（B0，介面.md §8.1）：頂端狀態、提醒、分頁（紀錄、本局、卡片、插件），紀錄頁裡用分段選擇切換裁定／前情／提示詞。
       // 跳轉（介面 §9.1）：面板讀 store 的 nav，切到指定的頁和區、選中指定的輪，然後清掉 nav。
 
-      const { t, num } = __m_src_client_strings
+      const { t, num, messageText, cacheText } = __m_src_client_strings
       const { modeText } = __m_src_client_parts
 
       /** 「N 分鐘前」。 */
@@ -7694,9 +8833,10 @@ window.__ModuleLoader__.load({
       function createPanel(React, { ui, store, hooks, parts, records, volumes, settings, template }) {
         const h = React.createElement
         const { Notice, Collapsible, Dropdown, RawText, Frame, Segmented, TabBar, Tag } = ui
-        const { useQuery, useNav, useProgress } = hooks
+        const { useQuery, useNav, useProgress, useLanguage } = hooks
 
         function Panel({ gameId }) {
+          useLanguage()
           const nav = useNav()
           const { data: status } = useQuery('status', { gameId })
           const [section, setSection] = React.useState('ruling')
@@ -7752,13 +8892,13 @@ window.__ModuleLoader__.load({
             h('div', { className: 'pj-prompt' },
               h('div', { className: 'pj-prompt-head' },
                 h('span', null, t('prompt.request') + '：'),
-                h(Dropdown, { label: t('prompt.request'), value: current.id, options: list.map(item => ({ value: item.id, label: item.label, hint: num(item.chars) })), onChange: setPicked }),
+                h(Dropdown, { label: t('prompt.request'), value: current.id, options: list.map(item => ({ value: item.id, label: messageText(item.label), hint: num(item.chars) })), onChange: setPicked }),
                 h('span', { className: 'pj-muted' }, agoText(data.at))),
-              h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(current.chars) }) + (current.id === 'writer' && data.cache ? ' · ' + data.cache : '') + (current.model ? ' · ' + current.model : '')),
+              h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(current.chars) }) + (current.id === 'writer' && data.cache ? ' · ' + cacheText(data.cache) : '') + (current.model ? ' · ' + current.model : '')),
               !data.presetBound && current.id === 'writer' ? h(Notice, { tone: 'warn' }, t('prompt.noPreset')) : null,
               data.passthrough ? h(Notice, { tone: 'info' }, t('prompt.passthrough')) : data.reused ? h(Notice, { tone: 'info' }, t('prompt.reused')) : null,
               current.id === 'writer' && Array.isArray(data.notes) && data.notes.length
-                ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + note))) : null,
+                ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note)))) : null,
               h('div', { className: 'pj-tree' }, current.tree.map(node => h(parts.PromptNode, { key: node.id, node })))))
         }
 
@@ -8027,7 +9167,7 @@ window.__ModuleLoader__.load({
       // 紀錄 › 前情（介面.md §8.1.2）和 A4 卷分隔線（§8.5.4）。
       // 資料來自 'volumes' 查詢；編輯、重新生成、重試都是動作，成功後由 pj-rev 的 volumes 重查。
 
-      const { t, num } = __m_src_client_strings
+      const { t, num, messageText } = __m_src_client_strings
       const { estimateTokens } = __m_lib_core_volumes
 
       /** 原文窗口的進度（下限、上限之間）：{ percent, line }。 */
@@ -8064,7 +9204,7 @@ window.__ModuleLoader__.load({
       function createVolumes(React, { ui, store, hooks }) {
         const h = React.createElement
         const { Button, Tag, Collapsible, Notice, Frame, Spinner, RawText, confirm, MoreMenu } = ui
-        const { useQuery, usePersisted } = hooks
+        const { useQuery, usePersisted, useLanguage } = hooks
 
         function VolumesTab({ gameId, anchor, onAnchorHandled }) {
           const { data, error, loading, reload } = useQuery('volumes', { gameId })
@@ -8097,7 +9237,7 @@ window.__ModuleLoader__.load({
               await store.action(name, { gameId, ...args })
               if (done) done()
             } catch (failure) {
-              setMessage(failure && failure.message ? failure.message : String(failure))
+              setMessage(messageText(failure && failure.message ? failure.message : String(failure)))
             } finally {
               setBusy(false)
             }
@@ -8162,8 +9302,8 @@ window.__ModuleLoader__.load({
                 tipOpen ? h('div', { className: 'pj-muted' }, t('vol.tipDetail')) : null)),
             data.newer ? h(Notice, { tone: 'warn' }, t('vol.newer')) : null,
             job.stopped ? h(Notice, { tone: 'error', action: h(Button, { kind: 'small', disabled: busy, onClick: () => act('volumes/retry', {}) }, t('vol.retry')) },
-              t('vol.stopped', { n: job.failures, message: job.lastError ? job.lastError.message : '' })) : null,
-            !job.stopped && job.failures ? h(Notice, { tone: 'warn' }, t('vol.failed', { n: job.failures, message: job.lastError ? job.lastError.message : '' })) : null,
+              t('vol.stopped', { n: job.failures, message: job.lastError ? messageText(job.lastError.message) : '' })) : null,
+            !job.stopped && job.failures ? h(Notice, { tone: 'warn' }, t('vol.failed', { n: job.failures, message: job.lastError ? messageText(job.lastError.message) : '' })) : null,
             job.dropped ? h(Notice, { tone: 'warn' }, t('vol.dropped', { from: job.dropped.from, to: job.dropped.to })) : null,
             message ? h(Notice, { tone: 'error' }, message) : null,
             items.length
@@ -8184,6 +9324,7 @@ window.__ModuleLoader__.load({
         /** 「⋯」選單：只有幾個動作時用。點外面或 Esc 收起。 */
         /** A4：這一卷涵蓋的最後一輪下方。只能看，不能編輯。 */
         function VolumeDivider({ gameId, turn }) {
+          useLanguage()
           const { data } = useQuery('volumes', { gameId })
           const volume = volumeEndingAt(data, turn)
           if (!volume) return null

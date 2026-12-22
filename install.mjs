@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const PLUGIN_NAME = 'dsh-tavern-prejudge'
-export const RUNTIME_FILES = ['package.json', 'index.mjs', 'client.js', 'lib', 'skills', 'README.md', 'LICENSE']
+export const RUNTIME_FILES = ['package.json', 'index.mjs', 'client.js', 'lib', 'skills', 'README.md', 'README.zh-Hans.md', 'LICENSE']
 // Tavern 自己在插件資料夾裡產生、維護的檔案，安裝時保留
 export const TAVERN_OWNED = ['.tavern-entry.mjs', '.tavern-status.json', '.tavern-disabled', '.dsh-card.json']
 

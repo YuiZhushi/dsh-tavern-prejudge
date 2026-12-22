@@ -14,7 +14,7 @@ test('只複製執行檔、清掉舊檔、保留 Tavern 產生的檔案', async 
   const root = await mkdtemp(path.join(tmpdir(), 'pj-install-'))
   const source = path.join(root, 'src'), plugins = path.join(root, 'plugins'), target = path.join(plugins, 'p')
   await mkdir(path.join(source, 'lib'), { recursive: true }); await mkdir(path.join(source, 'test'), { recursive: true }); await mkdir(path.join(source, 'skills', 's'), { recursive: true })
-  for (const name of ['package.json', 'index.mjs', 'client.js', 'build.mjs', 'README.md', 'LICENSE', 'lib/a.js', 'test/t.mjs', 'skills/s/SKILL.md']) await writeFile(path.join(source, name), name)
+  for (const name of ['package.json', 'index.mjs', 'client.js', 'build.mjs', 'README.md', 'README.zh-Hans.md', 'LICENSE', 'lib/a.js', 'test/t.mjs', 'skills/s/SKILL.md']) await writeFile(path.join(source, name), name)
   await assert.rejects(install({ source, target, log: () => {} }), /找不到 DSH 插件資料夾/)
   await mkdir(target, { recursive: true })
   await writeFile(path.join(target, '.tavern-entry.mjs'), 'keep'); await writeFile(path.join(target, 'old.js'), 'stale')

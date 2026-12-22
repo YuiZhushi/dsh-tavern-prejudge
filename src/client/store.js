@@ -6,8 +6,32 @@
 // - 不做「先假設成功」的畫面更新：資料一律以後端回傳為準。
 
 import { PLUGIN_ID } from './plugin-id.js'
+import { setLanguage, onLanguage, messageText, LANGUAGES } from './strings.js'
 
 export const PANEL_ID = 'prejudge'
+
+// 介面語言（設定 display.language）：查到 status、settings 時跟著更新；記在這台瀏覽器，下次還沒查到資料前先用它，免得閃一下
+const LANGUAGE_KEY = PLUGIN_ID + ':language'
+
+function restoreLanguage() {
+  try {
+    const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(LANGUAGE_KEY) : null
+    if (LANGUAGES.includes(saved)) setLanguage(saved)
+  } catch (ignored) {}
+}
+
+/** 從查詢結果取出介面語言；不是這兩種查詢時回傳 null。 */
+export function languageOf(name, data) {
+  const display = !data ? null : name === 'status' ? data.display : name === 'settings' ? data.value && data.value.display : null
+  return display && LANGUAGES.includes(display.language) ? display.language : null
+}
+
+function learnLanguage(name, data) {
+  const language = languageOf(name, data)
+  if (!language) return
+  setLanguage(language)
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(LANGUAGE_KEY, language) } catch (ignored) {}
+}
 
 /** 每個查詢依賴版本表的哪幾項（架構 §5.2）。 */
 export const QUERY_DEPS = {
@@ -60,6 +84,7 @@ export function createStore(ui) {
   const tryruns = new Map() // gameId → { data, listeners }：試跑進度 pj-tryrun，只有規則編輯器訂閱（架構 §5.2）
   let nav = null
   const navListeners = new Set()
+  restoreLanguage()
 
   function call(name, args) {
     if (!ui || typeof ui.callHost !== 'function') return Promise.reject(new Error('這版 DSH Tavern 沒有 callHost'))
@@ -113,6 +138,7 @@ export function createStore(ui) {
       if (seq !== entry.seq) return
       entry.data = data
       entry.error = null
+      learnLanguage(entry.name, data)
     } catch (error) {
       if (seq !== entry.seq) return
       entry.error = messageOf(error)
@@ -248,7 +274,7 @@ export function createStore(ui) {
   }
 }
 
-/** React hooks：useQuery、useProgress、useNav、usePersisted。 */
+/** React hooks：useQuery、useProgress、useNav、usePersisted、useClock、useLanguage。 */
 export function createHooks(React, store) {
   function useTick() {
     const [, tick] = React.useReducer(count => count + 1, 0)
@@ -262,7 +288,8 @@ export function createHooks(React, store) {
     const entry = key ? store.peek(name, args) : null
     return {
       data: entry ? entry.data : null,
-      error: entry ? entry.error : null,
+      // 後端訊息只寫繁體，顯示時才照介面語言轉
+      error: entry && entry.error ? messageText(entry.error) : null,
       loading: !!key && (!entry || entry.loading || (entry.data === null && entry.error === null)),
       reload: () => (key ? store.reload(name, args) : null),
     }
@@ -308,7 +335,13 @@ export function createHooks(React, store) {
     }, [active])
   }
 
-  return { useQuery, useProgress, useNav, usePersisted, useClock }
+  /** 介面語言改變時重畫；每個獨立掛上的畫面（面板、狀態一節、每輪下方…）各用一次。 */
+  function useLanguage() {
+    const tick = useTick()
+    React.useEffect(() => onLanguage(tick), [])
+  }
+
+  return { useQuery, useProgress, useNav, usePersisted, useClock, useLanguage }
 }
 
 function warn(what, error) {

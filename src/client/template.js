@@ -2,8 +2,8 @@
 // 兩種檢視：「完整」照送出的順序拼好整份訊息（預設，看總覽）；「結構」和「紀錄 › 提示詞」一樣是結構樹，
 // 每段標用到的固定文字從哪一層來，點來源跳到那一層的分頁並搜尋那一項。
 
-import { t, num } from './strings.js'
-import { LAYER_LABEL, textLabel } from './settings-fields.js'
+import { t, num, messageText } from './strings.js'
+import { layerLabel, textLabel } from './settings-fields.js'
 
 const LAYER_ORDER = ['game', 'card', 'user', 'builtin']
 
@@ -36,24 +36,24 @@ export function createTemplate(React, { ui, hooks }) {
   function SourceTags({ sources }) {
     const layers = layersOf(sources)
     if (!layers.length) return null
-    return h('span', { className: 'pj-tpl-tags' }, layers.map(layer => h(Tag, { key: layer, tone: layer === 'builtin' ? 'muted' : 'accent' }, LAYER_LABEL[layer])))
+    return h('span', { className: 'pj-tpl-tags' }, layers.map(layer => h(Tag, { key: layer, tone: layer === 'builtin' ? 'muted' : 'accent' }, layerLabel(layer))))
   }
 
   function SourceList({ sources, onGoto }) {
     if (!sources || !sources.length) return null
     return h('ul', { className: 'pj-tpl-sources' }, sources.map(item => h('li', { key: item.path },
       h('span', null, textLabel(item.path)), ' ',
-      h(Button, { kind: 'link', onClick: () => onGoto(item.layer, item.path) }, t('tpl.from', { layer: LAYER_LABEL[item.layer] })))))
+      h(Button, { kind: 'link', onClick: () => onGoto(item.layer, item.path) }, t('tpl.from', { layer: layerLabel(item.layer) })))))
   }
 
   function Node({ node, depth, onGoto }) {
     const info = h('span', { className: 'pj-tree-info' }, t('prompt.chars', { n: num(node.chars) }), ' ', node.sources ? h(SourceTags, { sources: node.sources }) : null)
     const className = 'pj-tree-node' + (depth ? ' pj-tree-nested' : '')
     if (Array.isArray(node.children)) {
-      return h(Collapsible, { title: node.label, info, className }, () => node.children.map(child => h(Node, { key: child.id, node: child, depth: depth + 1, onGoto })))
+      return h(Collapsible, { title: messageText(node.label), info, className }, () => node.children.map(child => h(Node, { key: child.id, node: child, depth: depth + 1, onGoto })))
     }
-    return h(Collapsible, { title: node.label, info, className: className + ' pj-tree-leaf' },
-      () => h(React.Fragment, null, node.empty && !node.text ? h('p', { className: 'pj-muted' }, node.empty) : h(RawText, { text: node.text || '' }), h(SourceList, { sources: node.sources, onGoto })))
+    return h(Collapsible, { title: messageText(node.label), info, className: className + ' pj-tree-leaf' },
+      () => h(React.Fragment, null, node.empty && !node.text ? h('p', { className: 'pj-muted' }, messageText(node.empty)) : h(RawText, { text: node.text || '' }), h(SourceList, { sources: node.sources, onGoto })))
   }
 
   function Tree({ entry, onGoto }) {
@@ -81,12 +81,12 @@ export function createTemplate(React, { ui, hooks }) {
     const entries = current === 'summary' ? data.list.filter(item => item.id.startsWith('summary')) : data.list.filter(item => item.id === current)
     const writer = data.list.find(item => item.id === 'writer')
     const copyAll = async () => {
-      const text = entries.map(entry => (entries.length > 1 ? '【' + entry.label + '】\n' : '') + fullText(entry.messages)).join('\n\n')
+      const text = entries.map(entry => (entries.length > 1 ? '【' + messageText(entry.label) + '】\n' : '') + fullText(entry.messages)).join('\n\n')
       try {
         if (typeof navigator === 'undefined' || !navigator.clipboard || !navigator.clipboard.writeText) { setCopied(t('set.copy.noClipboard')); return }
         await navigator.clipboard.writeText(text)
         setCopied(t('set.copy.copied'))
-      } catch (error) { setCopied((error && error.message) || String(error)) }
+      } catch (error) { setCopied(messageText((error && error.message) || String(error))) }
     }
     return h('div', { className: 'pj-tpl' },
       h(Segmented, { label: t('tpl.request'), size: 'mini', value: current, onChange: next => { setCopied(''); setView(next) }, options: views }),
@@ -96,9 +96,9 @@ export function createTemplate(React, { ui, hooks }) {
       copied ? h('p', { className: 'pj-muted', role: 'status' }, copied) : null,
       h('p', { className: 'pj-muted' }, t(data.mode === 'active' ? 'tpl.intro' : 'tpl.introPassthrough')),
       current === 'writer' && writer && Array.isArray(writer.notes) && writer.notes.length
-        ? h(Notice, { tone: 'info' }, writer.notes.join('；')) : null,
+        ? h(Notice, { tone: 'info' }, writer.notes.map(messageText).join('；')) : null,
       entries.map(entry => h('section', { key: entry.id, className: 'pj-tpl-entry' },
-        entries.length > 1 ? h('div', { className: 'pj-set-subtitle' }, entry.label + ' · ' + t('prompt.chars', { n: num(entry.chars) })) : h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(entry.chars) })),
+        entries.length > 1 ? h('div', { className: 'pj-set-subtitle' }, messageText(entry.label) + ' · ' + t('prompt.chars', { n: num(entry.chars) })) : h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(entry.chars) })),
         mode === 'full' ? h(Full, { entry }) : h(Tree, { entry, onGoto }))))
   }
 

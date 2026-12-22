@@ -1,6 +1,6 @@
 // 本插件專用組合（介面.md §5）：狀態一行、摘要、事件清單、變量變化清單。A1、A3、面板共用。
 
-import { t, num } from './strings.js'
+import { t, num, messageText } from './strings.js'
 
 /** 狀態一行的文字（A1 第一行、面板頂端）。 */
 export function modeText(status) {
@@ -102,12 +102,12 @@ export function createParts(React, ui) {
     const info = h('span', { className: 'pj-tree-info' }, t('prompt.chars', { n: num(node.chars) }), ' ', cacheTag(node))
     const className = 'pj-tree-node' + (depth ? ' pj-tree-nested' : '')
     if (Array.isArray(node.children)) {
-      return h(ui.Collapsible, { title: node.label, info, className },
+      return h(ui.Collapsible, { title: messageText(node.label), info, className },
         () => node.children.map(child => h(PromptNode, { key: child.id, node: child, depth: depth + 1 })))
     }
     // empty：這一區目前沒有內容時的說明（例如 ① 後面的其他插件固定規則）
-    return h(ui.Collapsible, { title: node.label, info, className: className + ' pj-tree-leaf' },
-      () => (node.empty && !node.text ? h('p', { className: 'pj-muted' }, node.empty) : h(ui.RawText, { text: node.text || '' })))
+    return h(ui.Collapsible, { title: messageText(node.label), info, className: className + ' pj-tree-leaf' },
+      () => (node.empty && !node.text ? h('p', { className: 'pj-muted' }, messageText(node.empty)) : h(ui.RawText, { text: node.text || '' })))
   }
 
   return { EventList, ChangeList, SummaryLine, PromptNode }

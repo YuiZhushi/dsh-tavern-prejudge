@@ -5,7 +5,7 @@
 //   動作 tryrun/start 開跑，進度從 pj-tryrun 推來，再查 tryrun 拿完整狀態；手動作答時暫停等 tryrun/answer。
 //   呼叫模型或潤飾要花額度：按「試跑」時確認，可勾「這次編輯期間不再詢問」（關掉編輯器後恢復詢問）。
 //   結果：裁定（紀錄 › 裁定的畫面，暗骰一律顯示）、寫作材料（normal／fallback）、提示詞（結構樹）。
-import { t, num } from './strings.js'
+import { t, num, messageText } from './strings.js'
 import { diceSteps, previewTargets } from '../../lib/core/tryrun.js'
 
 /** 預覽下拉的選項。 */
@@ -51,7 +51,7 @@ export function answerValue(question, value) {
 export function createTryrunViews(React, { ui, store, parts, records }) {
   const h = React.createElement
   const { Button, Notice, Frame, Dropdown, Segmented, RawText, Spinner, confirm } = ui
-  const errorText = error => (error && error.message) || String(error)
+  const errorText = error => messageText((error && error.message) || String(error))
 
   /** 預覽分頁。value：最後一次解析成功的聲明；ok：原文目前沒有錯誤。 */
   function PreviewTab({ gameId, scope, text, value, ok, trialId }) {
@@ -88,9 +88,9 @@ export function createTryrunViews(React, { ui, store, parts, records }) {
       ].filter(Boolean).join(' · ')) : null,
       read.state === 'loading' && !data ? h(Frame, { state: 'loading' }) : null,
       read.state === 'error' ? h(Notice, { tone: 'error' }, read.message) : null,
-      data && data.ok === false ? h(Notice, { tone: 'error' }, t('tryrun.preview.failed', { message: data.error.message })) : null,
+      data && data.ok === false ? h(Notice, { tone: 'error' }, t('tryrun.preview.failed', { message: messageText(data.error.message) })) : null,
       data && data.ok ? h('div', { className: 'pj-tryrun-box' }, data.text ? h(RawText, { text: data.text, mono: false }) : h('p', { className: 'pj-muted' }, t('tryrun.preview.empty'))) : null,
-      data && data.notes && data.notes.length ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + note))) : null)
+      data && data.notes && data.notes.length ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note)))) : null)
   }
 
   /** 一題的作答控件（介面 §8.4.3）。 */
@@ -238,7 +238,7 @@ export function createTryrunViews(React, { ui, store, parts, records }) {
 
     let body = null
     if (live && live.state === 'paused' && live.pending) body = h(Questions, { key: live.pending.stage + ':' + live.pending.index, pending: live.pending, busy, onSubmit: answer, onDefaults: () => answer({}) })
-    else if (live && live.state === 'error') body = h(Notice, { tone: 'error' }, t('tryrun.failed', { message: live.error ? live.error.message : '' }))
+    else if (live && live.state === 'error') body = h(Notice, { tone: 'error' }, t('tryrun.failed', { message: live.error ? messageText(live.error.message) : '' }))
     else if (live && live.state === 'done' && live.result) body = h(Result, { gameId, run: live, resultTab, setResultTab, frontTab, setFrontTab, request, setRequest })
 
     return h('div', { className: 'pj-tryrun' },
@@ -271,7 +271,7 @@ export function createTryrunViews(React, { ui, store, parts, records }) {
       content = current
         ? h('div', { className: 'pj-prompt' },
           h('div', { className: 'pj-prompt-head' }, h('span', null, t('prompt.request') + '：'),
-            h(Dropdown, { label: t('prompt.request'), value: current.id, options: list.map(item => ({ value: item.id, label: item.label, hint: num(item.chars) })), onChange: setRequest })),
+            h(Dropdown, { label: t('prompt.request'), value: current.id, options: list.map(item => ({ value: item.id, label: messageText(item.label), hint: num(item.chars) })), onChange: setRequest })),
           h('p', { className: 'pj-muted' }, t('prompt.total', { chars: num(current.chars) }) + (current.model ? ' · ' + current.model : '')),
           current.id === 'writer' ? h(Notice, { tone: 'info' }, t('tryrun.promptNote')) : null,
           h('div', { className: 'pj-tree' }, current.tree.map(node => h(parts.PromptNode, { key: node.id, node }))))
@@ -279,7 +279,7 @@ export function createTryrunViews(React, { ui, store, parts, records }) {
     }
     return h('div', { className: 'pj-tryrun-result' },
       head, tabs,
-      extraNotes.length ? h('ul', { className: 'pj-notes' }, extraNotes.map((note, index) => h('li', { key: index }, '⚠ ' + note))) : null,
+      extraNotes.length ? h('ul', { className: 'pj-notes' }, extraNotes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note)))) : null,
       content)
   }
 
