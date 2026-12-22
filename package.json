@@ -1,0 +1,28 @@
+{
+  "name": "dsh-tavern-prejudge",
+  "version": "1.0.1",
+  "private": true,
+  "license": "MIT",
+  "description": "DSH Tavern 正文前裁定：依卡片聲明在寫正文前完成判定，整理成大綱再交給寫作模型。",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs",
+    "./client": "./client.js"
+  },
+  "dsh": {
+    "compatibility": {
+      "tavernApiVersion": 3
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "dsh-tavern-plugin"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.mjs\" && node build.mjs --check",
+    "build": "node build.mjs",
+    "pack": "node pack.mjs"
+  }
+}

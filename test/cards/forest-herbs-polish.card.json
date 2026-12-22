@@ -1,0 +1,627 @@
+{
+  "spec": "chara_card_v2",
+  "spec_version": "2.0",
+  "data": {
+    "name": "阿青（潤飾版）",
+    "description": "阿青是住在森林邊小村的年輕嚮導，熟悉森林裡的小路、溪流和藥草。個性沉穩、話不多，但很照顧同伴。主角是剛到村裡的見習藥師，請阿青帶路去森林採集藥草。",
+    "personality": "沉穩、細心、嘴上冷淡但很照顧人；討厭莽撞的行動；喜歡安靜的溪邊。",
+    "scenario": "見習藥師（玩家）和嚮導阿青一起進入森林採集藥草。森林裡偶爾有史萊姆出沒，但不算危險。",
+    "first_mes": "清晨的霧還沒散，阿青已經在森林入口等你了。她把一張手繪地圖塞進你手裡：「今天先找藥草，別亂跑。」\n<initvar>{\"$meta\":{\"strictSet\":true},\"時間\":\"清晨\",\"地點\":\"森林入口\",\"阿青\":{\"信任\":40,\"心情\":\"平靜\",\"衣著\":\"深綠色斗篷\",\"$meta\":{\"limits\":{\"信任\":{\"min\":0,\"max\":100,\"integer\":true,\"clamp\":true}}}},\"主角\":{\"體力\":\"80/100\",\"攻擊\":2,\"$meta\":{\"limits\":{\"體力\":{\"meter\":true,\"cap\":100,\"clamp\":true}}}},\"背包\":{\"$meta\":{\"extensible\":true},\"小刀\":{\"類型\":\"武器\",\"耐久\":5},\"藥水\":{\"類型\":\"消耗品\",\"數量\":1}},\"已知地點\":{\"$meta\":{\"extensible\":true},\"森林入口\":{\"危險度\":\"safe\"}},\"敵人\":{\"$meta\":{\"extensible\":true}}}</initvar>",
+    "mes_example": "",
+    "creator_notes": "正文前裁定插件的測試卡（非成人、短篇）。聲明涵蓋四種題型、each、生成選項、所有程序步驟和主要材料來源。",
+    "system_prompt": "",
+    "post_history_instructions": "",
+    "alternate_greetings": [],
+    "tags": [
+      "測試"
+    ],
+    "creator": "dsh-tavern-prejudge",
+    "character_version": "0.1",
+    "character_book": {
+      "name": "森林",
+      "entries": [
+        {
+          "id": 1,
+          "keys": [
+            "森林"
+          ],
+          "content": "這片森林不大，有一條小溪穿過中央。村民常來採藥草，深處偶爾有史萊姆。",
+          "comment": "森林概況",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 100
+        },
+        {
+          "id": 2,
+          "keys": [
+            "阿青"
+          ],
+          "content": "阿青對莽撞的人很冷淡，對細心、尊重森林的人會慢慢放下戒心。信任 @{mvu.阿青.信任}／100。@if(mvu.阿青.信任 >= const.信任門檻)她已經願意分享自己的事。@else她還不太談自己的事。@end",
+          "comment": "[裁定]阿青·性格",
+          "enabled": false,
+          "constant": false,
+          "insertion_order": 100
+        },
+        {
+          "id": 3,
+          "keys": [
+            "溪邊"
+          ],
+          "content": "溪邊長滿青苔，石頭濕滑；這裡藥草最多，也是阿青最喜歡的地方。",
+          "comment": "[裁定]地點·溪邊",
+          "enabled": false,
+          "constant": false,
+          "insertion_order": 100
+        },
+        {
+          "id": 4,
+          "keys": [
+            "森林入口"
+          ],
+          "content": "森林入口有一塊刻著村名的石碑，路很平坦。",
+          "comment": "[裁定]地點·森林入口",
+          "enabled": false,
+          "constant": false,
+          "insertion_order": 100
+        }
+      ]
+    },
+    "extensions": {
+      "dsh.prejudge": {
+        "format": "dsh-prejudge",
+        "version": 1,
+        "const": {
+          "信任門檻": 60,
+          "收穫表": {
+            "1-2": 1,
+            "3-5": 2,
+            "6+": 3
+          },
+          "反擊表": {
+            "great": "0",
+            "good": "1",
+            "mixed": "1d2",
+            "bad": "1d3",
+            "terrible": "2d2"
+          }
+        },
+        "materials": {
+          "最近劇情": {
+            "from": "story",
+            "turns": 2,
+            "max": 1500
+          },
+          "阿青性格": {
+            "from": "worldbook",
+            "titles": [
+              "[裁定]阿青·性格"
+            ]
+          },
+          "地點資料": {
+            "from": "worldbook",
+            "match": "@{prep.placeIds}",
+            "priority": -1
+          },
+          "已知地點": {
+            "from": "mvu",
+            "paths": [
+              "mvu.已知地點.$*"
+            ],
+            "label": "已經知道的地點"
+          },
+          "背包": {
+            "from": "mvu",
+            "paths": [
+              "mvu.背包"
+            ]
+          },
+          "人物設定": {
+            "from": "card",
+            "fields": [
+              "description",
+              "personality"
+            ]
+          },
+          "信任標準": {
+            "from": "note",
+            "text": "阿青目前的信任是 @{mvu.阿青.信任}，門檻 @{const.信任門檻}。\n@if(mvu.阿青.信任 >= const.信任門檻)\n她會比較願意接話。\n@else\n她回應通常很簡短。\n@end\n@[材料:阿青性格]"
+          },
+          "前置": {
+            "from": "stage",
+            "stage": "prep",
+            "pick": [
+              "inCombat",
+              "weaponCount"
+            ]
+          },
+          "召回世界書": {
+            "from": "recalled"
+          },
+          "描寫資料": {
+            "from": "note",
+            "text": "時間 @{mvu.時間}，地點 @{mvu.地點}，阿青穿著 @{mvu.阿青.衣著}，心情 @{mvu.阿青.心情}。"
+          },
+          "完整狀態": {
+            "from": "mvu",
+            "paths": [
+              "mvu"
+            ]
+          }
+        },
+        "stages": [
+          {
+            "id": "route",
+            "type": "fuzzy",
+            "judgments": [
+              {
+                "id": "action",
+                "ask": "玩家這輪主要在做什麼？",
+                "type": "single",
+                "options": {
+                  "gather": "採集藥草",
+                  "explore": "往森林深處探索",
+                  "fight": "和史萊姆戰鬥",
+                  "talk": "和阿青聊天",
+                  "rest": "休息",
+                  "other": "其他"
+                },
+                "context": [
+                  "最近劇情"
+                ],
+                "reason": true,
+                "default": "other"
+              },
+              {
+                "id": "tools",
+                "ask": "玩家這輪用到了背包裡的哪些東西？",
+                "type": "multi",
+                "options": {
+                  "key": "@{mvu.背包.$*}",
+                  "value": "@{mvu.背包.$*}（@{mvu.背包.$*.類型}）"
+                },
+                "min": 0,
+                "max": 2,
+                "when": "@{len(keys(mvu.背包)) > 0}",
+                "context": [
+                  "最近劇情",
+                  "背包"
+                ],
+                "default": []
+              }
+            ]
+          },
+          {
+            "id": "prep",
+            "type": "program",
+            "steps": [
+              {
+                "flag": "inCombat",
+                "value": "@{route.action == 'fight'}"
+              },
+              {
+                "collect": "weapons",
+                "from": "@{mvu.背包[*]}",
+                "as": "w",
+                "where": "@{w.類型 == '武器' and (w.耐久 ?? 0) > 0}",
+                "max": 20
+              },
+              {
+                "let": "weaponCount",
+                "value": "@{len(weapons)}"
+              },
+              {
+                "let": "placeIds",
+                "value": "@{keys(mvu.已知地點)}"
+              }
+            ]
+          },
+          {
+            "id": "scan",
+            "type": "fuzzy",
+            "when": "@{route.action == 'explore'}",
+            "judgments": [
+              {
+                "id": "newPlaces",
+                "ask": "正文裡出現了哪些「已知地點」以外的新地點？",
+                "type": "list",
+                "fields": {
+                  "名稱": {
+                    "type": "fill",
+                    "max": 10
+                  },
+                  "描述": {
+                    "type": "fill",
+                    "max": 30
+                  },
+                  "危險度": {
+                    "type": "single",
+                    "options": {
+                      "safe": "安全",
+                      "risky": "有點危險",
+                      "deadly": "很危險"
+                    }
+                  }
+                },
+                "max": 2,
+                "context": [
+                  "最近劇情",
+                  "已知地點",
+                  "地點資料"
+                ],
+                "default": []
+              },
+              {
+                "id": "mood",
+                "ask": "阿青此刻心裡的一句話是什麼？",
+                "type": "fill",
+                "max": 30,
+                "context": [
+                  "最近劇情",
+                  "阿青性格"
+                ],
+                "default": ""
+              }
+            ]
+          },
+          {
+            "id": "assess",
+            "type": "fuzzy",
+            "judgments": [
+              {
+                "id": "worth",
+                "each": {
+                  "from": "@{scan.newPlaces}",
+                  "as": "p",
+                  "key": "@{p.名稱}"
+                },
+                "when": "@{p.危險度 != 'safe'}",
+                "ask": "「@{p.名稱}」（@{p.描述}）值得現在深入嗎？",
+                "type": "single",
+                "options": {
+                  "yes": "值得",
+                  "no": "先不要"
+                },
+                "context": [
+                  "最近劇情",
+                  "前置"
+                ],
+                "default": "no"
+              },
+              {
+                "id": "talkReact",
+                "when": "@{route.action == 'talk'}",
+                "ask": "阿青會怎麼回應主角的話？",
+                "type": "single",
+                "options": {
+                  "warm": "比平常熱絡",
+                  "neutral": "普通地回應",
+                  "cold": "冷淡帶過"
+                },
+                "context": [
+                  "最近劇情",
+                  "信任標準"
+                ],
+                "reason": 40,
+                "default": "neutral"
+              }
+            ]
+          },
+          {
+            "id": "settle",
+            "type": "program",
+            "steps": [
+              {
+                "switch": "@{route.action}",
+                "label": "依行動結算",
+                "cases": {
+                  "gather": [
+                    {
+                      "roll": "g",
+                      "dice": "1d6"
+                    },
+                    {
+                      "table": "amount",
+                      "from": "收穫表",
+                      "key": "@{g}"
+                    },
+                    {
+                      "if": "@{has(keys(mvu.背包), '藥草')}",
+                      "then": [
+                        {
+                          "change": "mvu.背包.藥草.數量",
+                          "add": "@{amount}"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "change": "mvu.背包",
+                          "put": "藥草",
+                          "value": {
+                            "類型": "材料",
+                            "數量": "@{amount}"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "event": "主角在 @{mvu.地點} 採到 @{amount} 株藥草",
+                      "tone": "@{amount >= 3 ? 'great' : 'good'}"
+                    }
+                  ],
+                  "fight": [
+                    {
+                      "change": "mvu.敵人",
+                      "put": "史萊姆",
+                      "value": {
+                        "體力": 6
+                      }
+                    },
+                    {
+                      "let": "round",
+                      "value": 0
+                    },
+                    {
+                      "while": "@{mvu.敵人.史萊姆.體力 > 0}",
+                      "max": 6,
+                      "do": [
+                        {
+                          "let": "round",
+                          "value": "@{round + 1}"
+                        },
+                        {
+                          "roll": "hit",
+                          "dice": "1d20 + @{mvu.主角.攻擊}"
+                        },
+                        {
+                          "if": "@{hit >= 10}",
+                          "then": [
+                            {
+                              "roll": "dmg",
+                              "dice": "1d4 + 1"
+                            },
+                            {
+                              "change": "mvu.敵人.史萊姆.體力",
+                              "add": "@{-dmg}",
+                              "clamp": [
+                                0,
+                                99
+                              ]
+                            },
+                            {
+                              "event": "主角揮刀砍中史萊姆，造成 @{dmg} 點傷害",
+                              "tone": "good",
+                              "group": "第 @{round} 回合"
+                            }
+                          ],
+                          "else": [
+                            {
+                              "event": "史萊姆閃開了主角的攻擊",
+                              "tone": "bad",
+                              "group": "第 @{round} 回合"
+                            }
+                          ]
+                        },
+                        {
+                          "if": "@{mvu.敵人.史萊姆.體力 <= 0}",
+                          "then": [
+                            {
+                              "break": true
+                            }
+                          ]
+                        },
+                        {
+                          "table": "counterDice",
+                          "from": "反擊表",
+                          "key": "@{hit >= 15 ? 'good' : 'bad'}",
+                          "default": "1"
+                        },
+                        {
+                          "roll": "counter",
+                          "dice": "@{counterDice}",
+                          "secret": true
+                        },
+                        {
+                          "change": "mvu.主角.體力",
+                          "add": "@{-counter}"
+                        },
+                        {
+                          "event": "史萊姆撞了主角一下",
+                          "need": "may",
+                          "group": "第 @{round} 回合"
+                        }
+                      ]
+                    },
+                    {
+                      "if": "@{mvu.敵人.史萊姆.體力 <= 0}",
+                      "then": [
+                        {
+                          "change": "mvu.敵人.史萊姆",
+                          "remove": true
+                        },
+                        {
+                          "event": "史萊姆化成一灘水，消失了",
+                          "tone": "good",
+                          "need": "end"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "event": "史萊姆鑽進草叢逃走了",
+                          "tone": "mixed"
+                        }
+                      ]
+                    }
+                  ],
+                  "explore": [
+                    {
+                      "for": "@{scan.newPlaces}",
+                      "as": "p",
+                      "index": "i",
+                      "do": [
+                        {
+                          "if": "@{p.危險度 == 'deadly'}",
+                          "then": [
+                            {
+                              "event": "阿青攔住主角，不讓靠近 @{p.名稱}",
+                              "need": "must"
+                            },
+                            {
+                              "continue": true
+                            }
+                          ]
+                        },
+                        {
+                          "change": "mvu.已知地點",
+                          "put": "@{p.名稱}",
+                          "value": {
+                            "危險度": "@{p.危險度}"
+                          }
+                        },
+                        {
+                          "event": "第 @{i} 個發現：@{p.名稱}（@{p.描述}）",
+                          "need": "may"
+                        },
+                        {
+                          "if": "@{assess.worth[p.名稱] == 'yes'}",
+                          "then": [
+                            {
+                              "change": "mvu.地點",
+                              "set": "@{p.名稱}"
+                            },
+                            {
+                              "event": "兩人決定深入 @{p.名稱}",
+                              "need": "end"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "if": "@{len(scan.newPlaces) == 0}",
+                      "then": [
+                        {
+                          "event": "繞了一圈，沒有發現新地方",
+                          "tone": "mixed"
+                        }
+                      ]
+                    }
+                  ],
+                  "talk": [
+                    {
+                      "switch": "@{assess.talkReact}",
+                      "cases": {
+                        "warm": [
+                          {
+                            "change": "mvu.阿青.信任",
+                            "add": 3
+                          },
+                          {
+                            "change": "mvu.阿青.心情",
+                            "set": "愉快"
+                          },
+                          {
+                            "event": "阿青難得多說了幾句",
+                            "tone": "good"
+                          }
+                        ],
+                        "cold": [
+                          {
+                            "change": "mvu.阿青.信任",
+                            "add": -1
+                          },
+                          {
+                            "event": "阿青只淡淡回了一句，沒有接話",
+                            "tone": "bad"
+                          }
+                        ]
+                      },
+                      "default": [
+                        {
+                          "event": "阿青簡短回應，不太談自己的事",
+                          "tone": "mixed"
+                        }
+                      ]
+                    },
+                    {
+                      "event": "阿青突然離開隊伍",
+                      "need": "never"
+                    }
+                  ],
+                  "rest": [
+                    {
+                      "repeat": 2,
+                      "as": "i",
+                      "do": [
+                        {
+                          "change": "mvu.主角.體力",
+                          "add": 5
+                        }
+                      ]
+                    },
+                    {
+                      "event": "兩人在樹下休息了一會兒，體力恢復到 @{cur(mvu.主角.體力)}"
+                    }
+                  ]
+                }
+              },
+              {
+                "collect": "broken",
+                "from": "@{mvu.背包[*]}",
+                "as": "w",
+                "where": "@{w.類型 == '武器' and (w.耐久 ?? 1) <= 0}"
+              },
+              {
+                "for": "@{broken}",
+                "as": "w",
+                "do": [
+                  {
+                    "change": "@{pathOf(w)}",
+                    "remove": true
+                  },
+                  {
+                    "event": "@{keyOf(w)} 壞掉了，被丟掉",
+                    "need": "may"
+                  }
+                ]
+              },
+              {
+                "if": "@{cur(mvu.主角.體力) <= 0}",
+                "then": [
+                  {
+                    "event": "主角累倒了",
+                    "need": "end"
+                  },
+                  {
+                    "stop": "主角體力耗盡"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "polish": {
+          "enabled": true,
+          "context": [
+            "阿青性格",
+            "最近劇情"
+          ],
+          "guide": "多描寫森林的聲音和氣味。",
+          "max": 300
+        },
+        "frontstage": {
+          "normal": [
+            "描寫資料",
+            "召回世界書"
+          ],
+          "fallback": [
+            "召回世界書",
+            "完整狀態"
+          ]
+        },
+        "volumes": {
+          "breakWhen": "@{mvu.地點 != mvuStart.地點}"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+.tavern-entry.mjs
+*.log
+dist/

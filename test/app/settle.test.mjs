@@ -1,0 +1,448 @@
+// M4：結算與持久化（設計.md §7、§3.3）。用假 host 模擬宿主的落盤 → 書記 → after 任務。
+// 架構.md §7.6 M4 清單「不在 DSH 測、由自動測試涵蓋」的項目都在這裡。
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createApp } from '../../lib/app/index.js'
+import { readInitvar } from '../../lib/core/declaration.js'
+import { bodyHash } from '../../lib/core/settle.js'
+import { JOURNAL_FIELD, readJournal } from '../../lib/core/record.js'
+import { DEFAULT_TEXTS } from '../../lib/core/texts.js'
+import { createFakeHost } from '../fakes/host.js'
+
+const card = name => JSON.parse(readFileSync(new URL('../cards/' + name + '.card.json', import.meta.url), 'utf8')).data
+const forest = card('forest-herbs')
+const plain = card('forest-herbs-plain')
+const runtimeError = card('forest-herbs-runtime-error')
+const INIT = readInitvar(forest).value
+const STAT = INIT.stat_data || INIT
+const MODEL = { provider: 'p', model: 'm' }
+const GREETING = { role: 'assistant', text: '清晨的霧還沒散。', turn: 1, greeting: true }
+
+const ANSWERS = { action: 'talk', tools: [], newPlaces: [], mood: '小心點', worth: 'yes', talkReact: 'warm' }
+
+function answerer(answers, writer = turn => '第 ' + turn + ' 輪正文。') {
+  let writes = 0
+  return call => {
+    if (call.purpose === 'writer') { writes += 1; return { text: typeof writer === 'function' ? writer(writes) : writer } }
+    if (call.purpose === 'polish') return { text: '' }
+    const qids = Object.keys(call.tools[0].parameters.properties)
+    const out = {}
+    for (const qid of qids) {
+      const base = qid.replace(/#\d+$/, '')
+      const value = typeof answers[base] === 'function' ? answers[base](call) : answers[base]
+      if (value !== undefined) out[qid] = { answer: value }
+    }
+    return { tool: out }
+  }
+}
+
+function makeHost(cardData, llm, extra = {}) {
+  return createFakeHost({ games: { g: { cardId: 'c', card: cardData, turnState: { turn: 1 }, foregroundModel: MODEL, preset: null, playMaterial: { worldbookEntries: [] }, data: null, timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(STAT) } } }, ...extra } }, llm })
+}
+
+async function boot(host) {
+  const app = createApp(host)
+  await app.start()
+  return { app, generate: args => host.state.generators.get('writer').generate(args) }
+}
+
+/** materials：history 是本輪之前的劇情（不含本輪輸入），variables 是本輪開始前的 stat_data。 */
+/** 宿主公開的 materials 沒有存檔輪號（body-generation-materials.js），插件從歷史、observeTurns、日誌推算。 */
+function materials(input, { reason = 'normal', history = [GREETING], stat = STAT } = {}) {
+  return {
+    schemaVersion: 1, gameId: 'g', operationId: 'op', reason,
+    input: { raw: input, text: input },
+    history: reason === 'normal' ? [...history, { role: 'user', text: input }, { role: 'assistant', text: '', turn: 99 }] : history,
+    context: [], state: { messageVariables: { stat_data: structuredClone(stat) } }, identities: {},
+  }
+}
+
+/** 模擬宿主落盤 + 書記：在 timeline 加這一輪，書記改了 書記動 的路徑。 */
+function commit(host, turn, text, { scribe = stat => { stat.時間 = '中午' }, base = STAT, version = 'v' + turn } = {}) {
+  const stat = structuredClone(base)
+  scribe(stat)
+  host.state.games.g.timeline[turn] = { textVersion: version, variables: { stat_data: stat }, data: null }
+  return { gameId: 'g', turn, textVersion: version, text, rawText: text, variables: { stat_data: structuredClone(stat) }, phase: 'after' }
+}
+
+const section = (host, args) => host.state.settlementSections.at(-1).text(args)
+const after = (host, args) => host.state.settlementTasks.at(-1).run(args)
+const judgeCalls = host => host.state.modelCalls.filter(call => call.purpose === 'judge').length
+const statOf = (host, turn) => host.state.games.g.timeline[turn].variables.stat_data
+const journalOf = host => readJournal(host.state.games.g.data).entries
+
+test('寫回：書記跳過本輪 change 的路徑；after 用最終值覆蓋，書記對其他變量的更新保留；紀錄綁正文版本；日誌清空', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  assert.deepEqual(journalOf(host).map(entry => [entry.turn, entry.state]), [[2, 'written']])
+  assert.equal(journalOf(host)[0].bodyHash, bodyHash(text))
+
+  const skip = await section(host, { gameId: 'g', turn: 2, text })
+  // 程序管的路徑（從 change 推出來）每輪都列
+  assert.equal(skip, DEFAULT_TEXTS.settle.skip + '\n- 背包\n- 敵人\n- 已知地點\n- 地點\n- 主角.體力\n- 阿青.信任\n- 阿青.心情')
+
+  // 書記沒聽話也改了信任：用最終值覆蓋，不會加兩次
+  const args = commit(host, 2, text, { scribe: stat => { stat.時間 = '中午'; stat.阿青.信任 = 45; stat.阿青.衣著 = '淋濕的斗篷' } })
+  await after(host, args)
+  const stat = statOf(host, 2)
+  assert.equal(stat.阿青.信任, 43)
+  assert.equal(stat.阿青.心情, '愉快')
+  assert.equal(stat.時間, '中午')
+  assert.equal(stat.阿青.衣著, '淋濕的斗篷')
+  const record = host.state.games.g.timeline[2].data
+  assert.equal(record.kind, 'normal')
+  assert.equal(record.detail, true)
+  assert.equal(record.v, 1)
+  assert.deepEqual(record.ops.map(op => op.op + ' ' + op.path), ['set mvu.阿青.信任', 'set mvu.阿青.心情'])
+  assert.equal(journalOf(host).length, 0)
+  assert.match(host.logs.find(log => /結算完成/.test(log.message)).message, /寫回 2 個路徑/)
+})
+
+test('別的局、直通卡：不注入跳過路徑、不寫回', async () => {
+  const host = makeHost(plain, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  assert.equal(await section(host, { gameId: 'g', turn: 2, text }), '')
+  await after(host, commit(host, 2, text))
+  assert.equal(host.state.variableWrites.length, 0)
+  assert.equal(host.state.games.g.timeline[2].data, null)
+  // 沒經過本插件的輪（例如酒館原生生成）
+  assert.equal(await section(host, { gameId: 'g', turn: 3, text: '原生正文' }), '')
+})
+
+test('fallback 輪：不寫回本輪的變化，只存一筆標明 fallback 的紀錄', async () => {
+  const host = makeHost(runtimeError, answerer({ ...ANSWERS, action: 'rest' }))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('休息一下。') })
+  assert.equal(journalOf(host).length, 0)
+  // fallback 輪程序沒有變化，程序管的路徑照樣叫書記跳過、守住本輪開始的值
+  assert.match(await section(host, { gameId: 'g', turn: 2, text }), /- 主角\.體力/)
+  await after(host, commit(host, 2, text))
+  assert.equal(host.state.variableWrites.length, 0)
+  const record = host.state.games.g.timeline[2].data
+  assert.equal(record.kind, 'fallback')
+  assert.equal(record.error.code, 'PJ_RULE_TYPE')
+})
+
+test('沿用只看記憶體：沒重啟時重生成沿用、不呼叫判定；重啟後重新裁定，骰子相同；變量只算一次', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  let { generate } = await boot(host)
+  const first = await generate({ materials: materials('和阿青聊天。') })
+  const per = judgeCalls(host)
+  assert.ok(per >= 1)
+  // 記憶體
+  await generate({ materials: materials('和阿青聊天。', { reason: 'regenerate' }) })
+  assert.equal(judgeCalls(host), per)
+  assert.match(host.logs.filter(log => /裁定寫作完成/.test(log.message)).pop().message, /沿用本輪裁定（記憶體/)
+  // 寫回之後重啟、再重生成：重新裁定（同一個重算序號，骰子一樣）
+  await after(host, commit(host, 2, first.text))
+  assert.equal(statOf(host, 2).阿青.信任, 43)
+  ;({ generate } = await boot(host))
+  const again = await generate({ materials: materials('和阿青聊天。', { reason: 'regenerate' }) })
+  assert.equal(judgeCalls(host), per * 2)
+  assert.doesNotMatch(host.logs.filter(log => /裁定寫作完成/.test(log.message)).pop().message, /沿用本輪裁定/)
+  // 宿主給的是本輪開始前的變量，重新裁定也只算一次
+  await after(host, commit(host, 2, again.text, { version: 'v2b' }))
+  assert.equal(statOf(host, 2).阿青.信任, 43)
+})
+
+test('一般生成一律重新裁定；規則變了不沿用', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  await generate({ materials: materials('和阿青聊天。') })
+  const per = judgeCalls(host)
+  await generate({ materials: materials('和阿青聊天。') })
+  assert.equal(judgeCalls(host), per * 2)
+  host.state.games.g.card = structuredClone(forest)
+  host.state.games.g.card.extensions['dsh.prejudge'].const = { ...(forest.extensions['dsh.prejudge'].const || {}), 新常數: 1 }
+  await generate({ materials: materials('和阿青聊天。', { reason: 'regenerate' }) })
+  assert.equal(judgeCalls(host), per * 3)
+})
+
+test('順延補寫：after 被跳過的那一輪，下一輪開始時套進工作副本、書記也跳過，下一輪 after 一起寫回', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { app, generate } = await boot(host)
+  app.writer.observeTurn({ gameId: 'g', turn: 2, input: '和阿青聊天。' }) // 宿主準備請求時告知宿主輪號
+  const t2 = await generate({ materials: materials('和阿青聊天。') })
+  commit(host, 2, t2.text, { scribe: stat => { stat.時間 = '中午' } }) // 宿主跳過 after（後台任務最小字數）
+  const history = [GREETING, { role: 'user', text: '和阿青聊天。', turn: 2 }, { role: 'assistant', text: t2.text, turn: 2 }]
+  const t3 = await generate({ materials: materials('再聊一次。', { history, stat: statOf(host, 2) }) })
+  // 第 3 輪的信任從 43 起算（補上第 2 輪）再 +3
+  const skip = await section(host, { gameId: 'g', turn: 3, text: t3.text })
+  assert.match(skip, /- 阿青\.信任/)
+  await after(host, commit(host, 3, t3.text, { base: statOf(host, 2), scribe: stat => { stat.時間 = '傍晚' } }))
+  assert.equal(statOf(host, 3).阿青.信任, 46)
+  assert.equal(statOf(host, 3).時間, '傍晚')
+  assert.equal(journalOf(host).length, 0)
+  assert.match(host.logs.filter(log => /結算完成/.test(log.message)).pop().message, /第 2 輪的變量變化已在第 3 輪補上/)
+  // 補存第 2 輪的紀錄
+  assert.equal(host.state.games.g.timeline[2].data.kind, 'normal')
+})
+
+test('順延補寫：那一輪的正文被改過（雜湊對不上）就作廢，提醒「已無法補上」', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const t2 = await generate({ materials: materials('和阿青聊天。') })
+  commit(host, 2, t2.text)
+  const history = [GREETING, { role: 'user', text: '和阿青聊天。', turn: 2 }, { role: 'assistant', text: '玩家改過的正文', turn: 2 }]
+  const t3 = await generate({ materials: materials('再聊一次。', { history, stat: statOf(host, 2) }) })
+  assert.ok(host.logs.some(log => /第 2 輪的變量變化已無法補上/.test(log.message)))
+  await after(host, commit(host, 3, t3.text, { base: statOf(host, 2) }))
+  assert.equal(statOf(host, 3).阿青.信任, 43)
+})
+
+test('多輪順延依輪號由小到大補寫', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const t2 = await generate({ materials: materials('聊天一。') })
+  commit(host, 2, t2.text)
+  let history = [GREETING, { role: 'user', text: '聊天一。', turn: 2 }, { role: 'assistant', text: t2.text, turn: 2 }]
+  const t3 = await generate({ materials: materials('聊天二。', { history, stat: statOf(host, 2) }) })
+  commit(host, 3, t3.text, { base: statOf(host, 2) })
+  history = [...history, { role: 'user', text: '聊天二。', turn: 3 }, { role: 'assistant', text: t3.text, turn: 3 }]
+  const t4 = await generate({ materials: materials('聊天三。', { history, stat: statOf(host, 3) }) })
+  await after(host, commit(host, 4, t4.text, { base: statOf(host, 3) }))
+  assert.equal(statOf(host, 4).阿青.信任, 49)
+  assert.match(host.logs.filter(log => /結算完成/.test(log.message)).pop().message, /第 2、3 輪的變量變化已在第 4 輪補上/)
+})
+
+test('用正文雜湊認領跳號的輪：記憶體和裁定日誌都認得', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  let { generate } = await boot(host)
+  const t2 = await generate({ materials: materials('和阿青聊天。') })
+  assert.match(await section(host, { gameId: 'g', turn: 3, text: t2.text }), /阿青\.信任/)
+  // 重啟：靠日誌
+  ;({ generate } = await boot(host))
+  await after(host, commit(host, 3, t2.text))
+  assert.equal(statOf(host, 3).阿青.信任, 43)
+  assert.match(host.logs.filter(log => /結算完成/.test(log.message)).pop().message, /日誌第 2 輪用正文雜湊認領為第 3 輪/)
+  assert.equal(journalOf(host).length, 0)
+})
+
+test('寫回被宿主拒絕：被拒的路徑還原成書記的值，其餘照寫，重送一次', async () => {
+  let rejected = 0
+  const gate = variables => {
+    if (variables.stat_data.阿青.信任 === 43) { rejected += 1; return [{ path: '/stat_data/阿青/信任', rule: 'maxStep', message: '信任一次最多改 2' }] }
+    return []
+  }
+  const host = makeHost(forest, answerer(ANSWERS), { gate })
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  await after(host, commit(host, 2, text))
+  assert.equal(rejected, 1)
+  assert.equal(statOf(host, 2).阿青.信任, 40)
+  assert.equal(statOf(host, 2).阿青.心情, '愉快')
+  assert.deepEqual(host.state.games.g.timeline[2].data.settle.rejected.map(item => item.path), ['/stat_data/阿青/信任'])
+  assert.ok(host.logs.some(log => /被宿主拒絕 1 處/.test(log.message)))
+})
+
+test('回退：被回退掉的輪次從日誌清掉', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { app, generate } = await boot(host)
+  await generate({ materials: materials('和阿青聊天。') })
+  assert.equal(journalOf(host).length, 1)
+  await host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'rollback', turn: 1 })
+  assert.equal(journalOf(host).length, 0)
+  assert.equal(app.settler.pendingFor('g'), null)
+})
+
+test('中途取消：這次記下的 ruled 一起清掉；再送同樣的輸入重新裁定、骰子一樣', async () => {
+  const host = makeHost(forest, answerer({ ...ANSWERS, action: 'gather' }))
+  const { generate } = await boot(host)
+  const controller = new AbortController()
+  host.state.modelCalls.length = 0
+  const run = generate({ materials: materials('採藥。'), signal: controller.signal })
+  // 判定回來之後、寫作之前取消
+  const origin = host.streamModel
+  host.streamModel = args => { if (args.purpose === 'writer') controller.abort(); return origin(args) }
+  await assert.rejects(run, error => error.code === 'PJ_ABORTED')
+  assert.equal(journalOf(host).length, 0)
+})
+
+test('上一輪的 prev：讀時間線上剛好是上一輪的紀錄', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const t2 = await generate({ materials: materials('和阿青聊天。') })
+  await after(host, commit(host, 2, t2.text))
+  const reads = []
+  const origin = host.readTurnData
+  host.readTurnData = async args => { reads.push(args.turn); return origin(args) }
+  const history = [GREETING, { role: 'user', text: '和阿青聊天。', turn: 2 }, { role: 'assistant', text: t2.text, turn: 2 }]
+  await generate({ materials: materials('再聊一次。', { history, stat: statOf(host, 2) }) })
+  assert.ok(reads.includes(2))
+})
+
+test('重新裁定並重生成：重算序號加一、寫一次性標記、請宿主重生成；下一次 generate 整套重跑並消費標記', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  const per = judgeCalls(host)
+  await after(host, commit(host, 2, text))
+  host.state.games.g.turnState = { turn: 2, textVersion: 'v2', busy: false, greeting: false }
+  const out = await host.state.handlers.get('dsh-tavern-prejudge/rejudge')({ gameId: 'g' })
+  assert.equal(out.textVersion, 'v2-r')
+  assert.equal(host.state.games.g.data.rejudge['2'], 1)
+  assert.deepEqual(host.state.games.g.data.forceRejudge, { turn: 2 })
+  await generate({ materials: materials('和阿青聊天。', { reason: 'regenerate' }) })
+  assert.equal(judgeCalls(host), per * 2)
+  assert.equal(host.state.games.g.data.forceRejudge, undefined)
+  assert.equal(journalOf(host)[0].rejudge, 1)
+})
+
+test('本局資料來自較新版插件：這局走直通，不寫日誌', async () => {
+  const host = makeHost(forest, answerer(ANSWERS), { data: { v: 99 } })
+  const { generate } = await boot(host)
+  await generate({ materials: materials('和阿青聊天。') })
+  assert.equal(judgeCalls(host), 0)
+  assert.deepEqual(host.state.games.g.data, { v: 99 })
+  assert.ok(host.logs.some(log => /較新版正文前裁定建立/.test(log.message)))
+})
+
+test('第 N−100 輪的紀錄改寫成精簡版；那一輪不在了就略過', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { app } = await boot(host)
+  const detailed = { v: 1, turn: 1, kind: 'normal', detail: true, stages: { route: { type: 'fuzzy', results: {}, meta: { action: { reason: '理由', usedDefault: false } } } }, outline: '大綱', ops: [] }
+  host.state.games.g.timeline[1].data = detailed
+  host.state.games.g.timeline[101] = { textVersion: 'v101', variables: { stat_data: structuredClone(STAT) }, data: null }
+  app.settler.mark('g', { turn: 101, kind: 'normal', bodyHash: bodyHash('正文'), ops: [], deferred: [], record: { ...detailed, turn: 101 } })
+  await after(host, { gameId: 'g', turn: 101, textVersion: 'v101', rawText: '正文', variables: { stat_data: structuredClone(STAT) } })
+  const old = host.state.games.g.timeline[1].data
+  assert.equal(old.detail, false)
+  assert.equal(old.outline, undefined)
+  assert.deepEqual(old.stages.route.meta.action, { usedDefault: false })
+  assert.equal(host.state.games.g.timeline[101].data.detail, true)
+  // 第 102 輪：第 2 輪不存在，不報錯
+  host.state.games.g.timeline[102] = { textVersion: 'v102', variables: { stat_data: structuredClone(STAT) }, data: null }
+  app.settler.mark('g', { turn: 102, kind: 'normal', bodyHash: bodyHash('正文'), ops: [], deferred: [], record: { ...detailed, turn: 102 } })
+  await after(host, { gameId: 'g', turn: 102, textVersion: 'v102', rawText: '正文', variables: { stat_data: structuredClone(STAT) } })
+  assert.ok(!host.logs.some(log => /改精簡版失敗/.test(log.message)))
+})
+
+// ---- 路徑歸屬（設計 §7.1「路徑歸屬」）----
+
+const withSettle = settle => {
+  const data = structuredClone(forest)
+  data.extensions['dsh.prejudge'].settle = settle
+  return data
+}
+
+test('歸屬：程序沒改的輪，書記改了程序管的路徑會被改回，書記的路徑保留', async () => {
+  const host = makeHost(forest, answerer({ ...ANSWERS, talkReact: 'normal' }))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  const args = commit(host, 2, text, { scribe: stat => { stat.時間 = '中午'; stat.阿青.信任 += 1; stat.主角.體力 = '70/100'; stat.背包.繩子 = { 類型: '道具' } } })
+  await after(host, args)
+  const stat = statOf(host, 2)
+  assert.equal(stat.阿青.信任, STAT.阿青.信任)
+  assert.equal(stat.主角.體力, STAT.主角.體力)
+  assert.deepEqual(stat.背包, STAT.背包)
+  assert.equal(stat.時間, '中午')
+  assert.match(host.logs.find(log => /書記改了程序管的路徑/.test(log.message)).message, /背包、主角\.體力、阿青\.信任/)
+  assert.deepEqual(host.state.games.g.timeline[2].data.settle.reverted, ['背包', '主角.體力', '阿青.信任'])
+  assert.match(host.logs.find(log => /結算完成/.test(log.message)).message, /改回 3 個書記改過的程序路徑/)
+})
+
+test('歸屬：書記沒改程序路徑時不多寫一次', async () => {
+  const host = makeHost(forest, answerer({ ...ANSWERS, talkReact: 'normal' }))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  await after(host, commit(host, 2, text))
+  assert.equal(host.state.variableWrites.length, 0)
+  assert.equal(statOf(host, 2).時間, '中午')
+})
+
+test('歸屬：shared 只在本輪程序改了它時跳過，其他輪書記照常更新', async () => {
+  const card = withSettle({ shared: ['阿青.心情'] })
+  // 第 2 輪：熱絡，程序改了心情 → 跳過，以程序為準
+  const host = makeHost(card, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const first = await generate({ materials: materials('和阿青聊天。') })
+  const skip = await section(host, { gameId: 'g', turn: 2, text: first.text })
+  assert.match(skip, /- 阿青\.心情/)
+  await after(host, commit(host, 2, first.text, { scribe: stat => { stat.阿青.心情 = '生氣' } }))
+  assert.equal(statOf(host, 2).阿青.心情, '愉快')
+
+  // 第 3 輪：普通，程序沒改心情 → 不列，書記的更新保留
+  const host2 = makeHost(card, answerer({ ...ANSWERS, talkReact: 'normal' }))
+  const boot2 = await boot(host2)
+  const second = await boot2.generate({ materials: materials('和阿青聊天。') })
+  const skip2 = await section(host2, { gameId: 'g', turn: 2, text: second.text })
+  assert.doesNotMatch(skip2, /心情/)
+  await after(host2, commit(host2, 2, second.text, { scribe: stat => { stat.阿青.心情 = '生氣' } }))
+  assert.equal(statOf(host2, 2).阿青.心情, '生氣')
+})
+
+test('歸屬：程序路徑底下的 shared 例外列在第二段，書記對它的更新保留，同一容器其他項目改回', async () => {
+  const card = withSettle({ shared: ['背包.藥水'] })
+  const host = makeHost(card, answerer({ ...ANSWERS, talkReact: 'normal' }))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  const skip = await section(host, { gameId: 'g', turn: 2, text })
+  assert.match(skip, new RegExp('- 背包[\\s\\S]*' + DEFAULT_TEXTS.settle.except + '\\n- 背包\\.藥水$'))
+  await after(host, commit(host, 2, text, { scribe: stat => { stat.背包.藥水 = { 類型: '消耗品', 數量: 0 }; stat.背包.繩子 = { 類型: '道具' } } }))
+  const stat = statOf(host, 2)
+  assert.deepEqual(stat.背包.藥水, { 類型: '消耗品', 數量: 0 })
+  assert.equal(stat.背包.繩子, undefined)
+})
+
+test('歸屬：作者列的上層蓋過自動推出的路徑；program 補列沒有 change 的路徑', async () => {
+  const card = withSettle({ shared: ['阿青'], program: ['時間'] })
+  const host = makeHost(card, answerer({ ...ANSWERS, talkReact: 'normal' }))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  const skip = await section(host, { gameId: 'g', turn: 2, text })
+  assert.doesNotMatch(skip, /阿青/)
+  assert.match(skip, /- 時間/)
+  await after(host, commit(host, 2, text, { scribe: stat => { stat.時間 = '中午'; stat.阿青.信任 += 2 } }))
+  const stat = statOf(host, 2)
+  assert.equal(stat.時間, STAT.時間)
+  assert.equal(stat.阿青.信任, STAT.阿青.信任 + 2)
+})
+
+test('歸屬：重啟後從裁定日誌讀回要守住的值', async () => {
+  const host = makeHost(forest, answerer({ ...ANSWERS, talkReact: 'normal' }))
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  assert.ok(journalOf(host)[0].guard.length)
+  await boot(host) // 重啟：記憶體標記不見了
+  assert.match(await section(host, { gameId: 'g', turn: 2, text }), /- 阿青\.信任/)
+  await after(host, commit(host, 2, text, { scribe: stat => { stat.阿青.信任 += 1 } }))
+  assert.equal(statOf(host, 2).阿青.信任, STAT.阿青.信任)
+})
+
+test('宿主輪號跳號（回退過）：紀錄存劇情輪號和存檔輪號；prev 讀歷史最後一則正文的存檔輪號；日誌記下 observeTurns 的存檔輪號', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { app, generate } = await boot(host)
+  app.writer.observeTurn({ gameId: 'g', turn: 2, input: '和阿青聊天。' })
+  const t2 = await generate({ materials: materials('和阿青聊天。') })
+  await after(host, commit(host, 2, t2.text))
+  // 回退過幾次：劇情第 3 輪在宿主是第 8 輪
+  const history = [GREETING, { role: 'user', text: '和阿青聊天。', turn: 2 }, { role: 'assistant', text: t2.text, turn: 2 }]
+  const reads = []
+  const origin = host.readTurnData
+  host.readTurnData = async args => { const out = await origin(args); reads.push({ asked: args.turn, story: out && out.data && out.data.turn }); return out }
+  app.writer.observeTurn({ gameId: 'g', turn: 8, input: '再聊一次。' })
+  const t3 = await generate({ materials: materials('再聊一次。', { history, stat: statOf(host, 2) }) })
+  assert.ok(reads.some(item => item.asked === 2 && item.story === 2), JSON.stringify(reads))
+  assert.equal(journalOf(host).at(-1).hostTurn, 8)
+  await after(host, commit(host, 8, t3.text, { base: statOf(host, 2) }))
+  const record = host.state.games.g.timeline[8].data
+  assert.equal(record.turn, 3)
+  assert.equal(record.hostTurn, 8)
+  // 沒重啟時對它重生成：沿用記憶體
+  const per = judgeCalls(host)
+  await generate({ materials: materials('再聊一次。', { reason: 'regenerate', history }) })
+  assert.equal(judgeCalls(host), per)
+})
+
+test('結算時清掉舊版留下的 applied 日誌', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  host.state.games.g.data = { ...(host.state.games.g.data || {}), journal: { entries: [{ turn: 1, state: 'applied', ops: [], record: null }] } }
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('和阿青聊天。') })
+  await after(host, commit(host, 2, text))
+  assert.equal(journalOf(host).length, 0)
+})
