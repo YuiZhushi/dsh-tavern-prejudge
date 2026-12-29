@@ -142,6 +142,16 @@ test('沒用到的 const：提醒；[裁定] 條目、查表、const[…] 用到
   assert.ok(!load({ entries: [], entriesPartial: true })) // 遊戲中只看得到卡內世界書，可能是外掛的條目在用
 })
 
+test('有 <initvar> 但沒有世界書：報錯；另外綁了世界書、沒有 MVU 的不報', () => {
+  const hit = (card, options) => messages(checkCard(card, options).errors).includes('沒有世界書')
+  const none = changed(data => { delete data.character_book })
+  assert.ok(hit(none))
+  assert.ok(hit(changed(data => { data.character_book.entries = [] })))
+  assert.ok(!hit(none, { books: [{ entries: [{ comment: '概況', content: '森林' }] }] }))
+  assert.ok(!hit(changed(data => { delete data.character_book; data.first_mes = '早安。' })))
+  assert.deepEqual(checkCard(load('training-ground')).errors, [])
+})
+
 test('指令：結束碼 0／1／2', () => {
   const run = (...args) => spawnSync(process.execPath, ['check-card.mjs', ...args], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8' })
   assert.equal(run('test/cards/forest-herbs.card.json').status, 0)

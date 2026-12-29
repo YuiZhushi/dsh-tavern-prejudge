@@ -8,7 +8,7 @@ import { buildOps } from '../../lib/core/settle.js'
 import { createApp } from '../../lib/app/index.js'
 import { readInitvar } from '../../lib/core/declaration.js'
 import { bodyHash } from '../../lib/core/settle.js'
-import { JOURNAL_FIELD, readJournal } from '../../lib/core/record.js'
+import { JOURNAL_FIELD, readJournal, settleEntries, putEntry } from '../../lib/core/record.js'
 import { DEFAULT_TEXTS } from '../../lib/core/texts.js'
 import { createFakeHost } from '../fakes/host.js'
 
@@ -177,7 +177,7 @@ test('順延補寫：after 被跳過的那一輪，下一輪開始時套進工�
   await after(host, commit(host, 3, t3.text, { base: statOf(host, 2), scribe: stat => { stat.時間 = '傍晚' } }))
   assert.equal(statOf(host, 3).阿青.信任, 46)
   assert.equal(statOf(host, 3).時間, '傍晚')
-  assert.equal(journalOf(host).length, 0)
+  assert.deepEqual(journalOf(host).map(entry => [entry.turn, entry.state, entry.carriedIn]), [[2, 'carried', 3]])
   assert.match(host.logs.filter(log => /結算完成/.test(log.message)).pop().message, /第 2 輪的變量變化已在第 3 輪補上/)
   // 補存第 2 輪的紀錄
   assert.equal(host.state.games.g.timeline[2].data.kind, 'normal')
@@ -613,4 +613,301 @@ test('迴圈很多輪、中間一直加紀錄：同一個值仍只留一項，�
     changes.push({ op: 'put', path: 'mvu.狀態.x', segments: ['狀態', 'x'], before: null, after: round })
   }
   assert.equal(buildOps(changes).filter(op => op.op === 'set').length, 8)
+})
+
+// ---- 共同管的清單：程序加一項再改它，書記也往同一個清單加東西（待修 7） ----
+const sharedTeam = (stages, settle = { shared: ['隊'] }) => {
+  const data = teamCard([])
+  Object.assign(data.extensions['dsh.prejudge'], { settle, stages: [{ id: 'go', type: 'program', steps: stages }] })
+  return data
+}
+const JOIN = [
+  { if: '@{len(mvu.隊) == 4}', then: [{ change: 'mvu.隊', push: { 名: 'e', 血: 1 } }, { change: 'mvu.隊[5].血', add: 4 }] },
+  { collect: '新人', from: '@{mvu.隊[*]}', as: 'o', where: "@{o.名 == 'e'}" },
+  { for: '@{新人}', as: 'o', do: [{ change: '@{pathOf(o)}.血', add: 10 }] },
+]
+const scribeAdds = name => value => { value.隊.push({ 名: name, 血: 9 }) }
+
+test('共同管的清單：書記同一輪也加了項目，程序的修改仍落在自己加的那一項', async () => {
+  const host = makeHost(sharedTeam(JOIN), answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(TEAM) } } } })
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('走。', { stat: TEAM }) })
+  await after(host, commit(host, 2, text, { base: TEAM, scribe: scribeAdds('書') }))
+  assert.equal(team(statOf(host, 2)), 'a10,b20,c30,d40,書9,e15')
+  assert.deepEqual(lines(host.state.games.g.timeline[2].data.settle.changes), ['隊 push  {"名":"e","血":15}'])
+})
+
+test('程序管的清單：書記加的項目照樣改回，變化清單列的值也對', async () => {
+  const host = makeHost(sharedTeam(JOIN, {}), answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(TEAM) } } } })
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('走。', { stat: TEAM }) })
+  await after(host, commit(host, 2, text, { base: TEAM, scribe: scribeAdds('書') }))
+  assert.equal(team(statOf(host, 2)), 'a10,b20,c30,d40,e15')
+  assert.equal(host.state.games.g.timeline[2].data.settle.changes[0].value, '{"名":"e","血":15}')
+})
+
+for (const restart of [false, true]) test('順延：下一輪改上一輪加的項目，兩輪書記都加了東西' + (restart ? '；中間重啟過' : ''), async () => {
+  const card = sharedTeam(JOIN)
+  const host = makeHost(card, answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(TEAM) } } } })
+  let { generate } = await boot(host)
+  const second = await generate({ materials: materials('走。', { stat: TEAM }) })
+  commit(host, 2, second.text, { base: TEAM, scribe: scribeAdds('書') }) // after 被跳過
+  const base = statOf(host, 2)
+  const history = [GREETING, { role: 'user', text: '走。', turn: 2 }, { role: 'assistant', text: second.text, turn: 2 }]
+  if (restart) ({ generate } = await boot(host))
+  const third = await generate({ materials: materials('再走。', { history, stat: base }) })
+  assert.deepEqual(journalOf(host).at(-1).landed, [[2, 0, ['隊', 6]]])
+  if (restart) await boot(host)
+  await after(host, commit(host, 3, third.text, { base, scribe: scribeAdds('筆') }))
+  assert.equal(team(statOf(host, 3)), 'a10,b20,c30,d40,書9,筆9,e25')
+  assert.deepEqual(journalOf(host).map(entry => [entry.turn, entry.state, entry.carriedIn]), [[2, 'carried', 3]])
+  assert.deepEqual(lines(host.state.games.g.timeline[3].data.settle.changes), ['隊 push  {"名":"e","血":25}', '隊[6].血 set 15 25'])
+})
+
+test('程序管的清單被書記刪改：存檔改回，變化清單照程序的結果列，不多提醒', async () => {
+  const play = async (steps, scribe) => {
+    const host = makeHost(sharedTeam(steps, {}), answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(TEAM) } } } })
+    const { generate } = await boot(host)
+    const { text } = await generate({ materials: materials('走。', { stat: TEAM }) })
+    await after(host, commit(host, 2, text, { base: TEAM, scribe }))
+    return { stat: statOf(host, 2), settle: host.state.games.g.timeline[2].data.settle }
+  }
+  const last = await play([{ change: 'mvu.隊[4].血', add: -5 }], value => { value.隊.pop() })
+  assert.equal(team(last.stat), 'a10,b20,c30,d35')
+  assert.equal(lines(last.settle.changes)[0], '隊[4].血 set 40 35')
+  const middle = await play([{ change: 'mvu.隊', push: { 名: 'e', 血: 1 } }, { change: 'mvu.隊[4].血', add: -5 }], value => { value.隊.splice(2, 1) })
+  assert.equal(team(middle.stat), 'a10,b20,c30,d35,e1')
+  assert.ok(lines(middle.settle.changes).includes('隊[4].血 set 40 35'))
+  assert.deepEqual(middle.settle.notes, [])
+  const all = await play([{ change: 'mvu.隊', push: { 名: 'e', 血: 1 } }, { change: 'mvu.隊[5].血', add: 4 }], value => { delete value.隊 })
+  assert.equal(team(all.stat), 'a10,b20,c30,d40,e5')
+  assert.equal(all.settle.changes[0].value, '{"名":"e","血":5}')
+})
+
+test('順延補上的輪變了，重新生成時不沿用舊裁定：不會寫到書記的項目上', async () => {
+  const host = makeHost(sharedTeam(JOIN), answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(TEAM) } } } })
+  const { generate } = await boot(host)
+  const second = await generate({ materials: materials('走。', { stat: TEAM }) })
+  commit(host, 2, second.text, { base: TEAM, scribe: scribeAdds('書') })
+  const base = statOf(host, 2)
+  const history = [GREETING, { role: 'user', text: '走。', turn: 2 }, { role: 'assistant', text: second.text, turn: 2 }]
+  await generate({ materials: materials('再走。', { history, stat: base }) })
+  const edited = [...history.slice(0, 2), { role: 'assistant', text: '玩家改過的正文', turn: 2 }]
+  const again = await generate({ materials: materials('再走。', { reason: 'regenerate', history: [...edited, { role: 'user', text: '再走。', turn: 3 }], stat: base }) })
+  assert.ok(!host.logs.some(log => /沿用本輪裁定/.test(log.message)))
+  await after(host, commit(host, 3, again.text, { base, scribe: scribeAdds('筆') }))
+  assert.equal(team(statOf(host, 3)), 'a10,b20,c30,d40,書9,筆9')
+})
+
+test('測試卡 campfire-log：書記也加了一項，「完成」仍改在程序那一項', async () => {
+  const data = card('campfire-log')
+  const init = readInitvar(data).value
+  const stat = init.stat_data || init
+  const host = makeHost(data, answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(stat) } } } })
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('坐下。', { stat }) })
+  await after(host, commit(host, 2, text, { base: stat, scribe: value => { value.紀事.push({ 內容: '喝茶', 誰記的: '書記', 完成: '否' }) } }))
+  assert.deepEqual(statOf(host, 2).紀事.filter(item => item.誰記的).map(item => item.誰記的 + item.完成), ['開場是', '書記否', '程序是'])
+})
+
+// ---- 順延補上以後重新生成（待修 9） ----
+const said = (turn, input, text) => [{ role: 'user', text: input, turn }, { role: 'assistant', text, turn }]
+/** 第 2 輪的 after 被跳過，第 3 輪補上並結算。回傳重寫第 3 輪、玩第 4 輪要用的東西。 */
+async function carriedGame({ hostTurn = 2 } = {}) {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { app, generate } = await boot(host)
+  app.writer.observeTurn({ gameId: 'g', turn: hostTurn, input: '聊天一。' })
+  const t2 = await generate({ materials: materials('聊天一。') })
+  commit(host, hostTurn, t2.text)
+  const base = statOf(host, hostTurn)
+  const history = [GREETING, ...said(hostTurn, '聊天一。', t2.text)]
+  const t3 = await generate({ materials: materials('聊天二。', { history, stat: base }) })
+  await after(host, commit(host, hostTurn + 1, t3.text, { base }))
+  assert.equal(statOf(host, hostTurn + 1).阿青.信任, 46)
+  return { host, base, history, turn: hostTurn + 1, generate, rewrite: args => args.generate({ materials: materials('聊天二。', { reason: 'regenerate', history, stat: base }) }) }
+}
+
+for (const restart of [false, true]) test('順延補上後重新生成同一輪：變化再補一次，連續兩次也一樣' + (restart ? '；重啟過' : ''), async () => {
+  const game = await carriedGame()
+  for (let round = 0; round < 2; round++) {
+    const generate = restart ? (await boot(game.host)).generate : game.generate
+    const { text } = await game.rewrite({ generate })
+    await after(game.host, commit(game.host, 3, text, { base: game.base, version: 'r' + round }))
+    assert.equal(statOf(game.host, 3).阿青.信任, 46)
+  }
+  // 往下玩：已經存進去的不會再補
+  const t4 = await game.generate({ materials: materials('聊天三。', { history: [...game.history, ...said(3, '聊天二。', '第 3 輪正文')], stat: statOf(game.host, 3) }) })
+  await after(game.host, commit(game.host, 4, t4.text, { base: statOf(game.host, 3) }))
+  assert.equal(statOf(game.host, 4).阿青.信任, 49)
+  // 回退到第 2 輪之後重寫第 3 輪：又要補
+  delete game.host.state.games.g.timeline[4]
+  await game.host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'rollback', turn: 2 })
+  const again = await game.generate({ materials: materials('換個話題。', { history: game.history, stat: game.base }) })
+  await after(game.host, commit(game.host, 3, again.text, { base: game.base, version: 'x' }))
+  assert.equal(statOf(game.host, 3).阿青.信任, 46)
+})
+
+test('重新生成的那一輪又沒寫回：下一輪把兩輪都補上', async () => {
+  const { host, base, history, generate, rewrite } = await carriedGame()
+  const { text } = await rewrite({ generate })
+  commit(host, 3, text, { base }) // after 又被跳過
+  const t4 = await generate({ materials: materials('聊天三。', { history: [...history, ...said(3, '聊天二。', text)], stat: base }) })
+  await after(host, commit(host, 4, t4.text, { base }))
+  assert.equal(statOf(host, 4).阿青.信任, 49)
+})
+
+test('重新生成的那一輪改成直通、又沒寫回：下一輪仍補得到', async () => {
+  const { host, base, history, generate, rewrite } = await carriedGame()
+  const card = host.state.games.g.card
+  host.state.games.g.card = plain
+  const { text } = await rewrite({ generate })
+  commit(host, 3, text, { base })
+  const t4 = await generate({ materials: materials('聊天三。', { history: [...history, ...said(3, '聊天二。', text)], stat: base }) })
+  await after(host, commit(host, 4, t4.text, { base }))
+  assert.equal(statOf(host, 4).阿青.信任, 43)
+  host.state.games.g.card = card
+})
+
+test('重新生成中途失敗、原本那一輪還在：下一輪不會重複補', async () => {
+  const { host, history, generate, rewrite } = await carriedGame()
+  await rewrite({ generate }) // 寫完但宿主沒有收下：歷史裡還是原本的正文
+  const t4 = await generate({ materials: materials('聊天三。', { history: [...history, ...said(3, '聊天二。', '原本的正文')], stat: statOf(host, 3) }) })
+  await after(host, commit(host, 4, t4.text, { base: statOf(host, 3) }))
+  assert.equal(statOf(host, 4).阿青.信任, 49)
+})
+
+test('宿主輪號跳過號：順延的那一輪照存檔輪號找正文', async () => {
+  const { host } = await carriedGame({ hostTurn: 7 })
+  assert.equal(host.state.games.g.timeline[7].data.kind, 'normal')
+})
+
+test('請求輪號比存檔輪號少一號：順延照樣補得上，紀錄存在實際的那一輪', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { app, generate } = await boot(host)
+  app.writer.observeTurn({ gameId: 'g', turn: 1, input: '聊天一。' })
+  const t2 = await generate({ materials: materials('聊天一。') })
+  commit(host, 2, t2.text)
+  const t3 = await generate({ materials: materials('聊天二。', { history: [GREETING, ...said(2, '聊天一。', t2.text)], stat: statOf(host, 2) }) })
+  await after(host, commit(host, 3, t3.text, { base: statOf(host, 2) }))
+  assert.equal(statOf(host, 3).阿青.信任, 46)
+  assert.equal(host.state.games.g.timeline[2].data.kind, 'normal')
+})
+
+test('跳過號的局：重新生成的那一輪又沒寫回，下一輪兩輪都補上', async () => {
+  const { host, base, history, turn, generate, rewrite } = await carriedGame({ hostTurn: 7 })
+  const { text } = await rewrite({ generate })
+  commit(host, turn, text, { base })
+  const t4 = await generate({ materials: materials('聊天三。', { history: [...history, ...said(turn, '聊天二。', text)], stat: base }) })
+  await after(host, commit(host, turn + 1, t4.text, { base }))
+  assert.equal(statOf(host, turn + 1).阿青.信任, 49)
+})
+
+test('重寫的那一輪又沒寫回、正文再被編輯：提醒更早那輪可能也沒補上', async () => {
+  const { host, base, history, generate, rewrite } = await carriedGame()
+  const { text } = await rewrite({ generate })
+  commit(host, 3, text, { base })
+  await generate({ materials: materials('聊天三。', { history: [...history, ...said(3, '聊天二。', '玩家改過')], stat: base }) })
+  assert.ok(host.logs.some(log => /第 3 輪的變量變化已無法補上；第 2 輪的變量變化可能也沒補上/.test(log.message)))
+})
+
+test('補過的輪留最近十次補寫，不看輪號差；沒有變化的也留；舊版的 applied 清掉', () => {
+  const op = { op: 'set', path: 'mvu.a', segments: ['a'], value: 1 }
+  const journal = { entries: [{ turn: 1, state: 'applied' }, { turn: 2, state: 'carried', carriedIn: 3, ops: [op] }, { turn: 40, state: 'written', bodyHash: 'h', ops: [op], record: { big: 1 } }, { turn: 41, state: 'written', ops: [] }, { turn: 42, state: 'written', ops: [op] }] }
+  assert.deepEqual(settleEntries(journal, 42, [40, 41], 'x').entries.map(entry => [entry.turn, entry.state, entry.carriedHash, entry.record]), [[2, 'carried', undefined, undefined], [40, 'carried', 'x', undefined], [41, 'carried', 'x', undefined]])
+  const many = { entries: Array.from({ length: 11 }, (_, i) => ({ turn: i * 2 + 2, state: 'carried', carriedIn: i * 2 + 3, ops: [op] })) }
+  assert.deepEqual(settleEntries(many, 30, []).entries.map(entry => entry.turn), many.entries.slice(1).map(entry => entry.turn))
+})
+
+// ---- 還沒寫回的輪改用直通、fallback 重新生成（待修 12） ----
+async function rewritten({ restart = false, broken = false, card = plain } = {}) {
+  const host = makeHost(forest, answerer(ANSWERS))
+  let { generate } = await boot(host)
+  await generate({ materials: materials('聊天一。') })
+  if (restart) generate = (await boot(host)).generate
+  const start = host.state.games.g.timeline[1].variables.stat_data
+  host.state.games.g.card = card
+  const save = host.saveGameData
+  if (broken) host.saveGameData = async () => { throw Object.assign(new Error('存不進去'), { code: 'PJ_INTERNAL' }) }
+  const { text } = await generate({ materials: materials('聊天一。', { reason: 'regenerate', stat: start }) })
+  host.saveGameData = save
+  return { host, text, start }
+}
+for (const [label, options] of [['', {}], ['；重啟過', { restart: true }], ['；日誌刪不掉', { broken: true }]]) {
+  test('還沒寫回的輪改用直通重新生成：舊裁定的變化不寫進新正文' + label, async () => {
+    const { host, text, start } = await rewritten(options)
+    if (options.restart) await boot(host)
+    await after(host, commit(host, 2, text, { base: start }))
+    assert.equal(statOf(host, 2).阿青.信任, 40)
+    assert.equal(journalOf(host).length, 0)
+    assert.equal(host.state.games.g.timeline[2].data ?? null, null)
+  })
+}
+
+test('還沒寫回的輪改用直通重新生成、又沒寫回：下一輪不補，也不說有補', async () => {
+  const { host, text, start } = await rewritten()
+  commit(host, 2, text, { base: start })
+  const { generate } = await boot(host)
+  const t3 = await generate({ materials: materials('聊天二。', { history: [GREETING, ...said(2, '聊天一。', text)], stat: start }) })
+  await after(host, commit(host, 3, t3.text, { base: start }))
+  assert.equal(statOf(host, 3).阿青.信任, 40)
+  assert.ok(!host.logs.some(log => /本輪補上|無法補上/.test(log.message)))
+})
+
+test('寫新的一輪時，日誌裡比它晚的舊輪一起清掉', () => {
+  const journal = { entries: [{ turn: 2, state: 'carried', carriedIn: 3 }, { turn: 6, state: 'written' }] }
+  assert.deepEqual(putEntry(journal, { turn: 3, state: 'ruled' }).entries.map(entry => entry.turn), [2, 3])
+})
+
+test('順延的那一輪後來重寫過：同一個輸入也不沿用以舊的為底的裁定', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const first = await generate({ materials: materials('聊天一。') })
+  commit(host, 2, first.text)
+  const base = statOf(host, 2)
+  const third = text => materials('聊天二。', { reason: 'regenerate', history: [GREETING, ...said(2, '聊天一。', text)], stat: base })
+  await generate({ materials: { ...third(first.text), reason: 'normal' } })
+  const before = judgeCalls(host)
+  await generate({ materials: third(first.text) })
+  assert.equal(judgeCalls(host), before) // 沒有變：沿用
+  const field = host.state.games.g.data[JOURNAL_FIELD]
+  field.entries.find(entry => entry.turn === 2).bodyHash = bodyHash('重寫過。')
+  await generate({ materials: third('重寫過。') })
+  assert.ok(judgeCalls(host) > before)
+})
+
+// ---- 順延日誌的大小 ----
+test('補過的輪合計太大：從最舊的丟，最近一次補寫的一定留', () => {
+  const big = (turn, kb) => ({ turn, state: 'carried', carriedIn: turn + 1, ops: [{ value: 'x'.repeat(kb * 1024) }] })
+  const turns = entries => settleEntries({ entries }, 99, []).entries.map(entry => entry.turn)
+  assert.deepEqual(turns([big(2, 20), big(4, 20), big(6, 20)]), [4, 6])
+  assert.deepEqual(turns([big(2, 1), big(4, 100)]), [4])
+})
+
+test('每輪變化很大、隔輪沒寫回，連玩 40 輪：不會塞滿本局資料而漏變化', async () => {
+  const data = structuredClone(plain)
+  data.first_mes = '早安。'
+  data.extensions = { ...(data.extensions || {}), 'dsh.prejudge': { format: 'dsh-prejudge', version: 1, stages: [{ id: 's', type: 'program', steps: [
+    { change: 'mvu.次數', add: 1 }, { change: 'mvu.日誌', set: '字'.repeat(20 * 341) },
+  ] }] } }
+  const host = makeHost(data, answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: { 次數: 0, 日誌: '' } } } } })
+  const { generate } = await boot(host)
+  let history = [GREETING]
+  for (let turn = 2; turn <= 41; turn++) {
+    const stat = statOf(host, turn - 1)
+    const { text } = await generate({ materials: materials('第 ' + turn + ' 句', { history, stat }) })
+    const job = commit(host, turn, text, { base: stat })
+    if (turn % 2) await after(host, job)
+    history = [...history, ...said(turn, '第 ' + turn + ' 句', text)]
+  }
+  assert.equal(statOf(host, 41).次數, 40)
+  assert.ok(!host.logs.some(log => /存不進/.test(log.message)))
+})
+
+test('本局資料存不下：丟掉備用的順延日誌再存，還沒寫回的保住', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const data = host.state.games.g.data || {}
+  host.state.games.g.data = { ...data, 佔位: 'x'.repeat(230 * 1024), [JOURNAL_FIELD]: { entries: [{ turn: 1, state: 'carried', carriedIn: 1, ops: [{ value: 'x'.repeat(24 * 1024) }] }] } }
+  await generate({ materials: materials('聊天一。') })
+  assert.deepEqual(journalOf(host).map(entry => [entry.turn, entry.state]), [[2, 'written']])
 })

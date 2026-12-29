@@ -29,6 +29,7 @@ export function initialAnswer(question) {
     return Array.isArray(value) ? value.join('\n') : ''
   }
   if (question.type === 'fill') return typeof value === 'string' ? value : ''
+  if (question.type === 'number') return typeof value === 'number' ? String(value) : ''
   return value === undefined ? null : value
 }
 
@@ -39,12 +40,15 @@ export function defaultText(question) {
   const label = id => (question.options && Object.prototype.hasOwnProperty.call(question.options, id) ? String(question.options[id]) : String(id))
   if (question.type === 'single') return label(value)
   if (question.type === 'multi' && Array.isArray(value)) return value.map(label).join('、')
+  if (question.type === 'number') return String(value)
   if (question.type === 'list' && Array.isArray(value)) return value.map(item => (typeof item === 'string' ? item : JSON.stringify(item))).join('、')
   return typeof value === 'string' ? value : JSON.stringify(value)
 }
 
 /** 畫面上的作答 → 送給宿主的答案。 */
 export function answerValue(question, value) {
+  // 數字題沒改預填的內容：直接送原本的預設值（1e-7 這種寫成文字會不合法）
+  if (question.type === 'number' && typeof question.default === 'number' && value === initialAnswer(question)) return question.default
   if (question.type === 'list' && !question.fields) return String(value || '').split('\n').map(line => line.trim()).filter(Boolean)
   return value
 }
@@ -114,19 +118,25 @@ export function createTryrunViews(React, { ui, store, parts, records }) {
     if (question.type === 'fill') {
       return h('input', { className: 'pj-input', type: 'text', value: value || '', maxLength: question.max || undefined, 'aria-label': question.ask, onChange: event => onChange(event.target.value) })
     }
+    if (question.type === 'number') {
+      const range = { min: question.min, max: question.max }
+      return h('div', null,
+        h('input', { className: 'pj-input', type: 'text', inputMode: 'decimal', value: value === null || value === undefined ? '' : String(value), 'aria-label': question.ask, onChange: event => onChange(event.target.value) }),
+        h('p', { className: 'pj-muted' }, t(question.integer ? 'tryrun.answer.integer' : 'tryrun.answer.decimal', range) + (question.allowNone ? t('tryrun.answer.numberNone') : '')))
+    }
     if (question.type === 'list' && !question.fields) {
       return h('textarea', { className: 'pj-textarea', rows: 3, value: value || '', placeholder: t('tryrun.answer.listHint'), 'aria-label': question.ask, onChange: event => onChange(event.target.value) })
     }
     // 列舉題有 fields：可新增、刪除列，每列依 fields 作答，列數受 max 限制
     const rows = Array.isArray(value) ? value : []
     const fields = Object.entries(question.fields || {})
-    const blank = () => Object.fromEntries(fields.map(([name, spec]) => [name, spec.type === 'multi' ? [] : spec.type === 'fill' ? '' : null]))
+    const blank = () => Object.fromEntries(fields.map(([name, spec]) => [name, spec.type === 'multi' ? [] : spec.type === 'fill' || spec.type === 'number' ? '' : null]))
     const setRow = (index, row) => onChange(rows.map((item, at) => (at === index ? row : item)))
     return h('div', { className: 'pj-tryrun-rows' },
       rows.map((row, index) => h('div', { key: index, className: 'pj-tryrun-listrow' },
         fields.map(([name, spec]) => h('div', { key: name, className: 'pj-tryrun-field' },
           h('span', { className: 'pj-muted' }, name),
-          h(Answer, { question: { qid: question.qid + ':' + index + ':' + name, ask: name, type: spec.type, options: spec.options || null, allowNone: spec.allowNone, max: spec.max }, value: row[name], onChange: next => setRow(index, { ...row, [name]: next }) }))),
+          h(Answer, { question: { qid: question.qid + ':' + index + ':' + name, ask: name, type: spec.type, options: spec.options || null, allowNone: spec.allowNone, min: spec.min, max: spec.max, integer: spec.integer }, value: row[name], onChange: next => setRow(index, { ...row, [name]: next }) }))),
         h(Button, { kind: 'small', onClick: () => onChange(rows.filter((item, at) => at !== index)) }, t('tryrun.answer.removeRow')))),
       rows.length < (question.max || 5) ? h(Button, { kind: 'small', onClick: () => onChange([...rows, blank()]) }, t('tryrun.answer.addRow')) : null)
   }
@@ -231,7 +241,8 @@ export function createTryrunViews(React, { ui, store, parts, records }) {
         h('button', { type: 'button', className: 'pj-btn-link', 'aria-expanded': showDice, onClick: () => setShowDice(!showDice) }, (showDice ? '▾ ' : '▸ ') + t('tryrun.dice', { n: steps.length })),
         showDice ? steps.map(step => h('div', { key: step.key, className: 'pj-tryrun-dicerow' },
           h('code', null, step.at), h('span', null, step.label ? step.label + ' · ' : '', step.name + ' ', h('code', null, step.dice)),
-          h('input', { className: 'pj-input pj-tryrun-num', type: 'number', inputMode: 'numeric', value: setup.dice[step.key] ?? '', placeholder: t('tryrun.diceRandom'), 'aria-label': step.name, onChange: event => setSetup({ ...setup, dice: { ...setup.dice, [step.key]: event.target.value } }) }),
+          h('input', { className: 'pj-input pj-tryrun-num', type: 'number', inputMode: 'numeric', value: setup.dice[step.key] ?? '', min: step.target === 'natural' ? 1 : undefined, max: step.target === 'natural' ? step.faces : undefined, placeholder: t('tryrun.diceRandom'), 'aria-label': step.name, onChange: event => setSetup({ ...setup, dice: { ...setup.dice, [step.key]: event.target.value } }) }),
+          step.type === 'check' ? h('span', { className: 'pj-muted' }, t('tryrun.dice.' + step.target, { faces: step.faces })) : null,
           step.loop ? h('span', { className: 'pj-muted' }, t('tryrun.diceLoop')) : null)) : null) : null,
       h('p', { className: 'pj-muted' }, context ? (context.variablesTurn ? t('tryrun.state.turn', { turn: turnText(context.variablesFloor, context.variablesTurn) }) : t('tryrun.state.noTurn')) + ' · ' + t('tryrun.state.limits') : t('tryrun.state.loading')),
       h('div', { className: 'pj-actions pj-tryrun-actions' },

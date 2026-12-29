@@ -167,6 +167,15 @@ window.__ModuleLoader__.load({
         'detail.changes': '改了哪些值',
         'detail.noChanges': '这个阶段没有改值',
         'detail.roll': '🎲 {dice} = {total}',
+        'detail.versus': '，难度 {dc}：',
+        'detail.check': '{tone}（差 {margin}）',
+        'detail.crit': '，掷出 {face}',
+        'detail.dropped': '没采用',
+        'grade.great': '大成功',
+        'grade.good': '成功',
+        'grade.mixed': '勉强成功',
+        'grade.bad': '失败',
+        'grade.terrible': '惨败',
         'detail.secret': '（暗骰）',
 
         // 紀錄 › 提示詞
@@ -419,7 +428,7 @@ window.__ModuleLoader__.load({
         'rules.start.simple': '简单',
         'rules.start.simpleHint': '市集讨价还价：两个模糊判定＋一个程序判定',
         'rules.start.complex': '复杂',
-        'rules.start.complexHint': '森林采集：各种题型、步骤、材料都用到',
+        'rules.start.complexHint': '森林采集：多种题型、步骤、材料的写法',
         'rules.start.go': '开始编辑',
         'editor.title.card': '编辑卡片规则',
         'editor.title.game': '编辑本局规则',
@@ -497,6 +506,9 @@ window.__ModuleLoader__.load({
         'tryrun.dice': '指定骰子结果（{n} 颗）',
         'tryrun.diceRandom': '空白就随机掷',
         'tryrun.diceLoop': '循环里每次都用这个值',
+        'tryrun.dice.natural': '填天然骰点 1～{faces}，加值照算',
+        'tryrun.dice.total': '填总和',
+        'tryrun.dice.auto': '有天然骰点就填骰点，没有就填总和',
         'tryrun.start': '试跑',
         'tryrun.again': '再跑一次',
         'tryrun.stop': '停止',
@@ -513,11 +525,15 @@ window.__ModuleLoader__.load({
         'tryrun.answer.empty': '（空）',
         'tryrun.answer.none': '都不是',
         'tryrun.answer.listHint': '一行一项',
+        'tryrun.answer.integer': '整数，{min}～{max}',
+        'tryrun.answer.decimal': '可以有小数，{min}～{max}',
+        'tryrun.answer.numberNone': '；空白表示没提到',
         'tryrun.answer.addRow': '新增一行',
         'tryrun.answer.removeRow': '删除这行',
         'tryrun.type.single': '单选',
         'tryrun.type.multi': '多选',
         'tryrun.type.fill': '填空',
+        'tryrun.type.number': '数字',
         'tryrun.type.list': '列举',
         'tryrun.failed': '试跑出错：{message}',
         'tryrun.done': '试跑完成 · {seconds} 秒 · 调用 {calls} 次',
@@ -794,6 +810,15 @@ window.__ModuleLoader__.load({
         'detail.changes': '改了哪些值',
         'detail.noChanges': '這個階段沒有改值',
         'detail.roll': '🎲 {dice} = {total}',
+        'detail.versus': '，難度 {dc}：',
+        'detail.check': '{tone}（差 {margin}）',
+        'detail.crit': '，骰出 {face}',
+        'detail.dropped': '沒採用',
+        'grade.great': '大成功',
+        'grade.good': '成功',
+        'grade.mixed': '勉強成功',
+        'grade.bad': '失敗',
+        'grade.terrible': '慘敗',
         'detail.secret': '（暗骰）',
 
         // 紀錄 › 提示詞
@@ -1046,7 +1071,7 @@ window.__ModuleLoader__.load({
         'rules.start.simple': '簡單',
         'rules.start.simpleHint': '市集討價還價：兩個模糊判定＋一個程序判定',
         'rules.start.complex': '複雜',
-        'rules.start.complexHint': '森林採集：各種題型、步驟、材料都用到',
+        'rules.start.complexHint': '森林採集：多種題型、步驟、材料的寫法',
         'rules.start.go': '開始編輯',
         'editor.title.card': '編輯卡片規則',
         'editor.title.game': '編輯本局規則',
@@ -1124,6 +1149,9 @@ window.__ModuleLoader__.load({
         'tryrun.dice': '指定骰子結果（{n} 顆）',
         'tryrun.diceRandom': '空白就隨機擲',
         'tryrun.diceLoop': '迴圈裡每次都用這個值',
+        'tryrun.dice.natural': '填天然骰點 1～{faces}，加值照算',
+        'tryrun.dice.total': '填總和',
+        'tryrun.dice.auto': '有天然骰點就填骰點，沒有就填總和',
         'tryrun.start': '試跑',
         'tryrun.again': '再跑一次',
         'tryrun.stop': '停止',
@@ -1140,11 +1168,15 @@ window.__ModuleLoader__.load({
         'tryrun.answer.empty': '（空）',
         'tryrun.answer.none': '都不是',
         'tryrun.answer.listHint': '一行一項',
+        'tryrun.answer.integer': '整數，{min}～{max}',
+        'tryrun.answer.decimal': '可以有小數，{min}～{max}',
+        'tryrun.answer.numberNone': '；空白表示沒提到',
         'tryrun.answer.addRow': '新增一列',
         'tryrun.answer.removeRow': '刪除這列',
         'tryrun.type.single': '單選',
         'tryrun.type.multi': '多選',
         'tryrun.type.fill': '填空',
+        'tryrun.type.number': '數字',
         'tryrun.type.list': '列舉',
         'tryrun.failed': '試跑出錯：{message}',
         'tryrun.done': '試跑完成 · {seconds} 秒 · 呼叫 {calls} 次',
@@ -1242,7 +1274,7 @@ window.__ModuleLoader__.load({
     // ---- lib/core/texts.js ----
     const __m_lib_core_texts = (() => {
       // 插件內建的固定文字（聲明規格.md §1.3）。本局 → 卡片 → 用戶 → 這裡，逐鍵覆蓋。
-      // judge.format 的題型範例刻意和故事無關，四種一律全列（設計.md §4.4）。
+      // judge.format 的題型範例刻意和故事無關，五種一律全列（設計.md §4.4）。
 
       const JUDGE_FORMAT = [
         '回答格式：',
@@ -1270,6 +1302,10 @@ window.__ModuleLoader__.load({
         '題目：id: nickname｜填空｜20 字內',
         '回答："nickname": { "answer": "小書呆" }',
         '',
+        '【數字】answer 是一個數字，不加單位；題目寫「沒提到寫 null」時，資料裡找不到就寫 null，不要猜',
+        '題目：id: pages｜數字｜整數，0～500｜沒提到寫 null',
+        '回答："pages": { "answer": 120 }',
+        '',
         '【列舉】answer 是物件陣列，每個物件只能有題目列出的欄位；一項都沒有時寫 []',
         '題目：id: npcs｜列舉｜最多 3 項',
         '每項欄位：',
@@ -1277,11 +1313,12 @@ window.__ModuleLoader__.load({
         '- role（單選：friend / enemy）：立場',
         '回答："npcs": { "answer": [ { "name": "老陳", "role": "friend" } ] }',
         '',
-        '完整回答的樣子（假設有上面四題）：',
+        '完整回答的樣子（假設有上面五題）：',
         '{',
         '  "weather": { "reason": "資料提到窗外烏雲密布", "answer": "rain" },',
         '  "items": { "answer": ["key", "coin"] },',
         '  "nickname": { "answer": "小書呆" },',
+        '  "pages": { "answer": 120 },',
         '  "npcs": { "answer": [ { "name": "老陳", "role": "friend" } ] }',
         '}',
       ].join('\n')
@@ -4013,24 +4050,26 @@ window.__ModuleLoader__.load({
 
       /** 走過編譯結果的每個部分（載入檢查用）：公式、材料嵌入、@[\d]、@each 的局部名字。 */
       function templateParts(compiled) {
-        const parts = { formulas: [], materials: [], usesIndex: false, locals: [] }
-        if (compiled.kind === 'single') parts.formulas.push(compiled.formula)
-        const visit = nodes => {
+        // formulaLocals 和 formulas 一一對應：那條公式所在範圍的 @each 名字
+        const parts = { formulas: [], formulaLocals: [], materials: [], usesIndex: false, locals: [] }
+        const add = (formula, scope) => { parts.formulas.push(formula); parts.formulaLocals.push(scope) }
+        if (compiled.kind === 'single') add(compiled.formula, [])
+        const visit = (nodes, scope) => {
           for (const node of nodes) {
-            if (node.type === 'expr') parts.formulas.push(node.formula)
+            if (node.type === 'expr') add(node.formula, scope)
             else if (node.type === 'material') parts.materials.push(node.name)
             else if (node.type === 'index') parts.usesIndex = true
             else if (node.type === 'if') {
-              for (const branch of node.branches) { parts.formulas.push(branch.test); visit(branch.body) }
-              if (node.otherwise) visit(node.otherwise)
+              for (const branch of node.branches) { add(branch.test, scope); visit(branch.body, scope) }
+              if (node.otherwise) visit(node.otherwise, scope)
             } else if (node.type === 'each') {
-              parts.formulas.push(node.formula)
+              add(node.formula, scope)
               parts.locals.push(node.name)
-              visit(node.body)
+              visit(node.body, [...scope, node.name])
             }
           }
         }
-        if (compiled.kind === 'template') visit(compiled.nodes)
+        if (compiled.kind === 'template') visit(compiled.nodes, [])
         return parts
       }
 
@@ -4508,6 +4547,7 @@ window.__ModuleLoader__.load({
         let path = ops[index].segments
         let replaced = false
         for (const op of [...ops.slice(index + 1), ...later]) {
+          if (op.skipped) continue // 實際沒套上的（只有換算過位置的清單才有）
           if (replaces(op, path)) replaced = true
           const removal = listRemoval(op)
           if (!removal || !below(path, removal.list)) continue
@@ -4518,13 +4558,14 @@ window.__ModuleLoader__.load({
         return { path, replaced }
       }
 
-      /** push 進去的那一項最後的樣子：{ value }；後來又刪掉就是 null。只照寫回清單算，不讀存檔（書記可能也加了項目，位置對不上）。 */
+      /** push 進去的那一項最後的樣子：{ value }；後來又刪掉就是 null。只照寫回清單算，不讀存檔。ops、later 要是同一套位置（換算過的）。 */
       function pushedItem(ops, index, later) {
         const own = ops[index]
         const box = { value: clone(own.value) }
         if (!Number.isInteger(own.at)) return box // 1.2.0 以前的寫回清單沒記位置
         let path = [...own.segments, own.at]
         for (const op of [...ops.slice(index + 1), ...later]) {
+          if (op.skipped) continue
           if (replaces(op, path)) return box
           if (below(op.segments, path) || same(op.segments, path)) {
             if (listRemoval(op) && same(op.segments, path)) return null
@@ -4540,40 +4581,145 @@ window.__ModuleLoader__.load({
         return box
       }
 
+      // ---- 程序加進清單的項目：裁定時的位置和存檔裡實際的位置（設計 §7.1） ----
+      //
+      // 書記可能也往同一個清單加了、刪了東西，所以程序 push 的那一項在存檔裡不一定是裁定時算的第幾個。
+      // 每一項記一筆 { id, path, actual }：path 是裁定時的路徑，actual 是存檔裡實際的路徑。
+      // - actual 是 null：那一項沒加進去，或已經不在了，之後指到它的修改都略過；
+      // - path 是 null：這一輪的寫回清單指不到它（舊版日誌沒記位置），只留著給後面的輪認。
+      // 「還在」的對照裡，兩份路徑各自跟著清單刪項目往前補。
+
+      const startsWith = (path, head) => path.length >= head.length && head.every((key, index) => key === path[index])
+
+      /** 裁定時的路徑 → 實際路徑：{ path }；指到沒加進去的項目、或會落在別的程序項目上時是 { problem }。 */
+      function resolvePath(items, segments) {
+        let owner = null
+        for (const item of items) if (item.path && startsWith(segments, item.path) && (!owner || item.path.length > owner.path.length)) owner = item
+        if (owner && !owner.actual) return { problem: '那一項沒加進清單' }
+        const path = owner ? [...owner.actual, ...segments.slice(owner.path.length)] : segments
+        const depth = owner ? owner.actual.length : 0
+        // 指的不是程序加的項目，實際位置上卻是程序加的那一項：書記刪過東西，位置對不上了
+        if (items.some(item => item !== owner && item.path && item.actual && item.actual.length > depth && startsWith(path, item.actual))) return { problem: '清單被書記改過，找不到原本那一項' }
+        return { path }
+      }
+
+      /** field（path 或 actual）這一份路徑跟著清單刪掉第 at 項：後面的往前補；剛好是那一項或在它底下的交給 gone。 */
+      function shiftRemoved(items, field, list, at, gone) {
+        for (const item of items.slice()) {
+          const path = item[field]
+          if (!path || !below(path, list)) continue
+          if (path[list.length] === at) gone(item)
+          else if (path[list.length] > at) item[field] = moved(path, list.length, -1)
+        }
+      }
+
+      /** 一輪的寫回清單照順序套到 root 上。items 是對照表（直接改）；skipped 收沒套上的說明。回傳每一項實際改在哪裡。 */
+      function applyRound(root, { turn = null, ops }, items, skipped) {
+        const drop = item => { const index = items.indexOf(item); if (index >= 0) items.splice(index, 1) }
+        const lose = item => { item.actual = null }
+        const placed = []
+        const list = Array.isArray(ops) ? ops : []
+        list.forEach((op, index) => {
+          const segments = op.segments || []
+          const skip = (why, extra) => { skipped.push(plainPath(op.path) + '：' + why); placed.push({ ...op, skipped: true, why, ...extra }) }
+          const found = resolvePath(items, segments)
+          if (op.op === 'push') {
+            const target = found.path ? valueAt(root, found.path) : undefined
+            const item = { id: [turn, index], path: Number.isInteger(op.at) ? [...segments, op.at] : null, actual: null }
+            if (Array.isArray(target)) {
+              item.actual = [...found.path, target.length]
+              target.push(clone(op.value))
+              placed.push({ ...op, segments: found.path, ...(item.path ? { at: target.length - 1 } : {}) })
+            } else skip(found.problem || '清單不在了，沒加上', { lost: !found.path })
+            if (item.path) items.push(item)
+            return
+          }
+          const removal = listRemoval(op)
+          // 裁定時的位置：不管實際有沒有套上都要跟著變，後面的路徑是照裁定時的樣子寫的
+          const settleRuled = () => {
+            if (removal) shiftRemoved(items, 'path', removal.list, removal.at, drop)
+            else for (const item of items.slice()) if (item.path && (op.op === 'remove' ? startsWith(item.path, segments) : below(item.path, segments))) drop(item)
+          }
+          if (!segments.length) { skip('不能整個換掉'); return }
+          const own = removal ? items.find(item => item.path && item.path.length === segments.length && startsWith(item.path, segments)) : null
+          // 刪清單項目：先找上層，位置另外找；其他：整條路徑換算
+          const at = removal && !own ? resolvePath(items, removal.list) : found
+          if (!at.path) { settleRuled(); skip(at.problem, { lost: true }); return }
+          const where = removal && !own ? [...at.path, removal.at] : at.path
+          const parent = valueAt(root, where.slice(0, -1))
+          let key = where[where.length - 1]
+          if (!isContainer(parent)) { settleRuled(); skip('上一層不在了', { segments: where }); return }
+          if (op.op === 'set' || op.op === 'put') {
+            if (op.value === undefined) { placed.push({ ...op, segments: where, skipped: true }); return }
+            settleRuled()
+            if (Array.isArray(parent) && !(key < parent.length)) { skip('清單沒有這個位置了', { segments: where }); return }
+            for (const item of items) if (item.actual && below(item.actual, where)) lose(item)
+            parent[key] = clone(op.value)
+            placed.push({ ...op, segments: where })
+            return
+          }
+          if (op.op !== 'remove') { placed.push(op); return }
+          if (Array.isArray(parent)) {
+            const base = where.slice(0, -1)
+            if (!own) {
+              // 刪的不是程序加的項目：程序加的那幾項不算在內，免得內容剛好一樣時刪錯
+              const taken = new Set(items.filter(item => item.path && item.actual && item.actual.length === base.length + 1 && startsWith(item.actual, base)).map(item => item.actual[base.length]))
+              const matches = position => !taken.has(position) && same(parent[position], op.before)
+              const wanted = key
+              key = matches(wanted) ? wanted : parent.findIndex((value, position) => matches(position))
+              if (key < 0 && typeof wanted === 'number' && wanted < parent.length && !taken.has(wanted)) key = wanted
+            }
+            settleRuled()
+            if (!(key >= 0 && key < parent.length)) { skip('要刪的那一項已經不在', { segments: where }); return }
+            parent.splice(key, 1)
+            shiftRemoved(items, 'actual', base, key, lose)
+            placed.push({ ...op, segments: [...base, key] })
+            return
+          }
+          settleRuled()
+          for (const item of items) if (item.actual && startsWith(item.actual, where)) lose(item)
+          if (Object.prototype.hasOwnProperty.call(parent, key)) delete parent[key]
+          placed.push({ ...op, segments: where })
+        })
+        return placed
+      }
+
       /**
-       * 寫回清單套到 root（stat_data）上，直接改 root。回傳沒套上的項目說明。
+       * 一輪或好幾輪（順延的在前）的寫回清單依序套到 root（stat_data）上，直接改 root。
+       * rounds：[{ turn, ops, landed }]。landed 是前面幾輪加進清單的項目在「那一輪開始時」的位置 [[輪號, 第幾項, 路徑]]；
+       * 每一輪的寫回清單都照自己那一輪的位置寫，所以換一輪就換一份對照（設計 §7.3）。沒有 landed（1.3.0 以前的日誌）就照原本的位置。
+       * 回傳 { skipped: 沒套上的說明, placed: 每一輪實際改在哪裡（和 ops 一一對應）, landed: 還在的項目現在的位置，給下一輪用 }。
+       */
+      function applyRounds(root, rounds) {
+        const skipped = []
+        const placed = []
+        const items = []
+        for (const round of rounds) {
+          for (const item of items) item.path = null
+          for (const [turn, index, path] of Array.isArray(round.landed) ? round.landed : []) {
+            const known = items.find(item => item.id[0] === turn && item.id[1] === index)
+            if (known) known.path = path.slice()
+            else items.push({ id: [turn, index], path: path.slice(), actual: null }) // 那一輪作廢了：指到它的修改略過
+          }
+          placed.push(applyRound(root, round, items, skipped))
+        }
+        return { skipped, placed, landed: items.filter(item => item.actual).map(item => [...item.id, item.actual.slice()]) }
+      }
+
+      /** landed 只留這一輪的寫回清單會用到的：改到那一項，或改到同一個清單的其他項。順延很多輪時日誌才不會一直變大。 */
+      function neededLanded(landed, ops) {
+        const list = Array.isArray(ops) ? ops : []
+        return (Array.isArray(landed) ? landed : []).filter(([, , path]) => list.some(op => below(op.segments || [], path.slice(0, -1))))
+      }
+
+      /**
+       * 一份寫回清單套到 root 上。回傳沒套上的項目說明。
        * - set：父層還在就覆蓋；清單已經沒有那個位置就略過並提醒。
-       * - push：清單還在就加在最後；put：物件還在就設那個鍵。
+       * - push：清單還在就加在最後，記下實際是第幾個，後面指到它的修改跟著換位置；put：物件還在就設那個鍵。
        * - remove：物件刪那個鍵；清單先看原位置是不是刪之前的那一項，不是就在清單裡找（書記可能動過清單），都沒有才照位置。
        */
       function applyOps(root, ops) {
-        const skipped = []
-        for (const op of Array.isArray(ops) ? ops : []) {
-          const segments = op.segments || []
-          if (op.op === 'push') {
-            const list = valueAt(root, segments)
-            if (Array.isArray(list)) list.push(clone(op.value))
-            else skipped.push(plainPath(op.path) + '：清單不在了，沒加上')
-            continue
-          }
-          if (!segments.length) { skipped.push(plainPath(op.path) + '：不能整個換掉'); continue }
-          const parent = valueAt(root, segments.slice(0, -1))
-          const key = segments[segments.length - 1]
-          if (!isContainer(parent)) { skipped.push(plainPath(op.path) + '：上一層不在了'); continue }
-          if (op.op === 'set' || op.op === 'put') {
-            if (op.value === undefined) continue
-            if (Array.isArray(parent) && !(key < parent.length)) { skipped.push(plainPath(op.path) + '：清單沒有這個位置了'); continue }
-            parent[key] = clone(op.value)
-          } else if (op.op === 'remove') {
-            if (Array.isArray(parent)) {
-              let index = same(parent[key], op.before) ? key : parent.findIndex(item => same(item, op.before))
-              if (index < 0 && typeof key === 'number' && key < parent.length) index = key
-              if (index >= 0) parent.splice(index, 1)
-              else skipped.push(plainPath(op.path) + '：要刪的那一項已經不在')
-            } else if (Object.prototype.hasOwnProperty.call(parent, key)) delete parent[key]
-          }
-        }
-        return skipped
+        return applyRounds(root, [{ ops }]).skipped
       }
 
       /** 寫回清單動到的路徑（不重複，照順序），給書記跳過用。 */
@@ -4644,10 +4790,13 @@ window.__ModuleLoader__.load({
        * { path, kind: set|new|delete|transient|push|reverted, from, to, value?, scribe?, reverted?, rejected?, deferredFrom? }
        * transient：本輪新增又刪除（改之前沒有、改之後也沒有）。
        * 清單項目的 path 是本輪開始時的位置，刪掉的列成 delete；只是往前補位的不列。本輪加進清單的只列一行 push，值是最後的樣子。
-       * end 是寫回後的值，later 是同一次寫回裡排在 ops 後面的；scribe 是書記結算後、插件寫回前的值；
+       * placed 是 applyRounds 換算過位置的 ops（位置和裁定時一樣就不用給），later 是同一次寫回裡排在後面的，也要換算過；
+       * end 是寫回後的值，applied 是套完寫回清單、還沒守住程序路徑時的值，沒給就看 end；
+       * ruled：程序守住的路徑最後就是裁定時的樣子，所以照裁定時的位置看 end：{ covers(路徑), placed, later }；
+       * scribe 是書記結算後、插件寫回前的值；
        * reverted 是 enforceGuard 回傳的路徑，rejected 是宿主拒絕的片段。
        */
-      function variableChanges({ ops, end, later = [], scribe, reverted = [], rejected = [], deferredFrom = null }) {
+      function variableChanges({ ops, placed = ops, end, applied = end, ruled = null, later = [], scribe, reverted = [], rejected = [], deferredFrom = null }) {
         const list = []
         const byPath = new Map()
         const byEnd = new Map() // 寫回後的路徑 → 那一行（reverted 用寫回後的路徑）
@@ -4660,21 +4809,25 @@ window.__ModuleLoader__.load({
           const path = plainPath(op.path)
           if (!path) return
           const origin = startOf(all, index)
+          const kept = !!ruled && ruled.covers(op.segments)
+          const real = (kept ? ruled.placed : placed) || all
+          const next = kept ? ruled.later : later
+          if (real[index].lost) return // 沒套上，原因在提醒裡
           if (!origin) return // 本輪才加進清單的：push 那一行已經是最後的樣子
           const label = origin.path === op.segments ? path : plainPath(formatPath(['mvu', ...origin.path]))
           if (op.op === 'push') {
-            const item = pushedItem(all, index, later)
+            const item = pushedItem(real, index, next)
             list.push({ path: label, ...(item ? { kind: 'push', value: previewValue(item.value) } : { kind: 'transient', from: null, to: null }), ...extra, ...(isRefused(origin.path) ? { rejected: true } : {}) })
             return
           }
-          let last = endOf(all, index, later)
+          let last = endOf(real, index, next)
           // 所在的清單整個被換掉：同一個位置不一定是同一項，看換掉的那一行
           if (origin.replaced || (last && last.replaced)) return
           // 所在的清單因為宿主拒絕整個還原了：項目回到開始時的位置
           const restored = refused.some(item => item.length < origin.path.length && item.every((key, at) => key === String(origin.path[at])))
           if (restored) last = origin
           if (!last && !listRemoval(op)) return // 後來整項從清單刪掉了，看刪除那一行
-          const to = last ? valueAt(end, last.path) : undefined
+          const to = last ? valueAt(kept || restored || isRefused(last.path) ? end : applied, last.path) : undefined
           const from = op.op === 'remove' && op.from === undefined ? previewValue(op.before) : (op.from === undefined ? null : op.from)
           const kindOf = (before, after) => after === undefined ? (before === null ? 'transient' : 'delete') : before === null ? 'new' : 'set'
           let item = byPath.get(label)
@@ -4698,7 +4851,7 @@ window.__ModuleLoader__.load({
         return list
       }
 
-      return { valueAt, bodyHash, plainPath, buildOps, startOf, changedValues, endOf, applyOps, opPaths, pointerSegments, restorePaths, PREVIEW_MAX, previewValue, withFrom, variableChanges }
+      return { valueAt, bodyHash, plainPath, buildOps, startOf, changedValues, endOf, applyRounds, neededLanded, applyOps, opPaths, pointerSegments, restorePaths, PREVIEW_MAX, previewValue, withFrom, variableChanges }
     })()
     // ---- lib/core/owner.js ----
     const __m_lib_core_owner = (() => {
@@ -5161,6 +5314,224 @@ window.__ModuleLoader__.load({
 
       return { parseYaml }
     })()
+    // ---- lib/core/ranges.js ----
+    const __m_lib_core_ranges = (() => {
+      // 範圍鍵（聲明規格.md §1.2）：const 的表和檢定的 crit 共用。
+
+      /** 解析範圍鍵：'2-5'、'10+'、'-3'；不是範圍鍵回傳 null。 */
+      function parseRangeKey(key) {
+        let match = key.match(/^(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)$/)
+        if (match) return { low: Number(match[1]), high: Number(match[2]) }
+        match = key.match(/^(-?\d+(?:\.\d+)?)\+$/)
+        if (match) return { low: Number(match[1]), high: Infinity }
+        match = key.match(/^-(\d+(?:\.\d+)?)$/)
+        if (match) return { low: -Infinity, high: Number(match[1]) }
+        return null
+      }
+
+      return { parseRangeKey }
+    })()
+    // ---- lib/core/dice.js ----
+    const __m_lib_core_dice = (() => {
+      // 骰式（聲明規格.md §5.2 roll）：先代入 @{…}，再當骰式解析。
+      // 寫法：幾個項用 + 或 - 接起來，每一項是 NdM（N 省略時是 1）或整數，例如 "1d20 + 3"、"2d2"、"0"、"1d4 - 1"。
+      // 一組骰子後面可以加 kh（取點數最高的）或 kl（取最低的）和顆數，例如 "2d20kh1"、"4d6kh3"；顆數不寫是 1。
+      // 運算子後面可以再接一個負號：代入的值是負數時會變成 "1d20 + -1"（＝減 1）、"1d20 - -1"（＝加 1）。
+
+      const { PjError } = __m_lib_core_errors
+
+      const MAX_DICE = 100
+      const MAX_FACES = 1000
+
+      function diceError(message, text) {
+        return new PjError('PJ_RULE_TYPE', '骰式寫法錯誤：' + message + '（' + String(text).slice(0, 60) + '）')
+      }
+
+      /** 解析骰式，回傳 [{ sign, count, faces, keep? }｜{ sign, value }]；keep 是 { high, count }。 */
+      function parseDice(text) {
+        if (typeof text === 'number' && Number.isFinite(text)) return [{ sign: 1, value: text }]
+        if (typeof text !== 'string' || !text.trim()) throw diceError('是空的', text)
+        const source = text.replace(/\s+/g, '').toLowerCase()
+        const terms = []
+        let i = 0
+        let sign = 1
+        let first = true
+        while (i < source.length) {
+          if (source[i] === '+' || source[i] === '-') {
+            // 前一項後面的運算子；開頭的負號也接受
+            sign = source[i] === '-' ? -1 : 1
+            i++
+            if (source[i] === '-') { sign = -sign; i++ }
+            if (i >= source.length) throw diceError('結尾多了一個運算子', text)
+          } else if (!first) throw diceError('項和項之間要用 + 或 -', text)
+          const match = /^(\d*)d(\d+)(?:(kh|kl)(\d*))?|^(\d+(?:\.\d+)?)/.exec(source.slice(i))
+          if (!match) throw diceError('看不懂「' + source.slice(i, i + 8) + '」', text)
+          if (match[2] !== undefined) {
+            const count = match[1] === '' ? 1 : Number(match[1])
+            const faces = Number(match[2])
+            if (count < 1 || count > MAX_DICE) throw diceError('一次最多擲 ' + MAX_DICE + ' 顆骰子', text)
+            if (faces < 1 || faces > MAX_FACES) throw diceError('骰子面數要在 1～' + MAX_FACES + ' 之間', text)
+            const term = { sign, count, faces }
+            if (match[3]) {
+              const keep = match[4] === '' ? 1 : Number(match[4])
+              if (keep < 1 || keep > count) throw diceError(match[3] + ' 後面的顆數要在 1～' + count + ' 之間', text)
+              term.keep = { high: match[3] === 'kh', count: keep }
+            }
+            terms.push(term)
+          } else terms.push({ sign, value: Number(match[5]) })
+          i += match[0].length
+          sign = 1
+          first = false
+        }
+        if (!terms.length) throw diceError('是空的', text)
+        return terms
+      }
+
+      /** 有天然骰點的那一組：骰式第一組骰子只採用一顆時就是它，其他時候是 null。 */
+      function naturalTerm(terms) {
+        const term = terms.find(item => item.faces !== undefined)
+        return term && (term.keep ? term.keep.count : term.count) === 1 ? term : null
+      }
+
+      /**
+       * 擲骰：rng() 回傳 [0, 1)。回傳 { total, faces: [每顆的點數，照擲的順序，減號的那組是負數], natural, dropped? }。
+       * - natural：天然骰點（骰面上的正數），沒有就是 null。
+       * - dropped：kh、kl 沒採用的是 faces 的第幾個；沒有用 kh、kl 就沒有這一欄。
+       * - forcedNatural：試跑指定天然骰點；那一組只列這一顆，其他組照常擲。
+       */
+      function rollDice(text, rng, forcedNatural = null) {
+        const terms = parseDice(text)
+        const naturalFrom = naturalTerm(terms)
+        let total = 0
+        let natural = null
+        const faces = []
+        const dropped = []
+        for (const term of terms) {
+          if (term.value !== undefined) { total += term.sign * term.value; continue }
+          const forced = term === naturalFrom && forcedNatural !== null
+          const rolled = forced ? [forcedNatural] : Array.from({ length: term.count }, () => 1 + Math.floor(rng() * term.faces))
+          const keep = !forced && term.keep ? term.keep : { high: true, count: rolled.length }
+          // 點數相同時留先擲的
+          const order = rolled.map((face, index) => ({ face, index })).sort((a, b) => (keep.high ? b.face - a.face : a.face - b.face) || a.index - b.index)
+          const kept = new Set(order.slice(0, keep.count).map(item => item.index))
+          rolled.forEach((face, index) => {
+            if (kept.has(index)) {
+              total += term.sign * face
+              if (term === naturalFrom) natural = face
+            } else dropped.push(faces.length)
+            faces.push(term.sign * face)
+          })
+        }
+        return { total, faces, natural, ...(dropped.length ? { dropped } : {}) }
+      }
+
+      return { parseDice, naturalTerm, rollDice }
+    })()
+    // ---- lib/core/check.js ----
+    const __m_lib_core_check = (() => {
+      // 檢定 check（聲明規格.md §5.2）：分檔 bands、大成功大失敗 crit、算出結果。
+      // 載入檢查（declaration.js）和執行（program.js）共用同一套解析。
+
+      const { parseDice, naturalTerm } = __m_lib_core_dice
+      const { parseRangeKey } = __m_lib_core_ranges
+
+      /** check 結果的固定欄位；載入檢查只准讀這些。 */
+      const CHECK_FIELDS = ['total', 'dc', 'margin', 'tone', 'ok', 'natural', 'crit']
+      /** 可以寫門檻的檔，由好到壞；都不到就是 terrible。 */
+      const BAND_ORDER = ['great', 'good', 'mixed', 'bad']
+      const DEFAULT_BANDS = { great: 10, good: 5, mixed: 0, bad: -9 }
+
+      function isObject(value) {
+        return value !== null && typeof value === 'object' && !Array.isArray(value)
+      }
+
+      /** 分檔有什麼問題：{ errors: [文字], warnings: [文字] }。 */
+      function bandProblems(bands) {
+        const errors = []
+        const warnings = []
+        if (!isObject(bands) || !Object.keys(bands).length) return { errors: ['bands 要是物件，至少一檔，例如 { "great": 10, "good": 5, "mixed": 0, "bad": -9 }'], warnings }
+        for (const [name, value] of Object.entries(bands)) {
+          if (!BAND_ORDER.includes(name)) errors.push('bands 沒有「' + name + '」這一檔；能寫的是 ' + BAND_ORDER.join('、') + (name === 'terrible' ? '（都不到就是 terrible，不用寫）' : ''))
+          else if (typeof value !== 'number' || !Number.isFinite(value)) errors.push('bands 的「' + name + '」要寫數字')
+        }
+        if (errors.length) return { errors, warnings }
+        const used = BAND_ORDER.filter(name => Object.prototype.hasOwnProperty.call(bands, name))
+        for (let i = 1; i < used.length; i++) {
+          if (bands[used[i]] >= bands[used[i - 1]]) errors.push('bands 的數字要由大到小：「' + used[i] + '」要比「' + used[i - 1] + '」小')
+        }
+        if (errors.length) return { errors, warnings }
+        // ok 看差值 ≥ 0；過關的最低一檔不是從 0 開始時，檔位和 ok 會對不上
+        const passing = used.filter(name => name !== 'bad')
+        if (!passing.length || bands[passing[passing.length - 1]] !== 0) warnings.push('檔位和 ok 會對不上：ok 是差值 0 以上，great、good、mixed 裡最低的一檔建議寫 0')
+        return { errors, warnings }
+      }
+
+      /** 差值 → 檔位；有小數也一樣用「大於等於」比，不取整。 */
+      function toneOf(margin, bands = DEFAULT_BANDS) {
+        return BAND_ORDER.find(name => Object.prototype.hasOwnProperty.call(bands, name) && margin >= bands[name]) || 'terrible'
+      }
+
+      /** crit 的一個值 → { low, high }；看不懂回傳 null。收正整數（也可以寫成文字）和三種範圍鍵。 */
+      function critRange(value) {
+        if (Number.isInteger(value)) return value >= 1 ? { low: value, high: value } : null
+        if (typeof value !== 'string') return null
+        if (/^[1-9]\d*$/.test(value)) return { low: Number(value), high: Number(value) }
+        const range = parseRangeKey(value)
+        if (!range || range.low > range.high || range.high < 1) return null
+        if ([range.low, range.high].some(item => Number.isFinite(item) && !Number.isInteger(item))) return null
+        return range
+      }
+
+      /** 解析 crit：{ errors, ranges: { great?, terrible? } }。 */
+      function parseCrit(crit) {
+        const errors = []
+        const ranges = {}
+        if (!isObject(crit) || !Object.keys(crit).length) return { errors: ['crit 要是物件，例如 { "great": 20, "terrible": 1 }'], ranges }
+        for (const [name, value] of Object.entries(crit)) {
+          if (name !== 'great' && name !== 'terrible') { errors.push('crit 只能寫 great、terrible，沒有「' + name + '」'); continue }
+          const range = critRange(value)
+          if (!range) errors.push('crit 的「' + name + '」要寫骰面點數（20）或範圍（"96+"、"1-5"、"-3" 是 3 以下）')
+          else ranges[name] = range
+        }
+        if (!errors.length && ranges.great && ranges.terrible && ranges.great.low <= ranges.terrible.high && ranges.terrible.low <= ranges.great.high) errors.push('crit 的 great 和 terrible 範圍重疊')
+        return { errors, ranges }
+      }
+
+      /** 算出檢定結果（CHECK_FIELDS）。margin 永遠是原始差值；crit 命中時檔位和 ok 照 crit。 */
+      function gradeCheck({ total, dc, natural = null, under = false, bands = DEFAULT_BANDS, crit = null }) {
+        const margin = under ? dc - total : total - dc
+        let hit = null
+        if (crit && natural !== null) {
+          const { ranges } = parseCrit(crit)
+          hit = ['great', 'terrible'].find(name => ranges[name] && natural >= ranges[name].low && natural <= ranges[name].high) || null
+        }
+        return { total, dc, margin, tone: hit || toneOf(margin, bands), ok: hit ? hit === 'great' : margin >= 0, natural, crit: hit }
+      }
+
+      /**
+       * 骰式（可能含 @{…}）有沒有天然骰點：'yes'｜'no'｜'unknown'（要代入後才知道）。
+       * faces 是那顆骰子的面數，只有 'yes' 才有。
+       */
+      function naturalOfTemplate(dice) {
+        const text = typeof dice === 'number' ? String(dice) : typeof dice === 'string' ? dice : ''
+        const cut = text.indexOf('@')
+        let fixed = text
+        if (cut >= 0) {
+          // 只看 @ 前面寫死的部分，而且要以 + 或 - 結尾（「1d2@{x}」的骰面還沒寫完）
+          const before = text.slice(0, cut).trim()
+          if (!/[+-]$/.test(before)) return { natural: 'unknown', faces: null }
+          fixed = before.replace(/[+\-\s]+$/, '')
+        }
+        let terms
+        try { terms = parseDice(fixed) } catch { return { natural: 'unknown', faces: null } }
+        const dieTerm = terms.find(term => term.faces !== undefined)
+        if (!dieTerm) return { natural: cut >= 0 ? 'unknown' : 'no', faces: null }
+        const term = naturalTerm(terms)
+        return term ? { natural: 'yes', faces: term.faces } : { natural: 'no', faces: null }
+      }
+
+      return { CHECK_FIELDS, BAND_ORDER, DEFAULT_BANDS, bandProblems, toneOf, parseCrit, gradeCheck, naturalOfTemplate }
+    })()
     // ---- lib/core/declaration.js ----
     const __m_lib_core_declaration = (() => {
       // 聲明解析與載入檢查（聲明規格.md §7）。
@@ -5187,6 +5558,8 @@ window.__ModuleLoader__.load({
       const { createScope } = __m_lib_core_scope
       const { resolveOwnership, covers, ownerOf } = __m_lib_core_owner
       const { parseYaml } = __m_lib_core_yaml
+      const { parseRangeKey } = __m_lib_core_ranges
+      const { CHECK_FIELDS, bandProblems, parseCrit, naturalOfTemplate } = __m_lib_core_check
 
       const FORMAT = 'dsh-prejudge'
       const SUPPORTED_VERSION = 1
@@ -5208,15 +5581,16 @@ window.__ModuleLoader__.load({
       const COMMON_MATERIAL_KEYS = ['from', 'label', 'max', 'priority']
       const CARD_FIELDS = ['description', 'personality', 'scenario', 'persona']
       const FRONTSTAGE_SOURCES = ['mvu', 'note', 'worldbook', 'stage', 'growth', 'recalled']
-      const JUDGMENT_TYPES = ['single', 'multi', 'fill', 'list']
+      const JUDGMENT_TYPES = ['single', 'multi', 'fill', 'number', 'list']
       const JUDGMENT_KEYS = {
         common: ['id', 'ask', 'type', 'default', 'context', 'when', 'reason', 'batch', 'each'],
         single: ['options', 'allowNone'],
         multi: ['options', 'min', 'max'],
         fill: ['max'],
+        number: ['min', 'max', 'integer', 'allowNone'],
         list: ['fields', 'min', 'max'],
       }
-      const LIST_FIELD_KEYS = { fill: ['type', 'max'], single: ['type', 'options', 'allowNone'], multi: ['type', 'options', 'min', 'max'] }
+      const LIST_FIELD_KEYS = { fill: ['type', 'max'], number: ['type', 'min', 'max', 'integer', 'allowNone'], single: ['type', 'options', 'allowNone'], multi: ['type', 'options', 'min', 'max'] }
       const NEEDS = ['must', 'may', 'never', 'end']
       const TONES = ['great', 'good', 'mixed', 'bad', 'terrible']
 
@@ -5225,6 +5599,7 @@ window.__ModuleLoader__.load({
         let: { req: ['let', 'value'], opt: [] },
         flag: { req: ['flag', 'value'], opt: [] },
         roll: { req: ['roll', 'dice'], opt: ['secret'] },
+        check: { req: ['check', 'dice', 'dc'], opt: ['under', 'bands', 'crit', 'secret'] },
         table: { req: ['table', 'from', 'key'], opt: ['default'] },
         collect: { req: ['collect', 'from', 'as'], opt: ['where', 'max'] },
         if: { req: ['if', 'then'], opt: ['else'] },
@@ -5238,7 +5613,7 @@ window.__ModuleLoader__.load({
         event: { req: ['event'], opt: ['need', 'tone', 'group'] },
         change: { req: ['change'], opt: ['set', 'add', 'push', 'put', 'value', 'remove', 'clamp'] },
       }
-      const RESULT_STEPS = ['let', 'flag', 'roll', 'table', 'collect']
+      const RESULT_STEPS = ['let', 'flag', 'roll', 'check', 'table', 'collect']
       const CHANGE_OPS = ['set', 'add', 'push', 'put', 'remove']
 
       function isObject(value) {
@@ -5250,17 +5625,6 @@ window.__ModuleLoader__.load({
       function join(path, key) {
         if (typeof key === 'number') return path + '[' + key + ']'
         return path ? path + '.' + key : key
-      }
-
-      /** 解析範圍鍵：'2-5'、'10+'、'-3'；不是範圍鍵回傳 null。 */
-      function parseRangeKey(key) {
-        let match = key.match(/^(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)$/)
-        if (match) return { low: Number(match[1]), high: Number(match[2]) }
-        match = key.match(/^(-?\d+(?:\.\d+)?)\+$/)
-        if (match) return { low: Number(match[1]), high: Infinity }
-        match = key.match(/^-(\d+(?:\.\d+)?)$/)
-        if (match) return { low: -Infinity, high: Number(match[1]) }
-        return null
       }
 
       function loadDeclaration(raw, env = {}) {
@@ -5301,10 +5665,11 @@ window.__ModuleLoader__.load({
         // ---- 編譯欄位的共用工具 ----
         // 每個編譯過的欄位記下它讀到的根名，之後統一核對名字。
         const fieldRecords = []
+        const wholeFields = new Set() // 可以把整個檢定結果存起來的欄位（let、flag、table 的 default、change 的 set／push／value）
         function field(path, value, expect, ctx = {}) {
           // 任意型別的物件、清單：裡面每個字串各自編譯，名字合併起來核對（§3.2 逐層代入）
           if (expect === 'any' && value !== null && typeof value === 'object') {
-            const merged = { formulas: [], formulaPaths: [], materials: [], usesIndex: false, locals: [] }
+            const merged = { formulas: [], formulaPaths: [], formulaLocals: [], materials: [], usesIndex: false, locals: [] }
             const entries = Array.isArray(value) ? value.map((item, index) => [index, item]) : Object.entries(value)
             const children = []
             for (const [key, item] of entries) {
@@ -5315,6 +5680,7 @@ window.__ModuleLoader__.load({
               children.push([key, childCompiled])
               if (!record) continue
               merged.formulas.push(...record.parts.formulas)
+              merged.formulaLocals.push(...record.parts.formulaLocals)
               record.parts.formulas.forEach((_, index) => merged.formulaPaths.push(record.parts.formulaPaths ? record.parts.formulaPaths[index] : join(path, key)))
               merged.materials.push(...record.parts.materials)
               merged.usesIndex = merged.usesIndex || record.parts.usesIndex
@@ -5322,8 +5688,9 @@ window.__ModuleLoader__.load({
             }
             const compiledValue = Array.isArray(value) ? { kind: 'array', items: children.map(([, item]) => item) } : { kind: 'object', entries: children }
             compiled.set(path, compiledValue)
-            return { compiled: compiledValue, parts: merged }
+            return { path, compiled: compiledValue, parts: merged }
           }
+          if (ctx.whole) wholeFields.add(path)
           let compiledField
           try {
             compiledField = compileTemplate(value)
@@ -5342,7 +5709,7 @@ window.__ModuleLoader__.load({
           }
           compiled.set(path, compiledField)
           fieldRecords.push({ path, parts, ctx })
-          return { compiled: compiledField, parts }
+          return { path, compiled: compiledField, parts }
         }
 
         // ---- 材料 ----
@@ -5453,10 +5820,42 @@ window.__ModuleLoader__.load({
         // 名字核對：根名 → 允許的範圍。visible(stageIdx) 是 stageIdx 之前的階段。
         function checkRoots(path, parts, allowed) {
           parts.formulas.forEach((formula, index) => {
-            checkFormulaNames(parts.formulaPaths ? parts.formulaPaths[index] : path, formula, allowed)
+            checkFormulaNames(parts.formulaPaths ? parts.formulaPaths[index] : path, formula, allowed, parts.formulaLocals[index])
           })
         }
-        function checkFormulaNames(path, formula, allowed) {
+        // 檢定結果是物件：只能讀固定欄位；整個拿去計算、當條件、放進文字都不行，只有存值的欄位（wholeFields）可以整個存起來。scoped 是這條公式所在範圍的 @each 名字
+        function checkCheckRefs(path, formula, allowed, locals, scoped) {
+          const field = compiled.get(path)
+          const wholeOk = !!field && field.kind === 'single' && field.formula === formula && wholeFields.has(path)
+          const bases = new Set()
+          walkFormula(formula, node => { if (node.t === 'path') bases.add(node.base) })
+          walkFormula(formula, node => {
+            if ((node.t !== 'path' && node.t !== 'name') || bases.has(node)) return
+            const root = staticPath(node)
+            if (!root) return
+            const parts = [root[0], ...fixedSegments(node).map(String)] // hit.tone 和 hit['tone'] 都要核對
+            let at // 檢定名字是 parts 的第幾個
+            if (scoped.includes(parts[0])) return
+            if (allowed.checks && allowed.checks.has(parts[0])) at = 0
+            else if (locals.has(parts[0])) return
+            else {
+              const offset = parts[0] === 'prev' ? 1 : 0
+              const target = stageResults.get(parts[offset])
+              const info = target && parts.length > offset + 1 ? target.names.get(parts[offset + 1]) : null
+              if (!info || info.type !== 'check') return
+              at = offset + 1
+            }
+            const name = parts.slice(0, at + 1).join('.')
+            const rest = parts[at + 1]
+            if (rest !== undefined) {
+              if (!CHECK_FIELDS.includes(rest)) error(path, '檢定「' + name + '」沒有「' + rest + '」這個欄位；能讀的是 ' + CHECK_FIELDS.join('、'))
+              return
+            }
+            if (node.t === 'path' && node.segs.length > at) return // 後面接 [..] 這類動態片段，執行時才知道
+            if (!wholeOk || node !== formula) error(path, '「' + name + '」是檢定結果，不能整個拿來算、當條件或放進文字；總和寫 ' + name + '.total，有沒有過寫 ' + name + '.ok')
+          })
+        }
+        function checkFormulaNames(path, formula, allowed, scoped = []) {
           const locals = new Set(allowed.locals || [])
           for (const name of formulaRoots(formula)) {
             if (locals.has(name)) continue
@@ -5473,6 +5872,7 @@ window.__ModuleLoader__.load({
             if (allowed.freeLocals) { allowed.freeLocals.add(name); continue }
             error(path, '沒有「' + name + '」這個名字（不是保留根名、前面的階段或局部名字）')
           }
+          checkCheckRefs(path, formula, allowed, locals, scoped)
           walkFormula(formula, node => {
             if (node.t === 'path' || node.t === 'name') {
               const parts = staticPath(node)
@@ -5514,7 +5914,7 @@ window.__ModuleLoader__.load({
           info.freeRoots = new Set()
           info.stageDeps = new Set()
           for (const record of info.records) {
-            checkRoots(record.path, record.parts, { beforeStage: Infinity, freeLocals: info.freeRoots })
+            checkRoots(record.path, record.parts, { beforeStage: Infinity, freeLocals: info.freeRoots, locals: record.parts.locals })
             for (const formula of record.parts.formulas) for (const root of formulaRoots(formula)) if (stageResults.has(root)) info.stageDeps.add(root)
           }
           if (info.from === 'stage' && typeof materials[name].stage === 'string') {
@@ -5586,7 +5986,7 @@ window.__ModuleLoader__.load({
             if (typeof judgment.id !== 'string' || !ID_PATTERN.test(judgment.id)) error(join(path, 'id'), '判斷 ID 必填，只能用中文、英文、數字和底線')
             else if (ids.has(judgment.id)) error(join(path, 'id'), '判斷 ID「' + judgment.id + '」在同一階段重複')
             else ids.add(judgment.id)
-            if (!JUDGMENT_TYPES.includes(judgment.type)) { error(join(path, 'type'), 'type 只能是 single、multi、fill、list（只接受英文）'); return }
+            if (!JUDGMENT_TYPES.includes(judgment.type)) { error(join(path, 'type'), 'type 只能是 single、multi、fill、number、list（只接受英文）'); return }
             const allowedKeys = [...JUDGMENT_KEYS.common, ...JUDGMENT_KEYS[judgment.type]]
             for (const key of Object.keys(judgment)) if (!allowedKeys.includes(key)) error(join(path, key), judgment.type + ' 題沒有「' + key + '」這個欄位')
             if (!has(judgment, 'ask')) error(path, '必須寫 ask')
@@ -5629,10 +6029,11 @@ window.__ModuleLoader__.load({
             if (has(judgment, 'reason') && judgment.reason !== true && !(Number.isInteger(judgment.reason) && judgment.reason > 0)) error(join(path, 'reason'), 'reason 要寫 true 或正整數（字數上限）')
             if (has(judgment, 'batch') && !(Number.isInteger(judgment.batch) && judgment.batch > 0)) error(join(path, 'batch'), 'batch 要寫正整數')
             if (has(judgment, 'allowNone') && typeof judgment.allowNone !== 'boolean') error(join(path, 'allowNone'), 'allowNone 要寫 true 或 false')
-            for (const key of ['min', 'max']) {
+            if (judgment.type === 'number') checkNumberSpec(path, judgment)
+            else for (const key of ['min', 'max']) {
               if (has(judgment, key) && !(Number.isInteger(judgment[key]) && judgment[key] >= 0)) error(join(path, key), key + ' 要寫 0 以上的整數')
             }
-            if (Number.isInteger(judgment.min) && Number.isInteger(judgment.max) && judgment.min > judgment.max) error(path, 'min 不能大於 max')
+            if (Number.isInteger(judgment.min) && Number.isInteger(judgment.max) && judgment.min > judgment.max && judgment.type !== 'number') error(path, 'min 不能大於 max')
 
             let fixedIds = null
             let generated = false
@@ -5674,17 +6075,40 @@ window.__ModuleLoader__.load({
           for (const [name, spec] of Object.entries(fields)) {
             const at = join(path, name)
             if (!isObject(spec)) { error(at, '欄位定義必須是物件'); continue }
-            if (!has(LIST_FIELD_KEYS, spec.type)) { error(join(at, 'type'), '列舉的欄位只能是 fill、single、multi（不能再放 list）'); continue }
+            if (!has(LIST_FIELD_KEYS, spec.type)) { error(join(at, 'type'), '列舉的欄位只能是 fill、number、single、multi（不能再放 list）'); continue }
             for (const key of Object.keys(spec)) if (!LIST_FIELD_KEYS[spec.type].includes(key)) error(join(at, key), spec.type + ' 欄位沒有「' + key + '」')
-            if (spec.type !== 'fill') {
+            if (spec.type === 'number') {
+              checkNumberSpec(at, spec)
+              if (has(spec, 'allowNone') && typeof spec.allowNone !== 'boolean') error(join(at, 'allowNone'), 'allowNone 要寫 true 或 false')
+            } else if (spec.type !== 'fill') {
               if (!has(spec, 'options')) error(at, spec.type + ' 欄位必須寫 options')
               else checkOptions(join(at, 'options'), spec.options, here)
             }
           }
         }
 
+        // 數字題、列舉的數字欄位：min、max 必填，只收固定數字
+        function checkNumberSpec(path, spec) {
+          if (has(spec, 'integer') && typeof spec.integer !== 'boolean') error(join(path, 'integer'), 'integer 要寫 true 或 false')
+          const whole = spec.integer !== false
+          const good = value => typeof value === 'number' && Number.isFinite(value) && (!whole || Number.isInteger(value))
+          for (const key of ['min', 'max']) {
+            if (!has(spec, key)) error(path, 'number 必須寫 ' + key)
+            else if (!good(spec[key])) error(join(path, key), key + (whole ? ' 要寫固定的整數（要收小數就寫 "integer": false）' : ' 要寫固定的數字'))
+          }
+          if (good(spec.min) && good(spec.max) && spec.min > spec.max) error(path, 'min 不能大於 max')
+        }
+
         function checkDefault(path, judgment, fixedIds, generated) {
           const value = judgment.default
+          if (judgment.type === 'number') {
+            if (value === null) {
+              if (judgment.allowNone !== true) error(path, '數字題的 default 要寫 null，得先打開 allowNone')
+            } else if (typeof value !== 'number' || !Number.isFinite(value)) error(path, '數字題的 default 要寫固定的數字' + (judgment.allowNone === true ? '或 null' : ''))
+            else if (judgment.integer !== false && !Number.isInteger(value)) error(path, 'default 要是整數')
+            else if (value < judgment.min || value > judgment.max) error(path, 'default ' + value + ' 不在 ' + judgment.min + '～' + judgment.max)
+            return
+          }
           if (typeof value === 'string' && value.includes('@')) return // 模板：執行時才知道
           switch (judgment.type) {
             case 'single':
@@ -5715,6 +6139,9 @@ window.__ModuleLoader__.load({
 
         function checkProgram(stagePath, stage, stageIdx) {
           const defined = new Set() // 本階段前面步驟算出的名字（照文件順序）
+          const checks = new Set() // 其中是檢定的
+          const otherNames = new Map() // 檢定以外的步驟用的名字
+          collectResultNames(stage.steps, otherNames, RESULT_STEPS.filter(item => item !== 'check'))
           function walk(steps, path, ctx) {
             if (!Array.isArray(steps)) { error(path, '必須是步驟陣列'); return }
             if (ctx.depth > FIXED_LIMITS.nesting) { error(path, '步驟巢狀超過 ' + FIXED_LIMITS.nesting + ' 層'); return }
@@ -5722,7 +6149,10 @@ window.__ModuleLoader__.load({
           }
           function use(path, value, expect, ctx, extra = {}) {
             const record = field(path, value, expect, extra)
-            if (record) checkRoots(path, record.parts, { beforeStage: stageIdx, locals: [...defined, ...ctx.locals, ...record.parts.locals] })
+            if (record) {
+              // as、index 的名字蓋過同名的檢定；@each 的名字只在它的範圍內蓋過（checkCheckRefs 逐條公式看）
+              checkRoots(path, record.parts, { beforeStage: stageIdx, locals: [...defined, ...ctx.locals, ...record.parts.locals], checks: new Set([...checks].filter(item => !ctx.locals.includes(item))) })
+            }
             return record
           }
           function checkStep(step, path, ctx) {
@@ -5743,7 +6173,7 @@ window.__ModuleLoader__.load({
             switch (type) {
               case 'let':
               case 'flag':
-                if (has(step, 'value')) use(join(path, 'value'), step.value, 'any', ctx)
+                if (has(step, 'value')) use(join(path, 'value'), step.value, 'any', ctx, { whole: true })
                 if (name(step[type], type)) defined.add(step[type])
                 break
               case 'roll':
@@ -5751,10 +6181,34 @@ window.__ModuleLoader__.load({
                 if (has(step, 'secret') && typeof step.secret !== 'boolean') error(join(path, 'secret'), 'secret 要寫 true 或 false')
                 if (name(step.roll, 'roll')) defined.add(step.roll)
                 break
+              case 'check': {
+                if (has(step, 'dice')) use(join(path, 'dice'), step.dice, 'text', ctx)
+                if (has(step, 'dc')) use(join(path, 'dc'), step.dc, 'number', ctx)
+                for (const key of ['under', 'secret']) if (has(step, key) && typeof step[key] !== 'boolean') error(join(path, key), key + ' 要寫 true 或 false')
+                if (has(step, 'bands')) {
+                  const shared = typeof step.bands === 'string'
+                  if (shared && (!isObject(constants) || !isObject(constants[step.bands]))) error(join(path, 'bands'), 'const 裡沒有「' + step.bands + '」這張表')
+                  else {
+                    const { errors: wrong, warnings: odd } = bandProblems(shared ? constants[step.bands] : step.bands)
+                    for (const message of wrong) error(join(path, 'bands'), message)
+                    for (const message of odd) warn(join(path, 'bands'), message)
+                  }
+                }
+                if (has(step, 'crit')) {
+                  for (const message of parseCrit(step.crit).errors) error(join(path, 'crit'), message)
+                  if (naturalOfTemplate(step.dice).natural === 'no') warn(join(path, 'crit'), '這個骰式沒有天然骰點（第一組骰子要剛好採用一顆），crit 不會有作用')
+                }
+                if (name(step.check, 'check')) {
+                  if (otherNames.has(step.check)) error(join(path, 'check'), '檢定的名字「' + step.check + '」和同一階段的 ' + otherNames.get(step.check).type + ' 步驟重複')
+                  defined.add(step.check)
+                  checks.add(step.check)
+                }
+                break
+              }
               case 'table':
                 if (typeof step.from !== 'string' || !isObject(constants) || !isObject(constants[step.from])) error(join(path, 'from'), 'const 裡沒有「' + step.from + '」這張表')
                 if (has(step, 'key')) use(join(path, 'key'), step.key, typeof step.key === 'number' ? 'any' : 'textOrNumber', ctx)
-                if (has(step, 'default')) use(join(path, 'default'), step.default, 'any', ctx)
+                if (has(step, 'default')) use(join(path, 'default'), step.default, 'any', ctx, { whole: true })
                 if (name(step.table, 'table')) defined.add(step.table)
                 break
               case 'collect': {
@@ -5828,7 +6282,7 @@ window.__ModuleLoader__.load({
                   }
                 }
                 if (op === 'remove' && step.remove !== true) error(join(path, 'remove'), 'remove 要寫 true')
-                for (const key of ['set', 'add', 'push', 'value']) if (has(step, key)) use(join(path, key), step[key], 'any', ctx)
+                for (const key of ['set', 'add', 'push', 'value']) if (has(step, key)) use(join(path, key), step[key], 'any', ctx, { whole: key !== 'add' })
                 if (op === 'add' && typeof step.add !== 'number' && !(typeof step.add === 'string' && compiled.get(join(path, 'add')) && compiled.get(join(path, 'add')).kind === 'single')) {
                   error(join(path, 'add'), 'add 要寫數字或單獨一個 @{…}')
                 }
@@ -6198,6 +6652,7 @@ window.__ModuleLoader__.load({
           for (const step of Array.isArray(steps) ? steps : []) {
             if (!isObject(step)) continue
             if (has(step, 'table') && typeof step.from === 'string') used.add(step.from)
+            if (has(step, 'check') && typeof step.bands === 'string') used.add(step.bands)
             for (const key of ['then', 'else', 'do', 'default']) walk(step[key])
             if (isObject(step.cases)) Object.values(step.cases).forEach(walk)
           }
@@ -6302,13 +6757,14 @@ window.__ModuleLoader__.load({
         }
       }
 
-      function collectResultNames(steps, names) {
+      /** 步驟（含分支、迴圈裡的）存下的結果名字 → { type }。 */
+      function collectResultNames(steps, names, types = RESULT_STEPS) {
         if (!Array.isArray(steps)) return
         for (const step of steps) {
           if (!isObject(step)) continue
-          for (const type of RESULT_STEPS) if (has(step, type) && typeof step[type] === 'string') names.set(step[type], { type })
-          for (const key of ['then', 'else', 'do', 'default']) if (Array.isArray(step[key])) collectResultNames(step[key], names)
-          if (isObject(step.cases)) for (const branch of Object.values(step.cases)) collectResultNames(branch, names)
+          for (const type of types) if (has(step, type) && typeof step[type] === 'string') names.set(step[type], { type })
+          for (const key of ['then', 'else', 'do', 'default']) if (Array.isArray(step[key])) collectResultNames(step[key], names, types)
+          if (isObject(step.cases)) for (const branch of Object.values(step.cases)) collectResultNames(branch, names, types)
         }
       }
 
@@ -6383,7 +6839,7 @@ window.__ModuleLoader__.load({
         return new PjError('PJ_RULE_LOAD_FAILED', '裁定聲明有錯：' + (first ? (first.path ? first.path + '：' : '') + first.message : ''), { detail: { errors: result.errors.slice(0, 20) } })
       }
 
-      return { FORMAT, SUPPORTED_VERSION, STEP_TYPES, parseRangeKey, loadDeclaration, cardEntries, programPathsIn, activeJudgeEntries, readInitvar, declarationError }
+      return { FORMAT, SUPPORTED_VERSION, STEP_TYPES, loadDeclaration, cardEntries, programPathsIn, collectResultNames, activeJudgeEntries, readInitvar, declarationError }
     })()
     // ---- lib/core/json-locate.js ----
     const __m_lib_core_json_locate = (() => {
@@ -7539,9 +7995,12 @@ window.__ModuleLoader__.load({
     const __m_lib_core_tryrun = (() => {
       // 試跑與模板預覽的純邏輯（設計.md §10.2 第 3、4 點，介面.md §8.4.2、§8.4.3）。
       // - diceSteps：從聲明找出所有擲骰步驟，試跑前就能指定結果；迴圈裡的步驟標 loop（指定的值套到每一次）。
+      //   檢定（check）標 target：natural 填天然骰點（faces 是面數）、total 填總和、auto 要代入後才知道。
       // - pendingQuestion：手動作答時送到瀏覽器的題目（拿掉作用域這種送不過去的東西）。
       // - previewTargets：預覽下拉能選的東西：每份材料、每個 note、大綱模板、frontstage 的 normal 和 fallback。
       // - placeholderStage：還沒試跑過的階段，讀它的結果時顯示「‹路徑：試跑後才有›」。
+
+      const { naturalOfTemplate } = __m_lib_core_check
 
       const TRYRUN_IDLE_MS = 10 * 60 * 1000
 
@@ -7556,7 +8015,7 @@ window.__ModuleLoader__.load({
       }
 
       /**
-       * 聲明裡的擲骰步驟：[{ key, stage, at, dice, label, loop }]。
+       * 聲明裡的擲骰步驟：[{ key, type, stage, at, dice, label, name, loop, target, faces }]。
        * key 是 程序執行時用的 階段id:步驟路徑（app/ruling.js 的 rngFor），at 例如 stages[1].steps[2]。
        */
       function diceSteps(declaration) {
@@ -7569,8 +8028,10 @@ window.__ModuleLoader__.load({
             steps.forEach((step, stepIndex) => {
               if (!isObject(step)) return
               const at = join(path, stepIndex)
-              if (Object.prototype.hasOwnProperty.call(step, 'roll')) {
-                out.push({ key: stage.id + ':' + at, stage: stage.id, at, dice: typeof step.dice === 'number' ? String(step.dice) : String(step.dice ?? ''), label: typeof step.label === 'string' ? step.label : null, name: String(step.roll), loop })
+              const type = ['roll', 'check'].find(key => Object.prototype.hasOwnProperty.call(step, key))
+              if (type) {
+                const { natural, faces } = type === 'check' ? naturalOfTemplate(step.dice) : { natural: 'no', faces: null }
+                out.push({ key: stage.id + ':' + at, type, stage: stage.id, at, dice: typeof step.dice === 'number' ? String(step.dice) : String(step.dice ?? ''), label: typeof step.label === 'string' ? step.label : null, name: String(step[type]), loop, target: { yes: 'natural', no: 'total', unknown: 'auto' }[natural], faces })
               }
               const inLoop = loop || LOOP_KEYS.some(key => Object.prototype.hasOwnProperty.call(step, key))
               if (Array.isArray(step.then)) walk(step.then, join(at, 'then'), loop)
@@ -7608,6 +8069,7 @@ window.__ModuleLoader__.load({
           fields: question.fields || null,
           min: question.min,
           max: question.max,
+          integer: question.integer === true,
           allowNone: !!(question.judgment && question.judgment.allowNone === true),
           default: question.default === undefined ? null : question.default,
         }
@@ -7628,6 +8090,11 @@ window.__ModuleLoader__.load({
         return out
       }
 
+      /** 預覽出錯是因為拿佔位文字去計算時，換成說得清楚的訊息。 */
+      function previewMessage(message) {
+        return String(message).includes('：試跑後才有›') ? '這裡要用階段結果計算或比較，先試跑一次才能預覽' : message
+      }
+
       /** 佔位文字。 */
       function placeholderText(path) {
         return '‹' + path + '：試跑後才有›'
@@ -7636,25 +8103,27 @@ window.__ModuleLoader__.load({
       /**
        * 還沒試跑過的階段：讀任何一個鍵都拿到佔位文字（例如 route.place → ‹route.place：試跑後才有›）。
        * 讀的地方（formula.js）用 hasOwnProperty 判斷有沒有這個鍵，所以要讓每個鍵都「有」。
+       * checks 是這個階段的檢定名字：它們再往下讀一層（battle.hit.tone → ‹battle.hit.tone：試跑後才有›）。
        * 放進作用域時要先用 makeRef 包好：它連 value、path 也說「有」，scope.set 會誤以為它已經是參考。
        */
-      function placeholderStage(id) {
+      function placeholderStage(id, checks = []) {
+        const child = key => checks.includes(key) ? placeholderStage(id + '.' + key) : placeholderText(id + '.' + key)
         return new Proxy({}, {
           get(target, key) {
             if (typeof key !== 'string') return undefined
             if (key === 'toJSON') return () => placeholderText(id)
-            return placeholderText(id + '.' + key)
+            return child(key)
           },
           has(target, key) { return typeof key === 'string' },
           getOwnPropertyDescriptor(target, key) {
             if (typeof key !== 'string') return undefined
-            return { value: placeholderText(id + '.' + key), writable: false, enumerable: false, configurable: true }
+            return { value: child(key), writable: false, enumerable: false, configurable: true }
           },
           ownKeys() { return [] },
         })
       }
 
-      return { TRYRUN_IDLE_MS, diceSteps, cleanDice, pendingQuestion, previewTargets, placeholderText, placeholderStage }
+      return { TRYRUN_IDLE_MS, diceSteps, cleanDice, pendingQuestion, previewTargets, previewMessage, placeholderText, placeholderStage }
     })()
     // ---- src/client/tryrun.js ----
     const __m_src_client_tryrun = (() => {
@@ -7689,6 +8158,7 @@ window.__ModuleLoader__.load({
           return Array.isArray(value) ? value.join('\n') : ''
         }
         if (question.type === 'fill') return typeof value === 'string' ? value : ''
+        if (question.type === 'number') return typeof value === 'number' ? String(value) : ''
         return value === undefined ? null : value
       }
 
@@ -7699,12 +8169,15 @@ window.__ModuleLoader__.load({
         const label = id => (question.options && Object.prototype.hasOwnProperty.call(question.options, id) ? String(question.options[id]) : String(id))
         if (question.type === 'single') return label(value)
         if (question.type === 'multi' && Array.isArray(value)) return value.map(label).join('、')
+        if (question.type === 'number') return String(value)
         if (question.type === 'list' && Array.isArray(value)) return value.map(item => (typeof item === 'string' ? item : JSON.stringify(item))).join('、')
         return typeof value === 'string' ? value : JSON.stringify(value)
       }
 
       /** 畫面上的作答 → 送給宿主的答案。 */
       function answerValue(question, value) {
+        // 數字題沒改預填的內容：直接送原本的預設值（1e-7 這種寫成文字會不合法）
+        if (question.type === 'number' && typeof question.default === 'number' && value === initialAnswer(question)) return question.default
         if (question.type === 'list' && !question.fields) return String(value || '').split('\n').map(line => line.trim()).filter(Boolean)
         return value
       }
@@ -7774,19 +8247,25 @@ window.__ModuleLoader__.load({
           if (question.type === 'fill') {
             return h('input', { className: 'pj-input', type: 'text', value: value || '', maxLength: question.max || undefined, 'aria-label': question.ask, onChange: event => onChange(event.target.value) })
           }
+          if (question.type === 'number') {
+            const range = { min: question.min, max: question.max }
+            return h('div', null,
+              h('input', { className: 'pj-input', type: 'text', inputMode: 'decimal', value: value === null || value === undefined ? '' : String(value), 'aria-label': question.ask, onChange: event => onChange(event.target.value) }),
+              h('p', { className: 'pj-muted' }, t(question.integer ? 'tryrun.answer.integer' : 'tryrun.answer.decimal', range) + (question.allowNone ? t('tryrun.answer.numberNone') : '')))
+          }
           if (question.type === 'list' && !question.fields) {
             return h('textarea', { className: 'pj-textarea', rows: 3, value: value || '', placeholder: t('tryrun.answer.listHint'), 'aria-label': question.ask, onChange: event => onChange(event.target.value) })
           }
           // 列舉題有 fields：可新增、刪除列，每列依 fields 作答，列數受 max 限制
           const rows = Array.isArray(value) ? value : []
           const fields = Object.entries(question.fields || {})
-          const blank = () => Object.fromEntries(fields.map(([name, spec]) => [name, spec.type === 'multi' ? [] : spec.type === 'fill' ? '' : null]))
+          const blank = () => Object.fromEntries(fields.map(([name, spec]) => [name, spec.type === 'multi' ? [] : spec.type === 'fill' || spec.type === 'number' ? '' : null]))
           const setRow = (index, row) => onChange(rows.map((item, at) => (at === index ? row : item)))
           return h('div', { className: 'pj-tryrun-rows' },
             rows.map((row, index) => h('div', { key: index, className: 'pj-tryrun-listrow' },
               fields.map(([name, spec]) => h('div', { key: name, className: 'pj-tryrun-field' },
                 h('span', { className: 'pj-muted' }, name),
-                h(Answer, { question: { qid: question.qid + ':' + index + ':' + name, ask: name, type: spec.type, options: spec.options || null, allowNone: spec.allowNone, max: spec.max }, value: row[name], onChange: next => setRow(index, { ...row, [name]: next }) }))),
+                h(Answer, { question: { qid: question.qid + ':' + index + ':' + name, ask: name, type: spec.type, options: spec.options || null, allowNone: spec.allowNone, min: spec.min, max: spec.max, integer: spec.integer }, value: row[name], onChange: next => setRow(index, { ...row, [name]: next }) }))),
               h(Button, { kind: 'small', onClick: () => onChange(rows.filter((item, at) => at !== index)) }, t('tryrun.answer.removeRow')))),
             rows.length < (question.max || 5) ? h(Button, { kind: 'small', onClick: () => onChange([...rows, blank()]) }, t('tryrun.answer.addRow')) : null)
         }
@@ -7891,7 +8370,8 @@ window.__ModuleLoader__.load({
               h('button', { type: 'button', className: 'pj-btn-link', 'aria-expanded': showDice, onClick: () => setShowDice(!showDice) }, (showDice ? '▾ ' : '▸ ') + t('tryrun.dice', { n: steps.length })),
               showDice ? steps.map(step => h('div', { key: step.key, className: 'pj-tryrun-dicerow' },
                 h('code', null, step.at), h('span', null, step.label ? step.label + ' · ' : '', step.name + ' ', h('code', null, step.dice)),
-                h('input', { className: 'pj-input pj-tryrun-num', type: 'number', inputMode: 'numeric', value: setup.dice[step.key] ?? '', placeholder: t('tryrun.diceRandom'), 'aria-label': step.name, onChange: event => setSetup({ ...setup, dice: { ...setup.dice, [step.key]: event.target.value } }) }),
+                h('input', { className: 'pj-input pj-tryrun-num', type: 'number', inputMode: 'numeric', value: setup.dice[step.key] ?? '', min: step.target === 'natural' ? 1 : undefined, max: step.target === 'natural' ? step.faces : undefined, placeholder: t('tryrun.diceRandom'), 'aria-label': step.name, onChange: event => setSetup({ ...setup, dice: { ...setup.dice, [step.key]: event.target.value } }) }),
+                step.type === 'check' ? h('span', { className: 'pj-muted' }, t('tryrun.dice.' + step.target, { faces: step.faces })) : null,
                 step.loop ? h('span', { className: 'pj-muted' }, t('tryrun.diceLoop')) : null)) : null) : null,
             h('p', { className: 'pj-muted' }, context ? (context.variablesTurn ? t('tryrun.state.turn', { turn: turnText(context.variablesFloor, context.variablesTurn) }) : t('tryrun.state.noTurn')) + ' · ' + t('tryrun.state.limits') : t('tryrun.state.loading')),
             h('div', { className: 'pj-actions pj-tryrun-actions' },
@@ -9274,6 +9754,13 @@ window.__ModuleLoader__.load({
       const { summaryTag, turnText } = __m_src_client_parts
 
       /** 值的顯示文字。 */
+      /** 檢定的結果寫成一句：「勉強成功，差 +2」；大成功、大失敗是骰出來的就註明。 */
+      function checkText(check) {
+        if (!check || typeof check !== 'object') return ''
+        const margin = Math.round(check.margin * 100) / 100
+        return t('detail.check', { tone: t('grade.' + check.tone), margin: (margin > 0 ? '+' : '') + margin }) + (check.crit ? t('detail.crit', { face: check.natural }) : '')
+      }
+
       function valueText(value) {
         if (value === null || value === undefined) return t('change.empty')
         if (typeof value === 'string') return value
@@ -9476,11 +9963,11 @@ window.__ModuleLoader__.load({
           else if (stage && stage.results && typeof stage.results === 'object') {
             for (const [key, value] of Object.entries(stage.results)) {
               const used = meta && meta[key] && meta[key].usedDefault
-              lines.push(h('p', { key, className: 'pj-kv' }, h('span', { className: 'pj-kv-key' }, key), '：', valueText(value), used ? h('span', { className: 'pj-tone-warn' }, ' ' + t('records.usedDefault')) : null))
+              lines.push(h('p', { key, className: 'pj-kv' }, h('span', { className: 'pj-kv-key' }, key), '：', resultText(value), used ? h('span', { className: 'pj-tone-warn' }, ' ' + t('records.usedDefault')) : null))
             }
           }
           for (const roll of (record.rolls || []).filter(roll => roll.stage === item.id)) {
-            lines.push(h('p', { key: 'roll:' + roll.step + ':' + roll.name, className: 'pj-kv' }, t('detail.roll', { dice: roll.dice, total: valueText(roll.total) }), roll.secret ? h('span', { className: 'pj-muted' }, t('detail.secret')) : null))
+            lines.push(h(RollLine, { key: 'roll:' + lines.length, roll: { ...roll, label: null } }))
           }
           const canOpen = !item.skipped && (stage || item.trace || item.failed)
           return h('div', { className: 'pj-card pj-stage' },
@@ -9492,6 +9979,23 @@ window.__ModuleLoader__.load({
             maskNote ? h('p', { className: 'pj-mask-note' }, t('mask.note')) : null,
             canOpen ? h('div', { className: 'pj-card-foot' },
               h(Button, { kind: 'link', onClick: () => openDetail({ gameId, title: t('detail.stage', { index: index + 1, name: stageName(item), type: typeText }), render: () => h(StageDetail, { record, raw, item }) }) }, t('turn.detail'))) : null)
+        }
+
+        /** 一次擲骰：骰式、總和、檢定結果；超過一顆或有沒採用的，後面列出每一顆。 */
+        function RollLine({ roll }) {
+          const faces = Array.isArray(roll.faces) ? roll.faces : []
+          const dropped = new Set(Array.isArray(roll.dropped) ? roll.dropped : [])
+          return h('p', { className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.roll', { dice: roll.dice, total: valueText(roll.total) }),
+            roll.check ? t('detail.versus', { dc: roll.check.dc }) + checkText(roll.check) : null,
+            faces.length > 1 ? h('span', { className: 'pj-muted' }, '［', faces.map((face, index) => h(React.Fragment, { key: index }, index ? '、' : '',
+              dropped.has(index) ? h('s', { title: t('detail.dropped') }, String(face)) : String(face))), '］') : null,
+            roll.secret ? h('span', { className: 'pj-muted' }, t('detail.secret')) : null)
+        }
+
+        /** 階段結果的一個值：檢定的結果改寫成一句，不顯示整個物件。 */
+        function resultText(value) {
+          const isCheck = value && typeof value === 'object' && ['dc', 'margin', 'tone', 'ok'].every(key => key in value)
+          return isCheck ? checkText(value) : valueText(value)
         }
 
         /** 階段詳情：模糊階段列每題的答案、理由、題目原文、模型原始回覆；程序階段列步驟、設定的值、擲骰、改了哪些值。 */
@@ -9525,9 +10029,9 @@ window.__ModuleLoader__.load({
             h(Collapsible, { title: t('detail.trace', { n: trace.length }), defaultOpen: true }, () => h('ol', { className: 'pj-trace' },
               trace.map((step, index) => h('li', { key: index }, h('code', null, step.type || '?'), ' ', step.label ? step.label + ' ' : '', h('span', { className: 'pj-muted' }, step.at))))),
             Object.keys(results).length ? h(Collapsible, { title: t('detail.results'), defaultOpen: true }, () => h('div', null,
-              Object.entries(results).map(([key, value]) => h('p', { key, className: 'pj-kv' }, h('span', { className: 'pj-kv-key' }, key), '：', valueText(value))))) : null,
+              Object.entries(results).map(([key, value]) => h('p', { key, className: 'pj-kv' }, h('span', { className: 'pj-kv-key' }, key), '：', resultText(value))))) : null,
             rolls.length ? h(Collapsible, { title: t('detail.rolls'), defaultOpen: true }, () => h('div', null,
-              rolls.map((roll, index) => h('p', { key: index, className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.roll', { dice: roll.dice, total: valueText(roll.total) }), roll.secret ? h('span', { className: 'pj-muted' }, t('detail.secret')) : null)))) : null,
+              rolls.map((roll, index) => h(RollLine, { key: index, roll })))) : null,
             h(Collapsible, { title: t('detail.changes'), defaultOpen: true }, () => changes.length
               ? h('ul', { className: 'pj-changes' }, changes.map((change, index) => h('li', { key: index, className: 'pj-change' },
                 h('span', { className: 'pj-change-path' }, String(change.path || '').replace(/^mvu\./, '')),
@@ -9538,7 +10042,7 @@ window.__ModuleLoader__.load({
         return { RecordsTab, RecordBody }
       }
 
-      return { valueText, neighbours, createRecords }
+      return { checkText, valueText, neighbours, createRecords }
     })()
     // ---- src/client/panel.js ----
     const __m_src_client_panel = (() => {

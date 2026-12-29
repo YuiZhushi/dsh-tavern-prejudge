@@ -377,7 +377,7 @@ test('放行表一直列出已知插件（舞台、成長記錄、指引）；�
   assert.deepEqual(read.plugins.slice(0, 3), ['dsh-tavern:stage', 'dsh-tavern-growth', 'tavern:guide'])
 })
 
-// ---- 其他插件的內容：每個插件有沒有帶入、為什麼（待修清單 5） ----
+// ---- 其他插件的內容：每個插件有沒有帶入、為什麼 ----
 
 const lastRequest = host => host.state.handlers.get('dsh-tavern-prejudge/last-request')({ gameId: 'g' })
 const rowOf = async (host, id = 'dsh-tavern-growth', target = 'writer') => (await lastRequest(host)).external[target].find(row => row.id === id)

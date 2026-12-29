@@ -25,13 +25,13 @@ test('完整範例沒有錯誤也沒有警告', () => {
 
 test('每個片段放進完整範例都沒有錯誤', () => {
   const pieces = parsed.filter(item => item !== STAT && item !== RULES)
-  assert.equal(pieces.length, 5)
+  assert.equal(pieces.length, 7)
   for (const piece of pieces) {
     const rules = structuredClone(RULES)
     const stat = structuredClone(STAT)
     if (piece.settle) { rules.settle = piece.settle; stat.守衛.心情 = '平靜' }
     else if (piece.ask) rules.stages[1].judgments.push(piece)
-    else rules.stages[2].steps.push(piece)
+    else rules.stages[2].steps.push(...(Array.isArray(piece) ? piece : [piece]))
     assert.deepEqual(check(rules, stat).errors, [], JSON.stringify(piece))
   }
 })

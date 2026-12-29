@@ -17,7 +17,7 @@ description: "替人物卡寫或修改「正文前裁定」插件的聲明（dat
 1. 讀卡：用 `tavern_read_card` 看開場的 `<initvar>`（MVU 初始變量）、世界書、目前有沒有 `dsh.prejudge`。已經有聲明就在它上面改，保留作者寫過的部分。
    改舊卡時先列出舊的判定規則、機率、狀態格式各寫在哪裡，給作者確認要怎麼改，再動手；只改副本（`tavern_copy_card`）。
 2. 和作者確認要裁定什麼：哪些行動要判定、結果寫回哪些 MVU 變量、要不要擲骰。目標不明時只問缺的資訊。
-3. 寫聲明：照起點的結構改。階段 `stages` 依序跑；模糊判斷（`type: "fuzzy"`）只問模型能判斷的事，數值與擲骰放程序判定（`type: "program"`）。
+3. 寫聲明：照起點的結構改。階段 `stages` 依序跑；模糊判斷（`type: "fuzzy"`）只問模型能判斷的事，數值與擲骰放程序判定（`type: "program"`）；擲骰比難度用 `check`，不要自己疊 `if`。
 4. 檢查：把整份聲明的 JSON 文字交給 `prejudge_check_declaration`，照錯誤逐條修到沒有錯誤；提醒看過再決定要不要改。
 5. 存進卡片：用 `tavern_update_card` 的 `rawOperations` 寫 `data.extensions` 底下的 `dsh.prejudge`，只動這一項。
 6. 告訴作者：進遊戲後在「正文前裁定」面板的卡片頁打開規則編輯器，可以用卡片的 `<initvar>` 再檢查一次、試跑一輪看裁定結果和寫作提示詞。
@@ -32,7 +32,8 @@ description: "替人物卡寫或修改「正文前裁定」插件的聲明（dat
 - 寫作模型不能用工具，也不會自動拿到變量：需要的狀態用 `note` 材料放進 `frontstage.normal`；靠關鍵詞的世界書要放 `{ "from": "recalled" }` 材料才會送到。叫模型用 `query_lorebook` 查資料的句子要拿掉。
 - `dsh.rules`、`dsh.dice` 在本插件下不會執行，動作要改寫成程序判定。
 - 舊卡叫正文輸出狀態塊或 `<UpdateVariable>` 的要求要刪掉，改由 MVU 和 `change` 處理。
-- 模糊判斷每題都要有 `default`（模型答不出來時用它）；`fill` 題的結果是文字，不要在公式裡用 `==` 比對。
+- 模糊判斷每題都要有 `default`（模型答不出來時用它）；`fill` 題的結果是文字，不要在公式裡用 `==` 比對。讀數量（出價、人數）用 `number`，`min`、`max` 只寫固定數字，可能沒提到就開 `allowNone`。
+- 用了 `check`、`kh`、`kl`、`number` 的卡，玩家要裝 1.4.0 以上的插件，舊版會整份規則不執行或整輪改成自然續寫。寫完要告訴作者，並請作者註明在卡片說明。
 - 自訂大綱模板 `outline.template` 要引用 `sys.input`：有大綱時寫作請求不另外放玩家輸入。
 - `frontstage.fallback` 是裁定失敗那一輪給寫作模型的參考資料，建議寫上，不寫會附完整變量快照。
 - 聲明裡也可以放卡片層設定（`texts`、`polish` 的設定、`allowSections`、`sectionPlacement`），玩家在面板的卡片頁也改得到；檢查工具會一起檢查它們。模型、時限、歷史壓縮這些不能寫在卡片上。

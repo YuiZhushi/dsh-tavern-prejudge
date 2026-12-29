@@ -1,0 +1,138 @@
+{
+  "spec": "chara_card_v2",
+  "spec_version": "2.0",
+  "data": {
+    "name": "練劍場（檢定測試）",
+    "description": "小鎮的練劍場。教頭嚴厲但公道，主角是剛入門的學徒。場上有一排木人樁。",
+    "personality": "",
+    "scenario": "",
+    "first_mes": "清晨的練劍場只有兩個人。教頭把木劍拋給你：「先對木人樁出一劍，再來試著搶我的空檔。」\n\n<initvar>\n{\n  \"$meta\": {\n    \"strictSet\": true\n  },\n  \"主角\": {\n    \"劍術\": 3,\n    \"體力\": \"50/50\",\n    \"$meta\": {\n      \"limits\": {\n        \"體力\": {\n          \"meter\": true,\n          \"cap\": 50,\n          \"clamp\": true\n        }\n      }\n    }\n  },\n  \"練習次數\": 0\n}\n</initvar>",
+    "mes_example": "",
+    "creator_notes": "測試卡：檢定、優勢骰、百分骰、暗骰。每一輪都會跑同樣四個檢定，不呼叫判定模型。",
+    "system_prompt": "",
+    "post_history_instructions": "",
+    "tags": [
+      "測試"
+    ],
+    "creator": "",
+    "character_version": "1.0",
+    "alternate_greetings": [],
+    "character_book": {
+      "name": "練劍場",
+      "entries": [
+        {
+          "id": 1,
+          "keys": [
+            "練劍場"
+          ],
+          "content": "練劍場在鎮子東邊，鋪著細沙，靠牆立著一排木人樁。學徒清晨來練，教頭在旁邊看著，每練完一輪就講評。",
+          "comment": "練劍場概況",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 100
+        },
+        {
+          "id": 2,
+          "keys": [
+            "[mvu_update]"
+          ],
+          "content": "主角.劍術：只有教頭在正文裡明說主角的劍術進步了，才加 1；其他時候不變。\n其他變量由程式計算，不要更新。",
+          "comment": "[mvu_update]練劍場",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 101
+        }
+      ]
+    },
+    "extensions": {
+      "dsh.prejudge": {
+        "format": "dsh-prejudge",
+        "version": 1,
+        "const": {
+          "百分檔": {
+            "great": 40,
+            "good": 20,
+            "mixed": 0,
+            "bad": -30
+          }
+        },
+        "stages": [
+          {
+            "id": "practice",
+            "type": "program",
+            "steps": [
+              {
+                "check": "出劍",
+                "label": "普通檢定",
+                "dice": "1d20 + @{mvu.主角.劍術}",
+                "dc": 12,
+                "crit": {
+                  "great": 20,
+                  "terrible": 1
+                }
+              },
+              {
+                "event": "主角向木人樁出劍，教頭看他的姿勢",
+                "tone": "@{出劍.tone}"
+              },
+              {
+                "check": "搶攻",
+                "label": "優勢檢定",
+                "dice": "2d20kh1 + @{mvu.主角.劍術}",
+                "dc": 14
+              },
+              {
+                "event": "主角趁教頭側身時搶攻",
+                "tone": "@{搶攻.tone}"
+              },
+              {
+                "check": "屏息",
+                "label": "百分骰，越低越好",
+                "dice": "1d100",
+                "dc": 55,
+                "under": true,
+                "bands": "百分檔",
+                "crit": {
+                  "great": "1-5",
+                  "terrible": "96+"
+                }
+              },
+              {
+                "event": "主角屏住呼吸，維持架式不晃動",
+                "tone": "@{屏息.tone}"
+              },
+              {
+                "check": "教頭打量",
+                "label": "暗骰",
+                "dice": "1d20",
+                "dc": 10,
+                "secret": true
+              },
+              {
+                "if": "@{not 出劍.ok}",
+                "then": [
+                  {
+                    "change": "mvu.主角.體力",
+                    "add": "@{max(-5, 出劍.margin)}"
+                  }
+                ]
+              },
+              {
+                "change": "mvu.練習次數",
+                "add": 1
+              },
+              {
+                "event": "教頭喊停，要主角說說剛才哪裡做得不對",
+                "need": "end"
+              }
+            ]
+          }
+        ],
+        "frontstage": {
+          "normal": [],
+          "fallback": []
+        }
+      }
+    }
+  }
+}

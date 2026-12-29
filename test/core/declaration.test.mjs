@@ -3,7 +3,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { loadDeclaration, parseRangeKey, readInitvar, declarationError, activeJudgeEntries } from '../../lib/core/declaration.js'
+import { parseRangeKey } from '../../lib/core/ranges.js'
+import { loadDeclaration, readInitvar, declarationError, activeJudgeEntries } from '../../lib/core/declaration.js'
 import { starterDeclaration } from '../../lib/core/starters.js'
 
 const MARKET = starterDeclaration('simple')

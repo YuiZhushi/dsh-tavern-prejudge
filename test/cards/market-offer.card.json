@@ -1,0 +1,163 @@
+{
+  "spec": "chara_card_v2",
+  "spec_version": "2.0",
+  "data": {
+    "name": "舊貨攤（數字題測試）",
+    "description": "市集角落的舊貨攤。攤主話多、精明，賣一盞還能點亮的舊燈，心裡的底價是 40 枚銅板，不會主動說出來。",
+    "personality": "",
+    "scenario": "",
+    "first_mes": "攤主把一盞舊燈推到你面前：「好東西，還點得亮。你開個價？」你摸了摸錢袋，裡面有 100 枚銅板。\n\n<initvar>\n{\n  \"$meta\": {\n    \"strictSet\": true\n  },\n  \"主角\": {\n    \"銅板\": 100\n  },\n  \"攤主\": {\n    \"心情\": \"平靜\"\n  },\n  \"背包\": {\n    \"$meta\": {\n      \"extensible\": true\n    }\n  }\n}\n</initvar>",
+    "mes_example": "",
+    "creator_notes": "測試卡：數字題。每輪判定 1 次。",
+    "system_prompt": "",
+    "post_history_instructions": "",
+    "alternate_greetings": [],
+    "tags": [
+      "測試"
+    ],
+    "creator": "",
+    "character_version": "1.0",
+    "character_book": {
+      "name": "舊貨攤",
+      "entries": [
+        {
+          "id": 1,
+          "keys": [
+            "舊貨攤"
+          ],
+          "content": "市集每天清晨開張。舊貨攤在角落，桌上擺著舊燈、銅壺和幾本缺頁的書，買賣只收銅板。",
+          "comment": "舊貨攤概況",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 100
+        },
+        {
+          "id": 2,
+          "keys": [
+            "[mvu_update]"
+          ],
+          "content": "攤主.心情：照正文改成一個短詞。",
+          "comment": "[mvu_update]舊貨攤",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 101
+        }
+      ]
+    },
+    "extensions": {
+      "dsh.prejudge": {
+        "format": "dsh-prejudge",
+        "version": 1,
+        "materials": {
+          "最近劇情": {
+            "from": "story",
+            "turns": 2
+          }
+        },
+        "stages": [
+          {
+            "id": "talk",
+            "type": "fuzzy",
+            "judgments": [
+              {
+                "id": "offer",
+                "ask": "玩家這輪出價多少銅板買那盞舊燈？只看玩家自己開的價，攤主開的價不算。",
+                "type": "number",
+                "min": 0,
+                "max": 99999,
+                "allowNone": true,
+                "context": [
+                  "最近劇情"
+                ],
+                "default": null
+              },
+              {
+                "id": "others",
+                "ask": "玩家這輪還想買哪些別的東西、各幾個？舊燈不算。",
+                "type": "list",
+                "max": 3,
+                "fields": {
+                  "名稱": {
+                    "type": "fill",
+                    "max": 10
+                  },
+                  "數量": {
+                    "type": "number",
+                    "min": 1,
+                    "max": 99
+                  }
+                },
+                "context": [
+                  "最近劇情"
+                ],
+                "default": []
+              }
+            ]
+          },
+          {
+            "id": "deal",
+            "type": "program",
+            "steps": [
+              {
+                "for": "@{talk.others}",
+                "as": "o",
+                "do": [
+                  {
+                    "event": "攤主說 @{o.名稱} 今天沒貨，@{o.數量} 個都拿不出來"
+                  }
+                ]
+              },
+              {
+                "if": "@{talk.offer == null}",
+                "then": [
+                  {
+                    "event": "玩家沒有出價，攤主繼續招呼客人",
+                    "need": "may"
+                  },
+                  {
+                    "stop": "沒有出價"
+                  }
+                ]
+              },
+              {
+                "if": "@{talk.offer > mvu.主角.銅板}",
+                "then": [
+                  {
+                    "event": "主角翻遍錢袋，只有 @{mvu.主角.銅板} 枚銅板，付不出 @{talk.offer} 枚",
+                    "tone": "bad"
+                  },
+                  {
+                    "stop": "錢不夠"
+                  }
+                ]
+              },
+              {
+                "if": "@{talk.offer >= 40}",
+                "then": [
+                  {
+                    "change": "mvu.主角.銅板",
+                    "add": "@{-talk.offer}"
+                  },
+                  {
+                    "event": "攤主收下 @{talk.offer} 枚銅板，把舊燈交給主角",
+                    "tone": "good"
+                  }
+                ],
+                "else": [
+                  {
+                    "event": "攤主嫌 @{talk.offer} 枚太少，搖頭不賣",
+                    "tone": "bad"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frontstage": {
+          "normal": [],
+          "fallback": []
+        }
+      }
+    }
+  }
+}

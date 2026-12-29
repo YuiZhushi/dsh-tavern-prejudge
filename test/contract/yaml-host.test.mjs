@@ -5,11 +5,17 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { dirname, join } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseYaml } from '../../lib/core/yaml.js'
 
-const PACKAGE = join(process.env.DSH_HOME || 'F:/DSH-tavern', 'apps/dsh-tavern/tavern-plugin/node_modules/yaml/dist/index.js')
+// DSH 根目錄：DSH_HOME，沒設就從這個資料夾往上找
+const YAML = 'apps/dsh-tavern/tavern-plugin/node_modules/yaml/dist/index.js'
+function findHome(at) {
+  if (existsSync(join(at, YAML))) return at
+  return dirname(at) === at ? '' : findHome(dirname(at))
+}
+const PACKAGE = join(process.env.DSH_HOME || findHome(dirname(fileURLToPath(import.meta.url))), YAML)
 const host = existsSync(PACKAGE) ? await import(pathToFileURL(PACKAGE)) : null
 const hostParse = host && (host.parse || host.default.parse)
 

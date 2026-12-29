@@ -6,6 +6,13 @@ import { t, num, messageText } from './strings.js'
 import { summaryTag, turnText } from './parts.js'
 
 /** 值的顯示文字。 */
+/** 檢定的結果寫成一句：「勉強成功，差 +2」；大成功、大失敗是骰出來的就註明。 */
+export function checkText(check) {
+  if (!check || typeof check !== 'object') return ''
+  const margin = Math.round(check.margin * 100) / 100
+  return t('detail.check', { tone: t('grade.' + check.tone), margin: (margin > 0 ? '+' : '') + margin }) + (check.crit ? t('detail.crit', { face: check.natural }) : '')
+}
+
 export function valueText(value) {
   if (value === null || value === undefined) return t('change.empty')
   if (typeof value === 'string') return value
@@ -208,11 +215,11 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
     else if (stage && stage.results && typeof stage.results === 'object') {
       for (const [key, value] of Object.entries(stage.results)) {
         const used = meta && meta[key] && meta[key].usedDefault
-        lines.push(h('p', { key, className: 'pj-kv' }, h('span', { className: 'pj-kv-key' }, key), '：', valueText(value), used ? h('span', { className: 'pj-tone-warn' }, ' ' + t('records.usedDefault')) : null))
+        lines.push(h('p', { key, className: 'pj-kv' }, h('span', { className: 'pj-kv-key' }, key), '：', resultText(value), used ? h('span', { className: 'pj-tone-warn' }, ' ' + t('records.usedDefault')) : null))
       }
     }
     for (const roll of (record.rolls || []).filter(roll => roll.stage === item.id)) {
-      lines.push(h('p', { key: 'roll:' + roll.step + ':' + roll.name, className: 'pj-kv' }, t('detail.roll', { dice: roll.dice, total: valueText(roll.total) }), roll.secret ? h('span', { className: 'pj-muted' }, t('detail.secret')) : null))
+      lines.push(h(RollLine, { key: 'roll:' + lines.length, roll: { ...roll, label: null } }))
     }
     const canOpen = !item.skipped && (stage || item.trace || item.failed)
     return h('div', { className: 'pj-card pj-stage' },
@@ -224,6 +231,23 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
       maskNote ? h('p', { className: 'pj-mask-note' }, t('mask.note')) : null,
       canOpen ? h('div', { className: 'pj-card-foot' },
         h(Button, { kind: 'link', onClick: () => openDetail({ gameId, title: t('detail.stage', { index: index + 1, name: stageName(item), type: typeText }), render: () => h(StageDetail, { record, raw, item }) }) }, t('turn.detail'))) : null)
+  }
+
+  /** 一次擲骰：骰式、總和、檢定結果；超過一顆或有沒採用的，後面列出每一顆。 */
+  function RollLine({ roll }) {
+    const faces = Array.isArray(roll.faces) ? roll.faces : []
+    const dropped = new Set(Array.isArray(roll.dropped) ? roll.dropped : [])
+    return h('p', { className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.roll', { dice: roll.dice, total: valueText(roll.total) }),
+      roll.check ? t('detail.versus', { dc: roll.check.dc }) + checkText(roll.check) : null,
+      faces.length > 1 ? h('span', { className: 'pj-muted' }, '［', faces.map((face, index) => h(React.Fragment, { key: index }, index ? '、' : '',
+        dropped.has(index) ? h('s', { title: t('detail.dropped') }, String(face)) : String(face))), '］') : null,
+      roll.secret ? h('span', { className: 'pj-muted' }, t('detail.secret')) : null)
+  }
+
+  /** 階段結果的一個值：檢定的結果改寫成一句，不顯示整個物件。 */
+  function resultText(value) {
+    const isCheck = value && typeof value === 'object' && ['dc', 'margin', 'tone', 'ok'].every(key => key in value)
+    return isCheck ? checkText(value) : valueText(value)
   }
 
   /** 階段詳情：模糊階段列每題的答案、理由、題目原文、模型原始回覆；程序階段列步驟、設定的值、擲骰、改了哪些值。 */
@@ -257,9 +281,9 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
       h(Collapsible, { title: t('detail.trace', { n: trace.length }), defaultOpen: true }, () => h('ol', { className: 'pj-trace' },
         trace.map((step, index) => h('li', { key: index }, h('code', null, step.type || '?'), ' ', step.label ? step.label + ' ' : '', h('span', { className: 'pj-muted' }, step.at))))),
       Object.keys(results).length ? h(Collapsible, { title: t('detail.results'), defaultOpen: true }, () => h('div', null,
-        Object.entries(results).map(([key, value]) => h('p', { key, className: 'pj-kv' }, h('span', { className: 'pj-kv-key' }, key), '：', valueText(value))))) : null,
+        Object.entries(results).map(([key, value]) => h('p', { key, className: 'pj-kv' }, h('span', { className: 'pj-kv-key' }, key), '：', resultText(value))))) : null,
       rolls.length ? h(Collapsible, { title: t('detail.rolls'), defaultOpen: true }, () => h('div', null,
-        rolls.map((roll, index) => h('p', { key: index, className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.roll', { dice: roll.dice, total: valueText(roll.total) }), roll.secret ? h('span', { className: 'pj-muted' }, t('detail.secret')) : null)))) : null,
+        rolls.map((roll, index) => h(RollLine, { key: index, roll })))) : null,
       h(Collapsible, { title: t('detail.changes'), defaultOpen: true }, () => changes.length
         ? h('ul', { className: 'pj-changes' }, changes.map((change, index) => h('li', { key: index, className: 'pj-change' },
           h('span', { className: 'pj-change-path' }, String(change.path || '').replace(/^mvu\./, '')),

@@ -1,0 +1,115 @@
+{
+  "spec": "chara_card_v2",
+  "spec_version": "2.0",
+  "data": {
+    "name": "營火紀事（共同清單測試）",
+    "description": "山腳的小營地，只有主角和一位話不多的嚮導。兩人圍著營火聊天、煮茶、整理裝備。",
+    "personality": "",
+    "scenario": "",
+    "first_mes": "火剛點起來，嚮導把水壺掛上架子：「今晚不趕路，慢慢說。」\n\n<initvar>\n{\n  \"$meta\": {\n    \"strictSet\": true\n  },\n  \"主角\": {\n    \"體力\": 10\n  },\n  \"營火\": \"剛點起來\",\n  \"紀事\": [\n    \"$__META_EXTENSIBLE__$\",\n    {\n      \"內容\": \"抵達營地\",\n      \"誰記的\": \"開場\",\n      \"完成\": \"是\"\n    }\n  ]\n}\n</initvar>",
+    "mes_example": "",
+    "creator_notes": "測試卡：程序和書記一起往同一個清單加東西。不呼叫判定模型。",
+    "system_prompt": "",
+    "post_history_instructions": "",
+    "alternate_greetings": [],
+    "tags": [
+      "測試"
+    ],
+    "creator": "",
+    "character_version": "1.0",
+    "character_book": {
+      "name": "營火紀事",
+      "entries": [
+        {
+          "id": 1,
+          "keys": [
+            "營地"
+          ],
+          "content": "營地在山腳的松林邊，有一口泉水。嚮導叫老秦，泡的茶很濃。",
+          "comment": "營地",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 100
+        },
+        {
+          "id": 2,
+          "keys": [
+            "[mvu_update]"
+          ],
+          "content": "紀事：每輪都要往清單最後加一項，不能跳過，格式是 {\"內容\": 這輪正文的一句話摘要, \"誰記的\": \"書記\", \"完成\": \"否\"}。只加新的，不改也不刪已有的項目。\n營火：照正文改成一個短詞。",
+          "comment": "[mvu_update]營火紀事",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 101
+        }
+      ]
+    },
+    "extensions": {
+      "dsh.prejudge": {
+        "format": "dsh-prejudge",
+        "version": 1,
+        "settle": {
+          "shared": [
+            "紀事"
+          ]
+        },
+        "materials": {
+          "營地": {
+            "from": "mvu",
+            "paths": [
+              "mvu.主角",
+              "mvu.營火"
+            ]
+          }
+        },
+        "stages": [
+          {
+            "id": "log",
+            "type": "program",
+            "steps": [
+              {
+                "let": "編號",
+                "value": "@{sys.turn}"
+              },
+              {
+                "change": "mvu.紀事",
+                "push": {
+                  "內容": "程序第 @{編號} 輪的紀錄",
+                  "誰記的": "程序",
+                  "完成": "否"
+                }
+              },
+              {
+                "collect": "未完成",
+                "from": "@{mvu.紀事[*]}",
+                "as": "r",
+                "where": "@{r.誰記的 == '程序' and r.完成 == '否'}"
+              },
+              {
+                "for": "@{未完成}",
+                "as": "r",
+                "do": [
+                  {
+                    "change": "@{pathOf(r)}.完成",
+                    "set": "是"
+                  }
+                ]
+              },
+              {
+                "event": "主角在火邊坐下，把今天的事想了一遍"
+              }
+            ]
+          }
+        ],
+        "frontstage": {
+          "normal": [
+            "營地"
+          ],
+          "fallback": [
+            "營地"
+          ]
+        }
+      }
+    }
+  }
+}
