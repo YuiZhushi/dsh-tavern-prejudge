@@ -38,7 +38,7 @@ export const QUERY_DEPS = {
   status: ['status', 'records', 'alerts', 'card', 'game', 'user'],
   turns: ['records', 'status'],
   record: ['records', 'card', 'game', 'user'],
-  'last-request': ['request'],
+  'last-request': ['request', 'game', 'user', 'card'],
   volumes: ['volumes', 'status', 'user'],
   settings: ['game', 'card', 'user', 'status'],
   template: ['game', 'card', 'user', 'status', 'volumes'],

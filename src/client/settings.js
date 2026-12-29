@@ -4,13 +4,11 @@
 
 import { t, num, ownText, messageText } from './strings.js'
 import { FIELDS, TEXT_GROUPS, layerLabel, shownField, fieldOnLayer, groupsFor, valueAt, layerHas, sourceAt, overriddenBy, countSet, matches, sectionFields, presetFields, builtinAt, textLabel, modelKey, modelFromKey, parseNumber } from './settings-fields.js'
-import { knownPlugin } from '../../lib/core/known-plugins.js'
-
-const SECTION_DEFAULT = { writer: 'block', polish: 'block', judge: 'allow' }
+import { knownPlugin, defaultAllowed } from '../../lib/core/known-plugins.js'
 
 /** 放行表一個對象實際的結果（設計 §9.2）：allow／block。 */
-export function allowResult(value, target) {
-  return value === 'allow' || value === 'block' ? value : SECTION_DEFAULT[target]
+export function allowResult(value, target, plugin) {
+  return value === 'allow' || value === 'block' ? value : defaultAllowed(target, plugin) ? 'allow' : 'block'
 }
 
 /** 規則狀態行的文字（介面 §8.3）。check 是 status 的 cardCheck／copyCheck。 */
@@ -230,6 +228,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
     const others = plugins.filter(plugin => !knownPlugin(plugin)).length
     return h('div', { className: 'pj-set-plugins' },
       h('p', { className: 'pj-muted' }, others ? t('set.sections.found', { n: others }) : t('set.sections.none')),
+      ctx.sectionsSaved ? h('p', { className: 'pj-set-hint', role: 'status' }, t('set.sections.applied')) : null,
       plugins.map(plugin => {
         const own = fields.filter(field => field.plugin === plugin)
         const used = materials.filter(item => item.plugin === plugin)
@@ -247,7 +246,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
                 h(Choice, { label: t('set.sections.placement'), value: here || value, disabled: ctx.disabled, options: [{ value: 'external', label: t('set.sections.external') }, { value: 'preset', label: t('set.sections.preset') }], onChange: next => ctx.onSave(field.path, next) }),
                 here ? h(Button, { kind: 'link', onClick: () => ctx.onClear(field.path) }, '↺') : null)
             }
-            const result = allowResult(valueAt(ctx.data.value, field.path), field.target)
+            const result = allowResult(valueAt(ctx.data.value, field.path), field.target, plugin)
             const playerBlock = field.target === 'judge' && result === 'block' && source === ctx.layer && ctx.layer !== 'card' && used.length
             return h(React.Fragment, { key: field.path },
               h('div', { className: 'pj-set-allow' },
@@ -273,6 +272,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
     const [errors, setErrors] = React.useState({})
     const [cardChanged, setCardChanged] = React.useState(false)
     const [saved, setSaved] = React.useState(false)
+    const [sectionsSaved, setSectionsSaved] = React.useState(false)
     if (read.loading && !read.data) return h(Frame, { state: 'loading' })
     if (read.error && !read.data) return h(Frame, { state: 'error', message: read.error, onRetry: read.reload })
     const data = read.data
@@ -283,10 +283,12 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
 
     const run = async (path, body) => {
       setSaved(false)
+      setSectionsSaved(false)
       try {
         await store.action('settings/set', { layer, path, ...(gameId ? { gameId } : {}), ...(layer === 'card' ? { revision: info.revision } : {}), ...body })
         setErrors(previous => { const next = { ...previous }; delete next[path]; return next })
         setSaved(true)
+        if (/^(allowSections|sectionPlacement)\./.test(path)) setSectionsSaved(true)
         await store.reload('settings', args)
         return true
       } catch (error) {
@@ -295,7 +297,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
         return false
       }
     }
-    const ctx = { layer, data, errors, disabled, onGoto: target => onGoto && onGoto(target), onSave: (path, value) => run(path, { value }), onClear: path => run(path, { clear: true }) }
+    const ctx = { layer, data, errors, disabled, sectionsSaved, onGoto: target => onGoto && onGoto(target), onSave: (path, value) => run(path, { value }), onClear: path => run(path, { clear: true }) }
 
     const filter = field => fieldOnLayer(field, layer) && matches(field, query, field.cache ? [t('set.cache.' + field.cache)] : []) && (!mine || layerHas(info.values, field.path))
     const forceOpen = !!query.trim() || mine
@@ -304,7 +306,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
       if (group.id === 'sections') {
         const fields = sectionFields(plugins).filter(filter)
         if ((query.trim() || mine) && !fields.length) return null
-        const alerts = layer === 'card' ? 0 : (data.pluginMaterials || []).filter(item => allowResult(valueAt(data.value, 'allowSections.judge.' + item.plugin), 'judge') === 'block' && sourceAt(data.sources, 'allowSections.judge.' + item.plugin) === layer).length
+        const alerts = layer === 'card' ? 0 : (data.pluginMaterials || []).filter(item => allowResult(valueAt(data.value, 'allowSections.judge.' + item.plugin), 'judge', item.plugin) === 'block' && sourceAt(data.sources, 'allowSections.judge.' + item.plugin) === layer).length
         return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), alerts, forceOpen }, h(SectionsGroup, { ctx, plugins: plugins.filter(plugin => fields.some(field => field.plugin === plugin)), fields }))
       }
       if (group.id === 'writing') {

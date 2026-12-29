@@ -21,6 +21,8 @@ test('卡片上的整份聲明可以帶卡片層設定；不能設在卡片的�
   const declaration = forest.extensions['dsh.prejudge']
   assert.ok(declaration.polish && 'enabled' in declaration.polish, '測試卡帶 polish.enabled 設定')
   assert.equal(checkDeclarationText(JSON.stringify(declaration)).ok, true)
+  const typo = checkDeclarationText(JSON.stringify({ ...declaration, stagess: [], polish: { enabled: true, foo: 1 } }))
+  assert.deepEqual(typo.errors.map(item => item.path).sort(), ['polish.foo', 'stagess'], '打錯的欄位名要報錯，不能當成設定略過')
   const withModels = checkDeclarationText(JSON.stringify({ ...declaration, models: {} }))
   assert.equal(withModels.ok, true)
   assert.ok(withModels.warnings.some(item => item.path === 'models'))

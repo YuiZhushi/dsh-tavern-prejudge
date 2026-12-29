@@ -2,7 +2,7 @@
 window.__ModuleLoader__.load({
   id: "dsh-tavern-prejudge",
   factory: (__require) => {
-    const __PJ_CSS = "/* 正文前裁定的樣式（介面.md §1.1、§2.1）：類名一律 pj- 前綴，只用主題變量，不寫死顏色。\n   酒館有的變量先取酒館的、再退回 DSH 的；酒館沒有的直接取 DSH 的 --dsw-alias-*。\n   字級：標題 15、內文 13（行高 1.55）、次要 12（1.45）、標籤 11。最多一層框。容器 480px 以上用寬版（§1.7）。 */\n\n.pj-root {\n  --pj-accent: var(--dsh-tavern-accent, var(--dsw-alias-brand-primary));\n  --pj-accent-border: var(--dsh-tavern-accent-border, color-mix(in srgb, var(--pj-accent) 42%, transparent));\n  --pj-error: var(--dsh-tavern-accent-error, var(--pj-accent));\n  --pj-warn: color-mix(in srgb, var(--pj-error) 50%, var(--pj-accent));\n  --pj-ink: var(--dsh-tavern-accent-ink, var(--dsw-alias-label-primary));\n  --pj-muted: var(--dsh-tavern-accent-muted, var(--dsw-alias-label-secondary));\n  --pj-border: var(--dsw-alias-border-l2, var(--dsh-tavern-accent-hairline));\n  --pj-border-soft: color-mix(in srgb, var(--pj-border) 68%, transparent);\n  --pj-line: color-mix(in srgb, var(--pj-border) 55%, transparent);\n  --pj-surface: var(--dsh-tavern-accent-surface, var(--dsw-alias-bg-layer-1));\n  --pj-input: var(--dsw-alias-specific-input-major, var(--pj-surface));\n  --pj-soft: var(--dsh-tavern-accent-soft, color-mix(in srgb, var(--pj-accent) 12%, transparent));\n  --pj-tint: color-mix(in srgb, var(--pj-ink) 5%, transparent);\n  --pj-radius-sm: var(--dsh-tavern-radius-sm, 6px);\n  --pj-radius-md: var(--dsh-tavern-radius-md, 8px);\n  --pj-radius-lg: var(--dsh-tavern-radius-lg, 12px);\n  color: var(--pj-ink);\n  font-family: var(--dsh-tavern-font-sans, inherit);\n  font-size: 13px;\n  line-height: 1.55;\n}\n.pj-root :where(div, span, p, li, button) { min-width: 0; overflow-wrap: anywhere; }\n.pj-root, .pj-root *, .pj-root *::before, .pj-root *::after { box-sizing: border-box; }\n.pj-root p { margin: 0; }\n.pj-root ul, .pj-root ol { margin: 0; padding: 0; list-style: none; }\n\n/* ---- 顏色（§2.3） ---- */\n.pj-muted { color: var(--pj-muted); }\n.pj-tone-ok { --pj-tone: var(--pj-accent); }\n.pj-tone-accent { --pj-tone: var(--pj-accent); }\n.pj-tone-error { --pj-tone: var(--pj-error); color: var(--pj-error); }\n.pj-tone-warn { --pj-tone: var(--pj-warn); color: var(--pj-warn); }\n.pj-tone-muted { --pj-tone: var(--pj-muted); }\n\n/* ---- 按鈕補充樣式 ---- */\n.pj-btn-small { padding: 2px 8px; font-size: 13px; min-height: 28px; }\n.pj-btn-link { background: none; border: none; padding: 0 4px; color: var(--pj-accent); font-size: 13px; cursor: pointer; }\n.pj-btn-icon { padding: 2px 8px; min-width: 32px; }\n.pj-root button:focus-visible, .pj-root [role=\"option\"]:focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 2px; }\n.pj-root button:disabled { opacity: .45; cursor: default; }\n\n/* ---- 標籤 ---- */\n.pj-tag {\n  display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 11px; line-height: 1.45; white-space: nowrap;\n  color: var(--pj-tone, var(--pj-muted));\n  background: color-mix(in srgb, var(--pj-tone, var(--pj-muted)) 12%, transparent);\n}\n\n/* ---- 提示列 ---- */\n.pj-notice {\n  display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin: 0; border-radius: var(--pj-radius-sm); font-size: 12px; line-height: 1.45;\n  color: var(--pj-tone, var(--pj-muted));\n  background: color-mix(in srgb, var(--pj-tone, var(--pj-muted)) 12%, transparent);\n}\n.pj-notice-text { flex: 1; }\n\n/* ---- 轉圈（酒館沒有 Spinner 時） ---- */\n.pj-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--pj-line); border-top-color: var(--pj-accent); border-radius: 50%; animation: pj-spin 0.8s linear infinite; vertical-align: middle; }\n@keyframes pj-spin { to { transform: rotate(360deg); } }\n\n/* ---- 狀態外框 ---- */\n.pj-frame { padding: 12px 0; }\n.pj-frame-loading { display: flex; align-items: center; gap: 8px; color: var(--pj-muted); }\n.pj-empty { color: var(--pj-muted); padding: 16px 0; }\n\n/* ---- 折疊區塊 ---- */\n.pj-collapsible { margin: 4px 0; }\n.pj-collapsible-head {\n  display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0; background: none; border: none; color: inherit; font: inherit; text-align: left; cursor: pointer;\n}\n.pj-collapsible-head:hover { color: var(--pj-accent); }\n.pj-collapsible-title { flex: 1; min-width: 0; }\n.pj-collapsible-info { color: var(--pj-muted); font-size: 12px; white-space: nowrap; }\n.pj-collapsible-body { padding: 2px 0 6px 12px; }\n.pj-record > .pj-collapsible > .pj-collapsible-body { padding-left: 0; }\n.pj-caret { color: var(--pj-muted); width: 12px; flex: none; font-size: 11px; }\n\n/* ---- 下拉選單（自己畫） ---- */\n.pj-dropdown { position: relative; display: inline-block; min-width: 120px; }\n/* 打開的下拉清單蓋在後面的列和區塊上面 */\n.pj-dropdown.pj-open { z-index: 30; }\n.pj-set-row:has(.pj-open), .pj-set-group:has(.pj-open), .pj-set-plugin:has(.pj-open), .pj-set-rules:has(.pj-open), .pj-set-rules:has(.pj-more-menu) { position: relative; z-index: 30; }\n.pj-dropdown-button {\n  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px; padding: 4px 12px;\n  background: var(--pj-input); color: inherit; font: inherit; border: 1px solid var(--pj-border); border-radius: var(--pj-radius-md); cursor: pointer;\n}\n.pj-dropdown-button:hover { border-color: var(--pj-accent); }\n.pj-dropdown-list {\n  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 280px; overflow-y: auto;\n  background: var(--pj-surface); border: 1px solid var(--pj-border); border-radius: var(--pj-radius-md); padding: 4px;\n  box-shadow: 0 8px 24px color-mix(in srgb, var(--pj-ink) 18%, transparent);\n}\n.pj-dropdown-item { display: flex; justify-content: space-between; gap: 12px; padding: 4px 8px; border-radius: var(--pj-radius-sm); cursor: pointer; white-space: nowrap; }\n.pj-dropdown-item.pj-active { background: var(--pj-soft); }\n.pj-dropdown-item.pj-selected { color: var(--pj-accent); }\n.pj-dropdown-hint { color: var(--pj-muted); font-size: 12px; }\n\n/* ---- 頁籤與頁內切換（§3.7，比照 STcontext 的頁籤） ---- */\n.pj-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--pj-border-soft); }\n.pj-segmented { display: flex; flex-wrap: wrap; gap: 6px; }\n.pj-tab, .pj-segment {\n  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 12px;\n  border: 1px solid transparent; border-radius: var(--pj-radius-md); background: none; color: var(--pj-muted); font: inherit; cursor: pointer;\n}\n.pj-tab:hover, .pj-segment:hover { color: var(--pj-ink); background: var(--pj-tint); }\n.pj-tab.pj-selected, .pj-segment.pj-selected { color: var(--pj-accent); background: var(--pj-soft); border-color: var(--pj-accent-border); font-weight: 600; }\n.pj-segmented-mini .pj-segment { min-height: 28px; padding: 2px 10px; font-size: 12px; }\n.pj-segment:disabled { opacity: 0.5; cursor: not-allowed; }\n.pj-tab-count { font-size: 11px; color: var(--pj-muted); }\n\n/* ---- 原文檢視、細捲軸 ---- */\n.pj-raw { margin: 4px 0; padding: 6px 8px; white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.45; background: var(--pj-tint); border-radius: var(--pj-radius-sm); overflow: auto; max-height: 280px; }\n.pj-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n.pj-root ::-webkit-scrollbar { width: 6px; height: 6px; }\n.pj-root ::-webkit-scrollbar-thumb { background: var(--pj-line); border-radius: 3px; }\n.pj-root ::-webkit-scrollbar-track { background: transparent; }\n.pj-root [class*=\"pj-\"] { overscroll-behavior: contain; }\n@media (prefers-reduced-motion: reduce) { .pj-root *, .pj-root *::before, .pj-root *::after { animation: none !important; transition: none !important; } }\n:root[data-dsh-motion=\"reduced\"] .pj-root *, :root[data-dsh-motion=\"reduced\"] .pj-root *::before, :root[data-dsh-motion=\"reduced\"] .pj-root *::after { animation: none !important; transition: none !important; }\n\n/* ---- 卡片 ---- */\n.pj-card { border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-lg); padding: 10px 11px; margin: 0; background: var(--pj-surface); }\n.pj-card-head { display: flex; align-items: center; gap: 8px; }\n.pj-card-head > :first-child { flex: 1; min-width: 0; }\n.pj-card-foot { display: flex; justify-content: flex-end; }\n.pj-stage-title { font-weight: 600; }\n.pj-stage-running { border-style: dashed; }\n.pj-kv { font-size: 12px; line-height: 1.45; }\n.pj-kv-key { color: var(--pj-muted); }\n\n/* ---- 事件、變量變化 ---- */\n.pj-events { display: flex; flex-direction: column; gap: 4px; }\n.pj-event { display: flex; align-items: baseline; gap: 8px; }\n.pj-event-text { flex: 1; }\n.pj-changes { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.45; }\n.pj-change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }\n.pj-change-path { color: var(--pj-muted); }\n.pj-change-value { word-break: break-word; }\n.pj-changes-deferred { margin-top: 8px; }\n.pj-subhead { font-size: 12px; line-height: 1.45; font-weight: 600; color: var(--pj-muted); margin: 0 0 4px; }\n.pj-section + .pj-section { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--pj-line); }\n.pj-mask-note { font-size: 12px; color: var(--pj-muted); margin: 4px 0; }\n.pj-notes { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--pj-warn); }\n.pj-plain-list { font-size: 12px; }\n.pj-trace { font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n\n/* ---- 摘要一行 ---- */\n.pj-summary { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }\n.pj-summary-rest { color: var(--pj-muted); font-size: 12px; }\n\n/* ---- A1 狀態一節 ---- */\n.pj-status-row { display: flex; align-items: center; gap: 8px; }\n.pj-status-mode { flex: 1; min-width: 0; }\n.pj-status-sub { font-size: 12px; line-height: 1.45; }\n\n/* ---- A2 生成進度（寬度交給宿主的停靠區，不另設；完整預覽扣掉狀態列，只有預覽區捲動） ---- */\n.pj-composer { padding: 8px 12px; border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-lg); background: var(--pj-surface); }\n.pj-composer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.pj-composer-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pj-composer-time { font-size: 12px; }\n.pj-bar { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--pj-line); overflow: hidden; }\n.pj-bar-fill { height: 100%; background: var(--pj-accent); transition: width .3s ease; }\n.pj-preview { margin-top: 8px; padding-left: 8px; border-left: 2px solid var(--pj-border); white-space: pre-wrap; word-break: break-word; font-size: 13px; color: var(--pj-muted); line-height: 1.55; overflow-y: auto; }\n.pj-preview-one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pj-preview-three { max-height: 4.65em; }\n.pj-preview-full { max-height: calc(40vh - 64px); }\n\n/* ---- A3 本輪裁定（收合時極淡，展開後才像卡片；裡面靠小標題和細線分段） ---- */\n.pj-turn { margin: 6px 0 10px; font-size: 13px; }\n.pj-turn > .pj-collapsible, .pj-turn-settling {\n  margin: 0; padding: 6px 10px; border-radius: var(--pj-radius-md);\n  border: 1px solid color-mix(in srgb, var(--pj-border) 48%, transparent);\n  background: color-mix(in srgb, var(--pj-ink) 2.5%, transparent);\n}\n.pj-turn > .pj-collapsible.pj-open {\n  padding: 8px 10px; border-color: var(--pj-border-soft);\n  background: color-mix(in srgb, var(--pj-accent) 4%, var(--pj-surface));\n}\n.pj-turn > .pj-collapsible > .pj-collapsible-head { padding: 0; }\n.pj-turn > .pj-collapsible > .pj-collapsible-body { padding: 8px 0 0; margin-top: 6px; border-top: 1px solid var(--pj-line); }\n.pj-turn-body { display: flex; flex-direction: column; }\n.pj-turn-actions { display: flex; justify-content: flex-end; }\n.pj-fallback { display: flex; flex-direction: column; gap: 4px; }\n\n/* ---- B0 面板（自己捲動；宿主的面板容器不替插件捲） ---- */\n.pj-panel {\n  display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; padding: 10px 10px 24px;\n  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; container-type: inline-size;\n}\n.pj-panel > * { flex: none; }\n.pj-panel-head { display: flex; flex-direction: column; gap: 2px; }\n.pj-panel-title { font-family: var(--dsh-tavern-font-display, inherit); font-size: 15px; font-weight: 700; }\n.pj-panel-body { display: flex; flex-direction: column; gap: 10px; }\n\n/* ---- B1 紀錄 › 裁定 ---- */\n.pj-records-grid { display: block; }\n.pj-turn-list { display: none; }\n.pj-turn-picker { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }\n.pj-turn-running { display: inline-flex; align-items: center; gap: 4px; }\n.pj-input-line { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pj-record { display: flex; flex-direction: column; gap: 6px; }\n.pj-record-summary { margin: 0 0 4px; }\n.pj-record > .pj-collapsible { margin: 0; padding-top: 6px; border-top: 1px solid var(--pj-line); }\n.pj-record > .pj-collapsible > .pj-collapsible-head { font-weight: 600; }\n.pj-stages { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }\n.pj-turn-item {\n  display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 8px; border: none; border-radius: var(--pj-radius-sm);\n  background: none; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer;\n}\n.pj-turn-item:hover { background: var(--pj-soft); }\n.pj-turn-item.pj-selected { background: var(--pj-soft); color: var(--pj-accent); }\n.pj-turn-no { flex: none; }\n.pj-turn-input { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pj-muted); }\n.pj-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--pj-tone, var(--pj-muted)); }\n@container (min-width: 480px) {\n  .pj-records-grid { display: grid; grid-template-columns: minmax(140px, 32%) 1fr; gap: 12px; }\n  .pj-turn-list { display: flex; flex-direction: column; gap: 2px; max-height: 70vh; overflow-y: auto; border-right: 1px solid var(--pj-line); padding-right: 8px; }\n  .pj-records-main .pj-turn-picker { display: none; }\n}\n\n/* ---- B1 紀錄 › 提示詞 ---- */\n.pj-prompt { display: flex; flex-direction: column; gap: 8px; }\n.pj-prompt-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.pj-prompt > .pj-muted { font-size: 12px; }\n.pj-tree { border-top: 1px solid var(--pj-line); padding-top: 4px; }\n.pj-tree > .pj-tree-node + .pj-tree-node { border-top: 1px solid var(--pj-line); }\n.pj-tree-leaf > .pj-collapsible-head { font-size: 12px; }\n.pj-tree-info { display: inline-flex; align-items: center; gap: 4px; color: var(--pj-muted); font-size: 12px; white-space: nowrap; }\n\n/* ---- 詳情面板（openOverlay 裡） ---- */\n.pj-overlay {\n  width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 64px); margin: 32px auto; display: flex; flex-direction: column;\n  background: var(--pj-surface); border-radius: var(--pj-radius-lg); border: 1px solid var(--pj-border-soft);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--pj-ink) 24%, transparent);\n}\n.pj-overlay-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--pj-line); }\n.pj-overlay-title { flex: 1; margin: 0; font-size: 15px; font-weight: 700; font-family: var(--dsh-tavern-font-display, inherit); }\n.pj-overlay-body { padding: 12px 16px; overflow-y: auto; }\n.pj-detail { display: flex; flex-direction: column; gap: 4px; }\n.pj-raw-batch { margin-bottom: 12px; }\n@media (max-width: 480px) {\n  .pj-overlay { width: 100vw; max-height: 100vh; height: 100vh; margin: 0; border-radius: 0; }\n}\n\n/* ---- 最小啟用入口 ---- */\n/* ---- 主要、危險按鈕（介面 §2.1 四級按鈕的兩級） ---- */\n.pj-btn-primary { background: var(--pj-accent); border-color: var(--pj-accent); color: var(--pj-surface); }\n.pj-btn-danger { background: var(--pj-error); border-color: var(--pj-error); color: var(--pj-surface); }\n\n/* ---- D3 確認框（§8.6.1）：小尺寸、置中 ---- */\n.pj-confirm-backdrop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--pj-ink) 28%, transparent); }\n.pj-confirm {\n  width: min(420px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; padding: 16px;\n  background: var(--pj-surface); border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-lg);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--pj-ink) 24%, transparent);\n}\n.pj-confirm-title { margin: 0; font-size: 15px; font-weight: 700; font-family: var(--dsh-tavern-font-display, inherit); }\n.pj-confirm-body { color: var(--pj-muted); }\n.pj-confirm-check { display: flex; align-items: center; gap: 6px; font-size: 12px; }\n.pj-confirm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 4px; }\n\n/* ---- 紀錄 › 前情（§8.1.2） ---- */\n.pj-volumes { display: flex; flex-direction: column; gap: 10px; }\n.pj-vol-head { display: flex; flex-direction: column; gap: 4px; }\n.pj-vol-head-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }\n.pj-vol-head .pj-muted, .pj-vol-foot { font-size: 12px; line-height: 1.45; }\n.pj-meter { position: relative; height: 6px; border-radius: 999px; background: var(--pj-tint); overflow: hidden; }\n.pj-meter-fill { height: 100%; border-radius: 999px; background: var(--pj-accent); }\n.pj-meter-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--pj-border); }\n.pj-vol-tip { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }\n.pj-linkish { background: none; border: none; padding: 0; text-align: left; color: var(--pj-muted); font: inherit; cursor: pointer; }\n.pj-vol-list { display: flex; flex-direction: column; border-top: 1px solid var(--pj-line); }\n.pj-vol-list > .pj-vol { border-bottom: 1px solid var(--pj-line); }\n.pj-vol-anchor > .pj-collapsible-head { color: var(--pj-accent); }\n.pj-vol-body, .pj-vol-edit { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 8px 12px; }\n.pj-vol-job { display: flex; align-items: center; gap: 8px; }\n.pj-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }\n.pj-textarea {\n  width: 100%; min-height: 8em; resize: vertical; padding: 6px 8px; font: inherit; line-height: 1.55; color: var(--pj-ink);\n  background: var(--pj-input); border: 1px solid var(--pj-border); border-radius: var(--pj-radius-sm);\n}\n.pj-textarea:focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 1px; }\n.pj-more { position: relative; }\n.pj-more-menu {\n  position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; min-width: 160px; display: flex; flex-direction: column; padding: 4px;\n  background: var(--pj-surface); border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-md);\n  box-shadow: 0 8px 24px color-mix(in srgb, var(--pj-ink) 18%, transparent);\n}\n.pj-more-item { background: none; border: none; padding: 6px 8px; text-align: left; font: inherit; color: var(--pj-ink); border-radius: var(--pj-radius-sm); cursor: pointer; }\n.pj-more-item:hover:not(:disabled) { background: var(--pj-tint); }\n\n/* ---- A4 卷分隔線（§8.5.4） ---- */\n.pj-divider { margin-top: 6px; }\n.pj-divider-line > .pj-collapsible-head { color: var(--pj-muted); font-size: 12px; }\n.pj-divider .pj-vol-body { font-size: 12px; }\n\n/* ---- 最小啟用入口：分卷測試門檻 ---- */\n\n/* ---- B2～B4 設定分頁（介面 §8.2、§8.3.3） ---- */\n.pj-set-page { display: flex; flex-direction: column; gap: 16px; }\n.pj-set-page-tools { display: flex; justify-content: flex-end; margin-bottom: -12px; }\n.pj-set { display: flex; flex-direction: column; gap: 8px; container-type: inline-size; }\n.pj-set-head { display: flex; flex-direction: column; gap: 2px; }\n.pj-set-title { font-weight: 600; font-family: var(--dsh-tavern-font-display, inherit); }\n.pj-set-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.pj-set-tools > :first-child { flex: 1 1 160px; }\n.pj-set-mine { display: inline-flex; align-items: center; gap: 6px; color: var(--pj-muted); }\n.pj-set-saved { font-size: 12px; }\n.pj-set-group { border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-md); background: var(--pj-surface); }\n.pj-set-group > .pj-collapsible-head { padding: 8px 10px; }\n.pj-set-group > .pj-collapsible-body { padding: 0 10px 10px; display: flex; flex-direction: column; }\n.pj-set-sub { border-top: 1px solid var(--pj-line); padding-top: 4px; }\n.pj-set-subtitle { color: var(--pj-muted); font-size: 12px; padding: 6px 0 2px; }\n.pj-set-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--pj-line); }\n.pj-set-row:first-child { border-top: 0; }\n/* 480px 以上：標籤在左、控件在右；多行文字仍是標籤在上（介面 §8.2.4） */\n@container (min-width: 480px) {\n  .pj-set-row { grid-template-columns: minmax(0, 1fr) auto; }\n  .pj-set-row.pj-set-wide { grid-template-columns: minmax(0, 1fr); }\n}\n.pj-set-row > :not(.pj-set-label):not(.pj-set-control) { grid-column: 1 / -1; }\n.pj-set-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n.pj-set-from { font-size: 12px; }\n/* 沒設、用下一層的值：淡色文字（介面 §8.2.2）。不用 opacity：它會讓這一列自成一層，下拉清單會被下一列蓋住 */\n.pj-set-inherited .pj-set-control .pj-dropdown-value, .pj-set-inherited .pj-set-control .pj-number-input, .pj-set-inherited .pj-set-preview { color: var(--pj-muted); }\n.pj-set-control { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }\n@container (min-width: 480px) { .pj-set-control { align-items: flex-end; } }\n.pj-set-wide .pj-set-control { align-items: stretch; }\n.pj-set-hint { font-size: 12px; }\n.pj-set-over { font-size: 12px; color: var(--pj-warn); }\n.pj-set-message { font-size: 12px; color: var(--pj-error); }\n.pj-set-error { box-shadow: inset 2px 0 0 var(--pj-error); padding-left: 8px; }\n.pj-set-foot { display: flex; justify-content: flex-end; }\n.pj-set-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }\n.pj-set-preview { all: unset; cursor: pointer; color: var(--pj-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; max-width: 100%; }\n.pj-set-preview:focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 2px; }\n.pj-set-text { display: flex; flex-direction: column; gap: 4px; }\n.pj-input, .pj-textarea {\n  width: 100%; background: var(--pj-input); color: inherit; font: inherit;\n  border: 1px solid var(--pj-border); border-radius: var(--pj-radius-sm); padding: 4px 8px;\n}\n.pj-textarea { resize: vertical; min-height: 4.5em; line-height: 1.5; }\n.pj-input:focus-visible, .pj-textarea:focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 0; }\n.pj-number { display: inline-flex; align-items: center; gap: 4px; }\n.pj-number-input { width: 7em; text-align: right; }\n.pj-switch { display: inline-flex; align-items: center; position: relative; }\n.pj-switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }\n.pj-switch-track { width: 32px; height: 18px; border-radius: 9px; background: var(--pj-border); position: relative; transition: background 120ms; }\n.pj-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--pj-surface); transition: transform 120ms; }\n.pj-switch input:checked + .pj-switch-track { background: var(--pj-accent); }\n.pj-switch input:checked + .pj-switch-track::after { transform: translateX(14px); }\n.pj-switch input:focus-visible + .pj-switch-track { outline: 2px solid var(--pj-accent); outline-offset: 2px; }\n.pj-set-plugins { display: flex; flex-direction: column; gap: 8px; }\n.pj-set-plugin { border: 1px solid var(--pj-line); border-radius: var(--pj-radius-sm); padding: 8px; display: flex; flex-direction: column; gap: 6px; }\n.pj-set-plugin-head { font-weight: 600; }\n.pj-set-allow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.pj-set-allow > .pj-set-name { min-width: 4em; }\n.pj-set-rules { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-md); }\n.pj-set-rules .pj-set-actions { justify-content: flex-start; }\n.pj-set-rules-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n.pj-set-rules.pj-faded > :not(.pj-set-passthrough):not(.pj-set-title) { color: var(--pj-muted); }\n.pj-set-passthrough { border-top: 1px solid var(--pj-line); }\n\n/* 搜尋框（介面 §3.1）：宿主的 SearchBox 不帶樣式，這裡補 */\n.pj-search {\n  display: flex; align-items: center; gap: 6px; min-width: 0;\n  background: var(--pj-input); border: 1px solid var(--pj-border); border-radius: var(--pj-radius-sm); padding: 0 8px; color: var(--pj-muted);\n}\n.pj-search:focus-within { outline: 2px solid var(--pj-accent); outline-offset: 0; }\n.pj-search-icon { flex: none; }\n.pj-search-input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--pj-ink); font: inherit; padding: 4px 0; }\n.pj-search-input::placeholder { color: var(--pj-muted); }\n.pj-search-input::-webkit-search-cancel-button { cursor: pointer; }\n\n/* B5 模板分頁 */\n.pj-tpl { display: flex; flex-direction: column; gap: 8px; }\n.pj-tpl-entry { display: flex; flex-direction: column; gap: 4px; }\n.pj-tpl-tags { display: inline-flex; gap: 4px; }\n.pj-tpl-sources { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; font-size: 12px; color: var(--pj-muted); }\n.pj-tpl-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }\n.pj-tpl-full { display: flex; flex-direction: column; gap: 8px; }\n.pj-tpl-message { display: flex; flex-direction: column; gap: 4px; }\n.pj-tpl-role { font-size: 12px; font-weight: 600; color: var(--pj-muted); border-bottom: 1px solid var(--pj-line); padding-bottom: 2px; }\n.pj-set-model { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }\n\n/* ---- 規則區（介面 §8.3，M8a） ---- */\n.pj-rule-summary { display: flex; flex-direction: column; gap: 4px; }\n.pj-rule-summary p { margin: 0; }\n.pj-rule-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }\n.pj-rule-summary.pj-faded, .pj-rule-summary.pj-faded .pj-rule-id { color: var(--pj-muted); }\n.pj-rule-stages { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 2px; font-size: 13px; }\n.pj-rule-stages li { display: flex; align-items: baseline; gap: 8px; }\n.pj-rule-no { color: var(--pj-muted); min-width: 1.5em; text-align: right; font-variant-numeric: tabular-nums; }\n.pj-rule-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; min-width: 6em; }\n@media (min-width: 480px) { .pj-rule-stages { grid-template-columns: 1fr 1fr; column-gap: 16px; } }\n.pj-starter { width: min(460px, calc(100vw - 32px)); }\n.pj-starter-list { display: flex; flex-direction: column; gap: 6px; }\n.pj-starter-item { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 8px; padding: 8px 10px; border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-md); cursor: pointer; }\n.pj-starter-item.pj-on { border-color: var(--pj-accent); background: var(--pj-soft); }\n.pj-starter-name { font-weight: 600; }\n\n/* ---- 規則編輯器（介面 §8.4，M8a） ---- */\n/* JSON 樹用 pj-jtree-*：pj-tree-* 已經是紀錄、模板、分卷摘要的「結構」檢視在用（panel.js、template.js） */\n.pj-overlay.pj-editor { width: min(1040px, calc(100vw - 32px)); height: min(86vh, 820px); }\n/* 480px 以下和其他浮層一樣全螢幕（上面這行比 .pj-overlay 具體，要另外蓋過） */\n@media (max-width: 480px) {\n  .pj-overlay.pj-editor { width: 100vw; height: 100vh; }\n}\n.pj-editor-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--pj-line); }\n.pj-editor-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; }\n.pj-editor > .pj-notice { margin: 0 16px 6px; }\n.pj-editor-body { flex: 1 1 auto; min-height: 0; display: flex; border-top: 1px solid var(--pj-line); border-bottom: 1px solid var(--pj-line); }\n.pj-editor-left { flex: 0 0 55%; min-width: 0; display: flex; }\n.pj-editor-split { flex: none; width: 6px; cursor: col-resize; background: var(--pj-line); }\n.pj-editor-split:hover { background: var(--pj-accent-border); }\n.pj-editor-right { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }\n.pj-editor-single { flex-direction: column; }\n.pj-editor-source { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }\n.pj-editor-code { flex: 1 1 auto; min-height: 0; display: flex; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 20px; }\n.pj-editor-gutter { flex: none; overflow: hidden; padding: 8px 0; min-width: 3.5em; text-align: right; color: var(--pj-muted); background: var(--pj-tint); user-select: none; }\n.pj-editor-ln { height: 20px; padding: 0 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.pj-editor-ln.pj-tone-error { background: color-mix(in srgb, var(--pj-error) 16%, transparent); }\n.pj-editor-ln.pj-tone-warn { background: color-mix(in srgb, var(--pj-warn) 14%, transparent); }\n.pj-editor-text { flex: 1 1 auto; min-width: 0; resize: none; margin: 0; padding: 8px; border: 0; outline: 0; background: var(--pj-input); color: var(--pj-ink); font: inherit; line-height: 20px; white-space: pre; overflow: auto; tab-size: 2; }\n.pj-editor-tabs { display: flex; align-items: center; gap: 2px; padding: 6px 8px 0; border-bottom: 1px solid var(--pj-line); flex-wrap: wrap; }\n.pj-editor-tabs > .pj-btn { margin-left: auto; margin-bottom: 4px; }\n.pj-editor-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 10px; color: var(--pj-muted); font: inherit; font-size: 13px; cursor: pointer; }\n.pj-editor-tab.pj-on { color: var(--pj-ink); border-bottom-color: var(--pj-accent); }\n.pj-editor-tab:disabled { cursor: default; opacity: 1; color: color-mix(in srgb, var(--pj-muted) 60%, transparent); }\n.pj-editor-pane { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 12px; }\n.pj-editor-status { display: flex; align-items: center; gap: 16px; padding: 6px 16px; font-size: 12px; }\n.pj-editor-counts { font-variant-numeric: tabular-nums; }\n.pj-editor-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--pj-line); background: var(--pj-surface); }\n.pj-editor-narrow { width: 100vw; height: 100vh; max-height: 100vh; margin: 0; border-radius: 0; }\n.pj-jtree { display: flex; flex-direction: column; gap: 6px; }\n.pj-jtree-search { border: 1px solid var(--pj-border); border-radius: var(--pj-radius-md); padding: 4px 8px; background: var(--pj-input); }\n.pj-jtree-list { list-style: none; margin: 0; padding: 0; }\n.pj-jtree-row { display: flex; align-items: center; gap: 2px; min-height: 22px; }\n.pj-jtree-caret { flex: none; width: 16px; background: none; border: 0; padding: 0; color: var(--pj-muted); font-size: 11px; cursor: pointer; }\n.pj-jtree-node { display: flex; align-items: baseline; gap: 4px; min-width: 0; background: none; border: 0; padding: 1px 4px; border-radius: var(--pj-radius-sm); color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }\n.pj-jtree-node:hover { background: var(--pj-tint); }\n.pj-jtree-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }\n.pj-jtree-value { color: var(--pj-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pj-jtree-row.pj-tone-error .pj-jtree-key { color: var(--pj-error); }\n.pj-jtree-row.pj-tone-warn .pj-jtree-key { color: var(--pj-warn); }\n.pj-problems { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }\n.pj-problem-btn { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; background: none; border: 0; border-radius: var(--pj-radius-sm); padding: 6px 8px; color: inherit; font: inherit; text-align: left; cursor: pointer; }\n.pj-problem-btn:hover { background: var(--pj-tint); }\n.pj-problem-path { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--pj-tone); }\n.pj-problem-msg { grid-column: 1; color: var(--pj-ink); font-size: 13px; }\n.pj-problem-line { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 12px; }\n\n/* ---- 預覽、試跑（介面 §8.4.2、§8.4.3，M8b） ---- */\n.pj-editor-keep[hidden] { display: none; }\n.pj-editor-keep { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }\n.pj-tryrun { display: flex; flex-direction: column; gap: 8px; }\n.pj-tryrun-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }\n.pj-tryrun-head { justify-content: space-between; font-weight: 600; margin: 0; }\n.pj-tryrun-label { font-size: 13px; color: var(--pj-muted); }\n.pj-tryrun-form { display: flex; flex-direction: column; gap: 8px; }\n.pj-tryrun-box { border: 1px solid var(--pj-line); border-radius: var(--pj-radius-md); padding: 8px 10px; background: var(--pj-tint); }\n.pj-tryrun-actions { justify-content: flex-end; }\n.pj-tryrun-dice { display: flex; flex-direction: column; gap: 4px; }\n.pj-tryrun-dicerow { display: grid; grid-template-columns: minmax(0, 1fr) 8em; align-items: center; gap: 4px 8px; font-size: 12px; }\n.pj-tryrun-dicerow > .pj-muted, .pj-tryrun-dicerow > :first-child { grid-column: 1 / -1; }\n.pj-tryrun-num { width: 8em; max-width: 100%; }\n.pj-tryrun-questions { display: flex; flex-direction: column; gap: 8px; }\n.pj-tryrun-question p { margin: 4px 0; }\n.pj-tryrun-checks, .pj-tryrun-radios { display: flex; flex-wrap: wrap; gap: 6px 14px; }\n.pj-tryrun-rows { display: flex; flex-direction: column; gap: 6px; }\n.pj-tryrun-listrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 6px; border: 1px solid var(--pj-line); border-radius: var(--pj-radius-sm); }\n.pj-tryrun-field { display: flex; flex-direction: column; gap: 2px; min-width: 8em; flex: 1 1 8em; }\n.pj-tryrun-result { display: flex; flex-direction: column; gap: 8px; }\n.pj-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }\n.pj-check input { accent-color: var(--pj-accent); margin: 0; }\n\n/* ---- 勾選框、單選鈕自己畫（介面 §1.2，M9b）：仍是原生元素，鍵盤和讀屏照常，只換外觀；開關（pj-switch）另外畫 ---- */\n.pj-root input:is([type='checkbox'], [type='radio']):not(.pj-switch input) {\n  appearance: none; flex: none; width: 16px; height: 16px; margin: 0; display: inline-grid; place-content: center; cursor: pointer;\n  background: var(--pj-input); border: 1px solid var(--pj-border); border-radius: 4px;\n}\n.pj-root input[type='radio']:not(.pj-switch input) { border-radius: 50%; }\n.pj-root input:is([type='checkbox'], [type='radio']):not(.pj-switch input):checked { background: var(--pj-accent); border-color: var(--pj-accent); }\n.pj-root input[type='checkbox']:not(.pj-switch input):checked::before { content: ''; width: 9px; height: 5px; border: solid var(--pj-surface); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }\n.pj-root input[type='radio']:not(.pj-switch input):checked::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--pj-surface); }\n.pj-root input:is([type='checkbox'], [type='radio']):focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 2px; }\n\n/* ---- 觸控裝置（介面 §1.7，M9b）：放在最後，蓋過上面的尺寸；滑鼠操作的畫面不變 ---- */\n@media (pointer: coarse) {\n  /* 可點範圍至少 40px */\n  .pj-root :is(.pj-btn, .pj-btn-link, .pj-tab, .pj-segment, .pj-dropdown-button, .pj-dropdown-item, .pj-collapsible-head, .pj-turn-item, .pj-editor-tab, .pj-editor-counts, .pj-problem-btn, .pj-more-item, .pj-check, .pj-set-preview, .pj-jtree-row, .pj-jtree-node) { min-height: 40px; }\n  .pj-root :is(.pj-btn, .pj-segment, .pj-tab, .pj-btn-icon) { min-width: 40px; }\n  .pj-root .pj-jtree-caret { width: 40px; min-height: 40px; }\n  .pj-root :is(.pj-jtree-node, .pj-check, .pj-set-preview) { align-items: center; }\n  .pj-root .pj-set-preview { line-height: 40px; }\n  /* 開關看起來一樣大，只把可點範圍往外擴 */\n  .pj-root .pj-switch input { inset: -11px -4px; width: 40px; height: 40px; }\n  /* 輸入框 16px：小於 16px 時手機瀏覽器點進去會自動放大整頁 */\n  .pj-root :is(.pj-input, .pj-textarea, .pj-search-input, .pj-editor-code) { font-size: 16px; }\n  .pj-root :is(.pj-input, .pj-search-input) { min-height: 40px; }\n}\n/* 全螢幕浮層改用 dvh：手機網址列收放時，底部按鈕才不會被擋住 */\n@media (max-width: 480px) {\n  .pj-overlay, .pj-overlay.pj-editor { height: 100dvh; max-height: 100dvh; }\n}\n.pj-overlay.pj-editor-narrow { height: 100dvh; max-height: 100dvh; }\n"
+    const __PJ_CSS = "/* 正文前裁定的樣式（介面.md §1.1、§2.1）：類名一律 pj- 前綴，只用主題變量，不寫死顏色。\n   酒館有的變量先取酒館的、再退回 DSH 的；酒館沒有的直接取 DSH 的 --dsw-alias-*。\n   字級：標題 15、內文 13（行高 1.55）、次要 12（1.45）、標籤 11。最多一層框。容器 480px 以上用寬版（§1.7）。 */\n\n.pj-root {\n  --pj-accent: var(--dsh-tavern-accent, var(--dsw-alias-brand-primary));\n  --pj-accent-border: var(--dsh-tavern-accent-border, color-mix(in srgb, var(--pj-accent) 42%, transparent));\n  --pj-error: var(--dsh-tavern-accent-error, var(--pj-accent));\n  --pj-warn: color-mix(in srgb, var(--pj-error) 50%, var(--pj-accent));\n  --pj-ink: var(--dsh-tavern-accent-ink, var(--dsw-alias-label-primary));\n  --pj-muted: var(--dsh-tavern-accent-muted, var(--dsw-alias-label-secondary));\n  --pj-border: var(--dsw-alias-border-l2, var(--dsh-tavern-accent-hairline));\n  --pj-border-soft: color-mix(in srgb, var(--pj-border) 68%, transparent);\n  --pj-line: color-mix(in srgb, var(--pj-border) 55%, transparent);\n  --pj-surface: var(--dsh-tavern-accent-surface, var(--dsw-alias-bg-layer-1));\n  --pj-input: var(--dsw-alias-specific-input-major, var(--pj-surface));\n  --pj-soft: var(--dsh-tavern-accent-soft, color-mix(in srgb, var(--pj-accent) 12%, transparent));\n  --pj-tint: color-mix(in srgb, var(--pj-ink) 5%, transparent);\n  --pj-radius-sm: var(--dsh-tavern-radius-sm, 6px);\n  --pj-radius-md: var(--dsh-tavern-radius-md, 8px);\n  --pj-radius-lg: var(--dsh-tavern-radius-lg, 12px);\n  color: var(--pj-ink);\n  font-family: var(--dsh-tavern-font-sans, inherit);\n  font-size: 13px;\n  line-height: 1.55;\n}\n.pj-root :where(div, span, p, li, button) { min-width: 0; overflow-wrap: anywhere; }\n.pj-root, .pj-root *, .pj-root *::before, .pj-root *::after { box-sizing: border-box; }\n.pj-root p { margin: 0; }\n.pj-root ul, .pj-root ol { margin: 0; padding: 0; list-style: none; }\n\n/* ---- 顏色（§2.3） ---- */\n.pj-muted { color: var(--pj-muted); }\n.pj-tone-ok { --pj-tone: var(--pj-accent); }\n.pj-tone-accent { --pj-tone: var(--pj-accent); }\n.pj-tone-error { --pj-tone: var(--pj-error); color: var(--pj-error); }\n.pj-tone-warn { --pj-tone: var(--pj-warn); color: var(--pj-warn); }\n.pj-tone-muted { --pj-tone: var(--pj-muted); }\n\n/* ---- 按鈕補充樣式 ---- */\n.pj-btn-small { padding: 2px 8px; font-size: 13px; min-height: 28px; }\n.pj-btn-link { background: none; border: none; padding: 0 4px; color: var(--pj-accent); font-size: 13px; cursor: pointer; }\n.pj-btn-icon { padding: 2px 8px; min-width: 32px; }\n.pj-root button:focus-visible, .pj-root [role=\"option\"]:focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 2px; }\n.pj-root button:disabled { opacity: .45; cursor: default; }\n\n/* ---- 標籤 ---- */\n.pj-tag {\n  display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 11px; line-height: 1.45; white-space: nowrap;\n  color: var(--pj-tone, var(--pj-muted));\n  background: color-mix(in srgb, var(--pj-tone, var(--pj-muted)) 12%, transparent);\n}\n\n/* ---- 提示列 ---- */\n.pj-notice {\n  display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin: 0; border-radius: var(--pj-radius-sm); font-size: 12px; line-height: 1.45;\n  color: var(--pj-tone, var(--pj-muted));\n  background: color-mix(in srgb, var(--pj-tone, var(--pj-muted)) 12%, transparent);\n}\n.pj-notice-text { flex: 1; }\n\n/* ---- 轉圈（酒館沒有 Spinner 時） ---- */\n.pj-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--pj-line); border-top-color: var(--pj-accent); border-radius: 50%; animation: pj-spin 0.8s linear infinite; vertical-align: middle; }\n@keyframes pj-spin { to { transform: rotate(360deg); } }\n\n/* ---- 狀態外框 ---- */\n.pj-frame { padding: 12px 0; }\n.pj-frame-loading { display: flex; align-items: center; gap: 8px; color: var(--pj-muted); }\n.pj-empty { color: var(--pj-muted); padding: 16px 0; }\n\n/* ---- 折疊區塊 ---- */\n.pj-collapsible { margin: 4px 0; }\n.pj-collapsible-head {\n  display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 0; background: none; border: none; color: inherit; font: inherit; text-align: left; cursor: pointer;\n}\n.pj-collapsible-head:hover { color: var(--pj-accent); }\n.pj-collapsible-title { flex: 1; min-width: 0; }\n.pj-collapsible-info { color: var(--pj-muted); font-size: 12px; white-space: nowrap; }\n.pj-collapsible-body { padding: 2px 0 6px 12px; }\n.pj-record > .pj-collapsible > .pj-collapsible-body { padding-left: 0; }\n.pj-caret { color: var(--pj-muted); width: 12px; flex: none; font-size: 11px; }\n\n/* ---- 下拉選單（自己畫） ---- */\n.pj-dropdown { position: relative; display: inline-block; min-width: 120px; }\n/* 打開的下拉清單蓋在後面的列和區塊上面 */\n.pj-dropdown.pj-open { z-index: 30; }\n.pj-set-row:has(.pj-open), .pj-set-group:has(.pj-open), .pj-set-plugin:has(.pj-open), .pj-set-rules:has(.pj-open), .pj-set-rules:has(.pj-more-menu) { position: relative; z-index: 30; }\n.pj-dropdown-button {\n  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 32px; padding: 4px 12px;\n  background: var(--pj-input); color: inherit; font: inherit; border: 1px solid var(--pj-border); border-radius: var(--pj-radius-md); cursor: pointer;\n}\n.pj-dropdown-button:hover { border-color: var(--pj-accent); }\n.pj-dropdown-list {\n  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 280px; overflow-y: auto;\n  background: var(--pj-surface); border: 1px solid var(--pj-border); border-radius: var(--pj-radius-md); padding: 4px;\n  box-shadow: 0 8px 24px color-mix(in srgb, var(--pj-ink) 18%, transparent);\n}\n.pj-dropdown-item { display: flex; justify-content: space-between; gap: 12px; padding: 4px 8px; border-radius: var(--pj-radius-sm); cursor: pointer; white-space: nowrap; }\n.pj-dropdown-item.pj-active { background: var(--pj-soft); }\n.pj-dropdown-item.pj-selected { color: var(--pj-accent); }\n.pj-dropdown-hint { color: var(--pj-muted); font-size: 12px; }\n\n/* ---- 頁籤與頁內切換（§3.7，比照 STcontext 的頁籤） ---- */\n.pj-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--pj-border-soft); }\n.pj-segmented { display: flex; flex-wrap: wrap; gap: 6px; }\n.pj-tab, .pj-segment {\n  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 4px 12px;\n  border: 1px solid transparent; border-radius: var(--pj-radius-md); background: none; color: var(--pj-muted); font: inherit; cursor: pointer;\n}\n.pj-tab:hover, .pj-segment:hover { color: var(--pj-ink); background: var(--pj-tint); }\n.pj-tab.pj-selected, .pj-segment.pj-selected { color: var(--pj-accent); background: var(--pj-soft); border-color: var(--pj-accent-border); font-weight: 600; }\n.pj-segmented-mini .pj-segment { min-height: 28px; padding: 2px 10px; font-size: 12px; }\n.pj-segment:disabled { opacity: 0.5; cursor: not-allowed; }\n.pj-tab-count { font-size: 11px; color: var(--pj-muted); }\n\n/* ---- 原文檢視、細捲軸 ---- */\n.pj-raw { margin: 4px 0; padding: 6px 8px; white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.45; background: var(--pj-tint); border-radius: var(--pj-radius-sm); overflow: auto; max-height: 280px; }\n.pj-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }\n.pj-root ::-webkit-scrollbar { width: 6px; height: 6px; }\n.pj-root ::-webkit-scrollbar-thumb { background: var(--pj-line); border-radius: 3px; }\n.pj-root ::-webkit-scrollbar-track { background: transparent; }\n.pj-root [class*=\"pj-\"] { overscroll-behavior: contain; }\n@media (prefers-reduced-motion: reduce) { .pj-root *, .pj-root *::before, .pj-root *::after { animation: none !important; transition: none !important; } }\n:root[data-dsh-motion=\"reduced\"] .pj-root *, :root[data-dsh-motion=\"reduced\"] .pj-root *::before, :root[data-dsh-motion=\"reduced\"] .pj-root *::after { animation: none !important; transition: none !important; }\n\n/* ---- 卡片 ---- */\n.pj-card { border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-lg); padding: 10px 11px; margin: 0; background: var(--pj-surface); }\n.pj-card-head { display: flex; align-items: center; gap: 8px; }\n.pj-card-head > :first-child { flex: 1; min-width: 0; }\n.pj-card-foot { display: flex; justify-content: flex-end; }\n.pj-stage-title { font-weight: 600; }\n.pj-stage-running { border-style: dashed; }\n.pj-kv { font-size: 12px; line-height: 1.45; }\n.pj-kv-key { color: var(--pj-muted); }\n\n/* ---- 事件、變量變化 ---- */\n.pj-events { display: flex; flex-direction: column; gap: 4px; }\n.pj-event { display: flex; align-items: baseline; gap: 8px; }\n.pj-event-text { flex: 1; }\n.pj-changes { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.45; }\n.pj-change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }\n.pj-change-path { color: var(--pj-muted); }\n.pj-change-value { word-break: break-word; }\n.pj-changes-deferred { margin-top: 8px; }\n.pj-subhead { font-size: 12px; line-height: 1.45; font-weight: 600; color: var(--pj-muted); margin: 0 0 4px; }\n.pj-section + .pj-section { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--pj-line); }\n.pj-mask-note { font-size: 12px; color: var(--pj-muted); margin: 4px 0; }\n.pj-notes { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--pj-warn); }\n.pj-plain-list { font-size: 12px; }\n.pj-others { display: flex; flex-direction: column; gap: 4px; }\n.pj-trace { font-size: 12px; display: flex; flex-direction: column; gap: 2px; }\n\n/* ---- 摘要一行 ---- */\n.pj-summary { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }\n.pj-summary-rest { color: var(--pj-muted); font-size: 12px; }\n\n/* ---- A1 狀態一節 ---- */\n.pj-status-row { display: flex; align-items: center; gap: 8px; }\n.pj-status-mode { flex: 1; min-width: 0; }\n.pj-status-sub { font-size: 12px; line-height: 1.45; }\n\n/* ---- A2 生成進度（寬度交給宿主的停靠區，不另設；完整預覽扣掉狀態列，只有預覽區捲動） ---- */\n.pj-composer { padding: 8px 12px; border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-lg); background: var(--pj-surface); }\n.pj-composer-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.pj-composer-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pj-composer-time { font-size: 12px; }\n.pj-bar { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--pj-line); overflow: hidden; }\n.pj-bar-fill { height: 100%; background: var(--pj-accent); transition: width .3s ease; }\n.pj-preview { margin-top: 8px; padding-left: 8px; border-left: 2px solid var(--pj-border); white-space: pre-wrap; word-break: break-word; font-size: 13px; color: var(--pj-muted); line-height: 1.55; overflow-y: auto; }\n.pj-preview-one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pj-preview-three { max-height: 4.65em; }\n.pj-preview-full { max-height: calc(40vh - 64px); }\n\n/* ---- A3 本輪裁定（收合時極淡，展開後才像卡片；裡面靠小標題和細線分段） ---- */\n.pj-turn { margin: 6px 0 10px; font-size: 13px; }\n.pj-turn > .pj-collapsible, .pj-turn-settling {\n  margin: 0; padding: 6px 10px; border-radius: var(--pj-radius-md);\n  border: 1px solid color-mix(in srgb, var(--pj-border) 48%, transparent);\n  background: color-mix(in srgb, var(--pj-ink) 2.5%, transparent);\n}\n.pj-turn > .pj-collapsible.pj-open {\n  padding: 8px 10px; border-color: var(--pj-border-soft);\n  background: color-mix(in srgb, var(--pj-accent) 4%, var(--pj-surface));\n}\n.pj-turn > .pj-collapsible > .pj-collapsible-head { padding: 0; }\n.pj-turn > .pj-collapsible > .pj-collapsible-body { padding: 8px 0 0; margin-top: 6px; border-top: 1px solid var(--pj-line); }\n.pj-turn-body { display: flex; flex-direction: column; }\n.pj-turn-actions { display: flex; justify-content: flex-end; }\n.pj-fallback { display: flex; flex-direction: column; gap: 4px; }\n\n/* ---- B0 面板（自己捲動；宿主的面板容器不替插件捲） ---- */\n.pj-panel {\n  display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; padding: 10px 10px 24px;\n  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; container-type: inline-size;\n}\n.pj-panel > * { flex: none; }\n.pj-panel-head { display: flex; flex-direction: column; gap: 2px; }\n.pj-panel-title { font-family: var(--dsh-tavern-font-display, inherit); font-size: 15px; font-weight: 700; }\n.pj-panel-body { display: flex; flex-direction: column; gap: 10px; }\n\n/* ---- B1 紀錄 › 裁定 ---- */\n.pj-records-grid { display: block; }\n.pj-turn-list { display: none; }\n.pj-turn-picker { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 8px; }\n.pj-turn-running { display: inline-flex; align-items: center; gap: 4px; }\n.pj-input-line { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pj-record { display: flex; flex-direction: column; gap: 6px; }\n.pj-record-summary { margin: 0 0 4px; }\n.pj-record > .pj-collapsible { margin: 0; padding-top: 6px; border-top: 1px solid var(--pj-line); }\n.pj-record > .pj-collapsible > .pj-collapsible-head { font-weight: 600; }\n.pj-stages { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }\n.pj-turn-item {\n  display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 1px 8px; width: 100%; padding: 4px 8px; border: none; border-radius: var(--pj-radius-sm);\n  background: none; color: inherit; font: inherit; font-size: 12px; text-align: left; cursor: pointer;\n}\n.pj-turn-item:hover { background: var(--pj-soft); }\n.pj-turn-item.pj-selected { background: var(--pj-soft); color: var(--pj-accent); }\n.pj-turn-no { flex: 1; }\n.pj-turn-input:empty { display: none; }\n.pj-turn-host { flex: none; font-size: 11px; font-weight: 400; color: var(--pj-muted); }\n.pj-turn-title { display: none; align-items: baseline; gap: 8px; margin: 0 0 6px; font-weight: 600; }\n/* 第二行：玩家輸入。沒有輸入（開場白）時不佔一行 */\n.pj-turn-input { order: 1; flex: 0 0 100%; box-sizing: border-box; padding-left: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pj-muted); }\n.pj-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--pj-tone, var(--pj-muted)); }\n@container (min-width: 480px) {\n  .pj-records-grid { display: grid; grid-template-columns: minmax(140px, 32%) 1fr; gap: 12px; }\n  .pj-turn-list { display: flex; flex-direction: column; gap: 2px; max-height: 70vh; overflow-y: auto; border-right: 1px solid var(--pj-line); padding-right: 8px; }\n  .pj-records-main .pj-turn-picker { display: none; }\n  .pj-turn-title { display: flex; }\n}\n\n/* ---- B1 紀錄 › 提示詞 ---- */\n.pj-prompt { display: flex; flex-direction: column; gap: 8px; }\n.pj-prompt-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.pj-prompt > .pj-muted { font-size: 12px; }\n.pj-tree { border-top: 1px solid var(--pj-line); padding-top: 4px; }\n.pj-tree > .pj-tree-node + .pj-tree-node { border-top: 1px solid var(--pj-line); }\n.pj-tree-leaf > .pj-collapsible-head { font-size: 12px; }\n.pj-tree-info { display: inline-flex; align-items: center; gap: 4px; color: var(--pj-muted); font-size: 12px; white-space: nowrap; }\n\n/* ---- 詳情面板（openOverlay 裡） ---- */\n.pj-overlay {\n  width: min(680px, calc(100vw - 32px)); max-height: calc(100vh - 64px); margin: 32px auto; display: flex; flex-direction: column;\n  background: var(--pj-surface); border-radius: var(--pj-radius-lg); border: 1px solid var(--pj-border-soft);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--pj-ink) 24%, transparent);\n}\n.pj-overlay-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--pj-line); }\n.pj-overlay-title { flex: 1; margin: 0; font-size: 15px; font-weight: 700; font-family: var(--dsh-tavern-font-display, inherit); }\n.pj-overlay-body { padding: 12px 16px; overflow-y: auto; }\n.pj-detail { display: flex; flex-direction: column; gap: 4px; }\n.pj-raw-batch { margin-bottom: 12px; }\n@media (max-width: 480px) {\n  .pj-overlay { width: 100vw; max-height: 100vh; height: 100vh; margin: 0; border-radius: 0; }\n}\n\n/* ---- 最小啟用入口 ---- */\n/* ---- 主要、危險按鈕（介面 §2.1 四級按鈕的兩級） ---- */\n.pj-btn-primary { background: var(--pj-accent); border-color: var(--pj-accent); color: var(--pj-surface); }\n.pj-btn-danger { background: var(--pj-error); border-color: var(--pj-error); color: var(--pj-surface); }\n\n/* ---- D3 確認框（§8.6.1）：小尺寸、置中 ---- */\n.pj-confirm-backdrop { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; background: color-mix(in srgb, var(--pj-ink) 28%, transparent); }\n.pj-confirm {\n  width: min(420px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; padding: 16px;\n  background: var(--pj-surface); border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-lg);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--pj-ink) 24%, transparent);\n}\n.pj-confirm-title { margin: 0; font-size: 15px; font-weight: 700; font-family: var(--dsh-tavern-font-display, inherit); }\n.pj-confirm-body { color: var(--pj-muted); }\n.pj-confirm-check { display: flex; align-items: center; gap: 6px; font-size: 12px; }\n.pj-confirm-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 4px; }\n\n/* ---- 紀錄 › 前情（§8.1.2） ---- */\n.pj-volumes { display: flex; flex-direction: column; gap: 10px; }\n.pj-vol-head { display: flex; flex-direction: column; gap: 4px; }\n.pj-vol-head-row { display: flex; align-items: center; gap: 8px; justify-content: space-between; }\n.pj-vol-head .pj-muted, .pj-vol-foot { font-size: 12px; line-height: 1.45; }\n.pj-meter { position: relative; height: 6px; border-radius: 999px; background: var(--pj-tint); overflow: hidden; }\n.pj-meter-fill { height: 100%; border-radius: 999px; background: var(--pj-accent); }\n.pj-meter-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--pj-border); }\n.pj-vol-tip { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }\n.pj-linkish { background: none; border: none; padding: 0; text-align: left; color: var(--pj-muted); font: inherit; cursor: pointer; }\n.pj-vol-list { display: flex; flex-direction: column; border-top: 1px solid var(--pj-line); }\n.pj-vol-list > .pj-vol { border-bottom: 1px solid var(--pj-line); }\n.pj-vol-anchor > .pj-collapsible-head { color: var(--pj-accent); }\n.pj-vol-body, .pj-vol-edit { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 8px 12px; }\n.pj-vol-job { display: flex; align-items: center; gap: 8px; }\n.pj-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }\n.pj-textarea {\n  width: 100%; min-height: 8em; resize: vertical; padding: 6px 8px; font: inherit; line-height: 1.55; color: var(--pj-ink);\n  background: var(--pj-input); border: 1px solid var(--pj-border); border-radius: var(--pj-radius-sm);\n}\n.pj-textarea:focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 1px; }\n.pj-more { position: relative; }\n.pj-more-menu {\n  position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; min-width: 160px; display: flex; flex-direction: column; padding: 4px;\n  background: var(--pj-surface); border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-md);\n  box-shadow: 0 8px 24px color-mix(in srgb, var(--pj-ink) 18%, transparent);\n}\n.pj-more-item { background: none; border: none; padding: 6px 8px; text-align: left; font: inherit; color: var(--pj-ink); border-radius: var(--pj-radius-sm); cursor: pointer; }\n.pj-more-item:hover:not(:disabled) { background: var(--pj-tint); }\n\n/* ---- A4 卷分隔線（§8.5.4） ---- */\n.pj-divider { margin-top: 6px; }\n.pj-divider-line > .pj-collapsible-head { color: var(--pj-muted); font-size: 12px; }\n.pj-divider .pj-vol-body { font-size: 12px; }\n\n/* ---- 最小啟用入口：分卷測試門檻 ---- */\n\n/* ---- B2～B4 設定分頁（介面 §8.2、§8.3.3） ---- */\n.pj-set-page { display: flex; flex-direction: column; gap: 16px; }\n.pj-set-page-tools { display: flex; justify-content: flex-end; margin-bottom: -12px; }\n.pj-set { display: flex; flex-direction: column; gap: 8px; container-type: inline-size; }\n.pj-set-head { display: flex; flex-direction: column; gap: 2px; }\n.pj-set-title { font-weight: 600; font-family: var(--dsh-tavern-font-display, inherit); }\n.pj-set-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.pj-set-tools > :first-child { flex: 1 1 160px; }\n.pj-set-mine { display: inline-flex; align-items: center; gap: 6px; color: var(--pj-muted); }\n.pj-set-saved { font-size: 12px; }\n.pj-set-group { border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-md); background: var(--pj-surface); }\n.pj-set-group > .pj-collapsible-head { padding: 8px 10px; }\n.pj-set-group > .pj-collapsible-body { padding: 0 10px 10px; display: flex; flex-direction: column; }\n.pj-set-sub { border-top: 1px solid var(--pj-line); padding-top: 4px; }\n.pj-set-subtitle { color: var(--pj-muted); font-size: 12px; padding: 6px 0 2px; }\n.pj-set-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--pj-line); }\n.pj-set-row:first-child { border-top: 0; }\n/* 480px 以上：標籤在左、控件在右；多行文字仍是標籤在上（介面 §8.2.4） */\n@container (min-width: 480px) {\n  .pj-set-row { grid-template-columns: minmax(0, 1fr) auto; }\n  .pj-set-row.pj-set-wide { grid-template-columns: minmax(0, 1fr); }\n}\n.pj-set-row > :not(.pj-set-label):not(.pj-set-control) { grid-column: 1 / -1; }\n.pj-set-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n.pj-set-from { font-size: 12px; }\n/* 沒設、用下一層的值：淡色文字（介面 §8.2.2）。不用 opacity：它會讓這一列自成一層，下拉清單會被下一列蓋住 */\n.pj-set-inherited .pj-set-control .pj-dropdown-value, .pj-set-inherited .pj-set-control .pj-number-input, .pj-set-inherited .pj-set-preview { color: var(--pj-muted); }\n.pj-set-control { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }\n@container (min-width: 480px) { .pj-set-control { align-items: flex-end; } }\n.pj-set-wide .pj-set-control { align-items: stretch; }\n.pj-set-hint { font-size: 12px; }\n.pj-set-over { font-size: 12px; color: var(--pj-warn); }\n.pj-set-message { font-size: 12px; color: var(--pj-error); }\n.pj-set-error { box-shadow: inset 2px 0 0 var(--pj-error); padding-left: 8px; }\n.pj-set-foot { display: flex; justify-content: flex-end; }\n.pj-set-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }\n.pj-set-preview { all: unset; cursor: pointer; color: var(--pj-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; max-width: 100%; }\n.pj-set-preview:focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 2px; }\n.pj-set-text { display: flex; flex-direction: column; gap: 4px; }\n.pj-input, .pj-textarea {\n  width: 100%; background: var(--pj-input); color: inherit; font: inherit;\n  border: 1px solid var(--pj-border); border-radius: var(--pj-radius-sm); padding: 4px 8px;\n}\n.pj-textarea { resize: vertical; min-height: 4.5em; line-height: 1.5; }\n.pj-input:focus-visible, .pj-textarea:focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 0; }\n.pj-number { display: inline-flex; align-items: center; gap: 4px; }\n.pj-number-input { width: 7em; text-align: right; }\n.pj-switch { display: inline-flex; align-items: center; position: relative; }\n.pj-switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }\n.pj-switch-track { width: 32px; height: 18px; border-radius: 9px; background: var(--pj-border); position: relative; transition: background 120ms; }\n.pj-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--pj-surface); transition: transform 120ms; }\n.pj-switch input:checked + .pj-switch-track { background: var(--pj-accent); }\n.pj-switch input:checked + .pj-switch-track::after { transform: translateX(14px); }\n.pj-switch input:focus-visible + .pj-switch-track { outline: 2px solid var(--pj-accent); outline-offset: 2px; }\n.pj-set-plugins { display: flex; flex-direction: column; gap: 8px; }\n.pj-set-plugin { border: 1px solid var(--pj-line); border-radius: var(--pj-radius-sm); padding: 8px; display: flex; flex-direction: column; gap: 6px; }\n.pj-set-plugin-head { font-weight: 600; }\n.pj-set-allow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }\n.pj-set-allow > .pj-set-name { min-width: 4em; }\n.pj-set-rules { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-md); }\n.pj-set-rules .pj-set-actions { justify-content: flex-start; }\n.pj-set-rules-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }\n.pj-set-rules.pj-faded > :not(.pj-set-passthrough):not(.pj-set-title) { color: var(--pj-muted); }\n.pj-set-passthrough { border-top: 1px solid var(--pj-line); }\n\n/* 搜尋框（介面 §3.1）：宿主的 SearchBox 不帶樣式，這裡補 */\n.pj-search {\n  display: flex; align-items: center; gap: 6px; min-width: 0;\n  background: var(--pj-input); border: 1px solid var(--pj-border); border-radius: var(--pj-radius-sm); padding: 0 8px; color: var(--pj-muted);\n}\n.pj-search:focus-within { outline: 2px solid var(--pj-accent); outline-offset: 0; }\n.pj-search-icon { flex: none; }\n.pj-search-input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--pj-ink); font: inherit; padding: 4px 0; }\n.pj-search-input::placeholder { color: var(--pj-muted); }\n.pj-search-input::-webkit-search-cancel-button { cursor: pointer; }\n\n/* B5 模板分頁 */\n.pj-tpl { display: flex; flex-direction: column; gap: 8px; }\n.pj-tpl-entry { display: flex; flex-direction: column; gap: 4px; }\n.pj-tpl-tags { display: inline-flex; gap: 4px; }\n.pj-tpl-sources { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; font-size: 12px; color: var(--pj-muted); }\n.pj-tpl-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }\n.pj-tpl-full { display: flex; flex-direction: column; gap: 8px; }\n.pj-tpl-message { display: flex; flex-direction: column; gap: 4px; }\n.pj-tpl-role { font-size: 12px; font-weight: 600; color: var(--pj-muted); border-bottom: 1px solid var(--pj-line); padding-bottom: 2px; }\n.pj-set-model { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }\n\n/* ---- 規則區（介面 §8.3，M8a） ---- */\n.pj-rule-summary { display: flex; flex-direction: column; gap: 4px; }\n.pj-rule-summary p { margin: 0; }\n.pj-rule-line { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }\n.pj-rule-summary.pj-faded, .pj-rule-summary.pj-faded .pj-rule-id { color: var(--pj-muted); }\n.pj-rule-stages { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 2px; font-size: 13px; }\n.pj-rule-stages li { display: flex; align-items: baseline; gap: 8px; }\n.pj-rule-no { color: var(--pj-muted); min-width: 1.5em; text-align: right; font-variant-numeric: tabular-nums; }\n.pj-rule-id { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; min-width: 6em; }\n@media (min-width: 480px) { .pj-rule-stages { grid-template-columns: 1fr 1fr; column-gap: 16px; } }\n.pj-starter { width: min(460px, calc(100vw - 32px)); }\n.pj-starter-list { display: flex; flex-direction: column; gap: 6px; }\n.pj-starter-item { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 8px; padding: 8px 10px; border: 1px solid var(--pj-border-soft); border-radius: var(--pj-radius-md); cursor: pointer; }\n.pj-starter-item.pj-on { border-color: var(--pj-accent); background: var(--pj-soft); }\n.pj-starter-name { font-weight: 600; }\n\n/* ---- 規則編輯器（介面 §8.4，M8a） ---- */\n/* JSON 樹用 pj-jtree-*：pj-tree-* 已經是紀錄、模板、分卷摘要的「結構」檢視在用（panel.js、template.js） */\n.pj-overlay.pj-editor { width: min(1040px, calc(100vw - 32px)); height: min(86vh, 820px); }\n/* 480px 以下和其他浮層一樣全螢幕（上面這行比 .pj-overlay 具體，要另外蓋過） */\n@media (max-width: 480px) {\n  .pj-overlay.pj-editor { width: 100vw; height: 100vh; }\n}\n.pj-editor-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--pj-line); }\n.pj-editor-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; }\n.pj-editor > .pj-notice { margin: 0 16px 6px; }\n.pj-editor-body { flex: 1 1 auto; min-height: 0; display: flex; border-top: 1px solid var(--pj-line); border-bottom: 1px solid var(--pj-line); }\n.pj-editor-left { flex: 0 0 55%; min-width: 0; display: flex; }\n.pj-editor-split { flex: none; width: 6px; cursor: col-resize; background: var(--pj-line); }\n.pj-editor-split:hover { background: var(--pj-accent-border); }\n.pj-editor-right { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }\n.pj-editor-single { flex-direction: column; }\n.pj-editor-source { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; }\n.pj-editor-code { flex: 1 1 auto; min-height: 0; display: flex; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 20px; }\n.pj-editor-gutter { flex: none; overflow: hidden; padding: 8px 0; min-width: 3.5em; text-align: right; color: var(--pj-muted); background: var(--pj-tint); user-select: none; }\n.pj-editor-ln { height: 20px; padding: 0 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }\n.pj-editor-ln.pj-tone-error { background: color-mix(in srgb, var(--pj-error) 16%, transparent); }\n.pj-editor-ln.pj-tone-warn { background: color-mix(in srgb, var(--pj-warn) 14%, transparent); }\n.pj-editor-text { flex: 1 1 auto; min-width: 0; resize: none; margin: 0; padding: 8px; border: 0; outline: 0; background: var(--pj-input); color: var(--pj-ink); font: inherit; line-height: 20px; white-space: pre; overflow: auto; tab-size: 2; }\n.pj-editor-tabs { display: flex; align-items: center; gap: 2px; padding: 6px 8px 0; border-bottom: 1px solid var(--pj-line); flex-wrap: wrap; }\n.pj-editor-tabs > .pj-btn { margin-left: auto; margin-bottom: 4px; }\n.pj-editor-tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 10px; color: var(--pj-muted); font: inherit; font-size: 13px; cursor: pointer; }\n.pj-editor-tab.pj-on { color: var(--pj-ink); border-bottom-color: var(--pj-accent); }\n.pj-editor-tab:disabled { cursor: default; opacity: 1; color: color-mix(in srgb, var(--pj-muted) 60%, transparent); }\n.pj-editor-pane { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 12px; }\n.pj-editor-status { display: flex; align-items: center; gap: 16px; padding: 6px 16px; font-size: 12px; }\n.pj-editor-counts { font-variant-numeric: tabular-nums; }\n.pj-editor-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--pj-line); background: var(--pj-surface); }\n.pj-editor-narrow { width: 100vw; height: 100vh; max-height: 100vh; margin: 0; border-radius: 0; }\n.pj-jtree { display: flex; flex-direction: column; gap: 6px; }\n.pj-jtree-search { border: 1px solid var(--pj-border); border-radius: var(--pj-radius-md); padding: 4px 8px; background: var(--pj-input); }\n.pj-jtree-list { list-style: none; margin: 0; padding: 0; }\n.pj-jtree-row { display: flex; align-items: center; gap: 2px; min-height: 22px; }\n.pj-jtree-caret { flex: none; width: 16px; background: none; border: 0; padding: 0; color: var(--pj-muted); font-size: 11px; cursor: pointer; }\n.pj-jtree-node { display: flex; align-items: baseline; gap: 4px; min-width: 0; background: none; border: 0; padding: 1px 4px; border-radius: var(--pj-radius-sm); color: inherit; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }\n.pj-jtree-node:hover { background: var(--pj-tint); }\n.pj-jtree-key { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }\n.pj-jtree-value { color: var(--pj-muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n.pj-jtree-row.pj-tone-error .pj-jtree-key { color: var(--pj-error); }\n.pj-jtree-row.pj-tone-warn .pj-jtree-key { color: var(--pj-warn); }\n.pj-problems { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }\n.pj-problem-btn { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; background: none; border: 0; border-radius: var(--pj-radius-sm); padding: 6px 8px; color: inherit; font: inherit; text-align: left; cursor: pointer; }\n.pj-problem-btn:hover { background: var(--pj-tint); }\n.pj-problem-path { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--pj-tone); }\n.pj-problem-msg { grid-column: 1; color: var(--pj-ink); font-size: 13px; }\n.pj-problem-line { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 12px; }\n\n/* ---- 預覽、試跑（介面 §8.4.2、§8.4.3，M8b） ---- */\n.pj-editor-keep[hidden] { display: none; }\n.pj-editor-keep { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }\n.pj-tryrun { display: flex; flex-direction: column; gap: 8px; }\n.pj-tryrun-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }\n.pj-tryrun-head { justify-content: space-between; font-weight: 600; margin: 0; }\n.pj-tryrun-label { font-size: 13px; color: var(--pj-muted); }\n.pj-tryrun-form { display: flex; flex-direction: column; gap: 8px; }\n.pj-tryrun-box { border: 1px solid var(--pj-line); border-radius: var(--pj-radius-md); padding: 8px 10px; background: var(--pj-tint); }\n.pj-tryrun-actions { justify-content: flex-end; }\n.pj-tryrun-dice { display: flex; flex-direction: column; gap: 4px; }\n.pj-tryrun-dicerow { display: grid; grid-template-columns: minmax(0, 1fr) 8em; align-items: center; gap: 4px 8px; font-size: 12px; }\n.pj-tryrun-dicerow > .pj-muted, .pj-tryrun-dicerow > :first-child { grid-column: 1 / -1; }\n.pj-tryrun-num { width: 8em; max-width: 100%; }\n.pj-tryrun-questions { display: flex; flex-direction: column; gap: 8px; }\n.pj-tryrun-question p { margin: 4px 0; }\n.pj-tryrun-checks, .pj-tryrun-radios { display: flex; flex-wrap: wrap; gap: 6px 14px; }\n.pj-tryrun-rows { display: flex; flex-direction: column; gap: 6px; }\n.pj-tryrun-listrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; padding: 6px; border: 1px solid var(--pj-line); border-radius: var(--pj-radius-sm); }\n.pj-tryrun-field { display: flex; flex-direction: column; gap: 2px; min-width: 8em; flex: 1 1 8em; }\n.pj-tryrun-result { display: flex; flex-direction: column; gap: 8px; }\n.pj-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }\n.pj-check input { accent-color: var(--pj-accent); margin: 0; }\n\n/* ---- 勾選框、單選鈕自己畫（介面 §1.2，M9b）：仍是原生元素，鍵盤和讀屏照常，只換外觀；開關（pj-switch）另外畫 ---- */\n.pj-root input:is([type='checkbox'], [type='radio']):not(.pj-switch input) {\n  appearance: none; flex: none; width: 16px; height: 16px; margin: 0; display: inline-grid; place-content: center; cursor: pointer;\n  background: var(--pj-input); border: 1px solid var(--pj-border); border-radius: 4px;\n}\n.pj-root input[type='radio']:not(.pj-switch input) { border-radius: 50%; }\n.pj-root input:is([type='checkbox'], [type='radio']):not(.pj-switch input):checked { background: var(--pj-accent); border-color: var(--pj-accent); }\n.pj-root input[type='checkbox']:not(.pj-switch input):checked::before { content: ''; width: 9px; height: 5px; border: solid var(--pj-surface); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }\n.pj-root input[type='radio']:not(.pj-switch input):checked::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--pj-surface); }\n.pj-root input:is([type='checkbox'], [type='radio']):focus-visible { outline: 2px solid var(--pj-accent); outline-offset: 2px; }\n\n/* ---- 觸控裝置（介面 §1.7，M9b）：放在最後，蓋過上面的尺寸；滑鼠操作的畫面不變 ---- */\n@media (pointer: coarse) {\n  /* 可點範圍至少 40px */\n  .pj-root :is(.pj-btn, .pj-btn-link, .pj-tab, .pj-segment, .pj-dropdown-button, .pj-dropdown-item, .pj-collapsible-head, .pj-turn-item, .pj-editor-tab, .pj-editor-counts, .pj-problem-btn, .pj-more-item, .pj-check, .pj-set-preview, .pj-jtree-row, .pj-jtree-node) { min-height: 40px; }\n  .pj-root :is(.pj-btn, .pj-segment, .pj-tab, .pj-btn-icon) { min-width: 40px; }\n  .pj-root .pj-jtree-caret { width: 40px; min-height: 40px; }\n  .pj-root :is(.pj-jtree-node, .pj-check, .pj-set-preview) { align-items: center; }\n  .pj-root .pj-set-preview { line-height: 40px; }\n  /* 開關看起來一樣大，只把可點範圍往外擴 */\n  .pj-root .pj-switch input { inset: -11px -4px; width: 40px; height: 40px; }\n  /* 輸入框 16px：小於 16px 時手機瀏覽器點進去會自動放大整頁 */\n  .pj-root :is(.pj-input, .pj-textarea, .pj-search-input, .pj-editor-code) { font-size: 16px; }\n  .pj-root :is(.pj-input, .pj-search-input) { min-height: 40px; }\n}\n/* 全螢幕浮層改用 dvh：手機網址列收放時，底部按鈕才不會被擋住 */\n@media (max-width: 480px) {\n  .pj-overlay, .pj-overlay.pj-editor { height: 100dvh; max-height: 100dvh; }\n}\n.pj-overlay.pj-editor-narrow { height: 100dvh; max-height: 100dvh; }\n"
     // ---- src/client/plugin-id.js ----
     const __m_src_client_plugin_id = (() => {
       // 插件 ID：必須和 package.json 的 name 一致。
@@ -92,7 +92,7 @@ window.__ModuleLoader__.load({
         'change.reverted': '已改回（书记改成 {value}）',
         'change.revertedOnly': '书记改了，已改回',
         'change.rejected': '被拒绝',
-        'change.deferred': '第 {turn} 轮补上',
+        'change.deferred': '{turn}补上',
         'change.none': '这一轮没有改动变量',
         'change.empty': '（空）',
 
@@ -108,19 +108,24 @@ window.__ModuleLoader__.load({
         'panel.tab.records': '记录',
         'panel.section.ruling': '裁定',
         'panel.section.prompt': '提示词',
-        'panel.notFound': '找不到第 {turn} 轮（可能已回退）',
+        'panel.notFound': '找不到这一轮（DSH 第 {turn} 号，可能已回退）',
 
         // 紀錄 › 裁定
         'records.prev': '上一轮',
         'records.next': '下一轮',
         'records.latest': '回到最新',
-        'records.turn': '第 {turn} 轮',
+        'turn.floor': '第 {floor} 轮',
+        'turn.host': 'DSH 第 {turn} 号',
+        'turn.floorRange': '第 {from}～{to} 轮',
+        'turn.hostRange': 'DSH 第 {from}～{to} 号',
+        'records.more': '加载更早',
+        'records.loadingMore': '加载中…',
         'records.turnRunning': '生成中的这一轮',
         'records.empty': '这局还没有裁定记录。送出第一轮后，这里会显示每轮怎么判的。',
         'records.none.passthrough': '这一轮没有裁定（直通，或由酒馆原生生成器写的）。',
         'records.none.gone': '这一轮已不在剧情里（可能已回退），记录已作废。',
         'records.none.waiting': '这一轮还在结算或等待补写，稍后就会出现记录。',
-        'records.error': '读不到第 {turn} 轮的记录',
+        'records.error': '读不到{turn}的记录',
         'records.loadError': '读不到记录',
         'records.events': '事件（{n}）',
         'records.stages': '阶段（{n}）',
@@ -142,7 +147,7 @@ window.__ModuleLoader__.load({
         'records.type.fuzzy': '模糊',
         'records.type.program': '程序',
         'records.usedDefault': '（使用默认答案）',
-        'records.deferredTo': '这一轮的变量变化顺延到第 {turn} 轮才写进去。',
+        'records.deferredTo': '这一轮的变量变化顺延到{turn}才写进去。',
 
         // 階段詳情
         'detail.close': '关闭',
@@ -178,18 +183,34 @@ window.__ModuleLoader__.load({
         'prompt.region': '区段原文',
         'prompt.ago': '{n} 分钟前',
         'prompt.justNow': '刚刚',
+        'prompt.others': '其他插件的内容',
+        'prompt.others.included': '已带入 · {chars} 字',
+        'prompt.others.preset': '放在预设区',
+        'prompt.others.blocked': '被挡下 · {from}',
+        'prompt.others.default': '默认不放行',
+        'prompt.others.inOutline': '卡片的大纲里另外有它的内容',
+        'prompt.others.none': '这一轮没有送内容',
+        'prompt.others.unread.normal': '没有带入：这一轮对不上 DSH 准备的内容',
+        'prompt.others.unread.missing': '没有带入：重新生成时找不到这一轮原本的内容（例如刚回退过）',
+        'prompt.others.unread.input': '没有带入：找到的内容和这一轮的输入对不上（例如改过输入）',
+        'prompt.others.unread.error': '没有带入：向 DSH 读取时出错',
+        'prompt.others.pending.writer.allow': '已改成放行，下一次生成才会应用',
+        'prompt.others.pending.writer.block': '已改成屏蔽，下一次生成才会应用',
+        'prompt.others.pending.polish.allow': '已改成放行，重新裁定或写下一轮才会应用',
+        'prompt.others.pending.polish.block': '已改成屏蔽，重新裁定或写下一轮才会应用',
+        'prompt.others.howto': '要放行，请到「本局」页的「外部插件」改成放行。没有被卡片或本局挡下的，也可以在「插件」页改，每一局都会放行。',
 
         // 紀錄 › 前情、A4（介面 §8.1.2、§8.5.4）
         'panel.section.volumes': '前情',
-        'vol.window': '原文窗口：第 {from}～{to} 轮 · 约 {tokens} tokens',
+        'vol.window': '原文窗口：{range} · 约 {tokens} tokens',
         'vol.windowEmpty': '原文窗口：还没有写完的轮',
         'vol.untilLow': '距下次可切卷还差约 {n} tokens',
         'vol.betweenLowHigh': '可以切卷了：等段落结束（卡片的断点），最晚再约 {n} tokens 一定切',
         'vol.overHigh': '已到上限：下一轮结算完会切卷',
         'vol.tip': '建议把酒馆的自动压缩设成手动，历史压缩交给本插件',
         'vol.tipDetail': '酒馆自己的自动压缩（按轮数或百分比）会在后台另外压一份本插件读不到的摘要，重复花额度。到酒馆的「生成设置 › 上下文压缩」改成手动；书记、舞台成员自己的压缩不受影响。插件读不到这个设置，所以这行提示一直都在。',
-        'vol.overviewTitle': '《前情总览》 · {tokens} tokens · 涵盖第 {from}～{to} 轮',
-        'vol.volumeTitle': '第 {no} 卷 · 第 {from}～{to} 轮 · {tokens} tokens',
+        'vol.overviewTitle': '《前情总览》 · {tokens} tokens · 涵盖{range}',
+        'vol.volumeTitle': '第 {no} 卷 · {range} · {tokens} tokens',
         'vol.edited': '已手动修改',
         'vol.editing': '编辑中',
         'vol.edit': '编辑',
@@ -204,7 +225,7 @@ window.__ModuleLoader__.load({
         'vol.newer': '前情摘要来自较新版的本插件，这一版不读，请更新插件。',
         'vol.stopped': '摘要连续 {n} 轮失败，已停止自动重试，原文窗口暂时加长（最多到上限的 1.375 倍）。最后一次：{message}',
         'vol.failed': '上一次摘要失败（连续 {n} 次），下一轮结算完会再试：{message}',
-        'vol.dropped': '原文窗口超过上限：第 {from}～{to} 轮没有摘要，已不在提示词里。',
+        'vol.dropped': '原文窗口超过上限：{range}没有摘要，已不在提示词里。',
         'vol.retry': '重新生成摘要',
         'vol.job.cut': '正在压缩第 {no} 卷…',
         'vol.job.merge': '正在整理《前情总览》…',
@@ -214,7 +235,7 @@ window.__ModuleLoader__.load({
         'vol.regen.title': '重新生成第 {no} 卷摘要？',
         'vol.regen.body': '会调用摘要模型（花额度），并盖掉这一卷的手动修改。',
         'vol.regen.go': '重新生成',
-        'vol.divider': '── 第 {no} 卷结束 · 第 {from}～{to} 轮 ──',
+        'vol.divider': '── 第 {no} 卷结束 · {range} ──',
         'vol.dividerSummary': '摘要',
         'vol.openInPanel': '在面板中查看',
 
@@ -297,6 +318,7 @@ window.__ModuleLoader__.load({
         'set.sections.placement': '放在',
         'set.sections.external': '外部段落区',
         'set.sections.preset': '预设区',
+        'set.sections.applied': '已保存。写作在下一次生成时应用（重新生成也算）；判定和润色要重新裁定或写下一轮。「记录 › 提示词」显示的仍是上一次送出的内容。',
         'set.sections.playerBlock': '你屏蔽了「判定」，作者的材料{names}用到它，用到这些材料的题目会少一份材料',
         'set.limits.warning': '调高会让一轮更久、更花额度，大纲也可能长到写不完；调低可能让原本正常的卡出错。作者在调高的设置下写的卡，分享后在默认设置下可能跑不动。',
         'set.limits.adjusted': '已调整',
@@ -318,7 +340,7 @@ window.__ModuleLoader__.load({
         'set.copy.create': '改写本局规则',
         'set.copy.created': '已创建本局副本。',
         'set.copy.noCard': '规则来源：卡片没有声明',
-        'set.copy.source': '本局副本 · 第 {turn} 轮创建',
+        'set.copy.source': '本局副本 · {turn}创建',
         'set.copy.stale': '创建副本后卡片规则改过了',
         'set.copy.rebuild': '用卡片最新版重建',
         'set.copy.rebuildTitle': '用卡片最新版重建本局副本？',
@@ -462,7 +484,7 @@ window.__ModuleLoader__.load({
         'tryrun.preview.masked': '隐藏数值已遮住（插件设置可改成查看完整裁定记录）',
         'tryrun.preview.failed': '算不出来：{message}',
         'tryrun.preview.empty': '（空的）',
-        'tryrun.state.turn': '用的状态：第 {n} 轮的变量',
+        'tryrun.state.turn': '用的状态：{turn}的变量',
         'tryrun.state.noTurn': '用的状态：读不到变量',
         'tryrun.state.afterTrial': '用的状态：试跑裁定后的变量',
         'tryrun.state.loading': '读取本局状态…',
@@ -528,7 +550,7 @@ window.__ModuleLoader__.load({
       // 後端新增訊息用到表裡沒有的字時，test/core/hans.test.mjs 會列出缺哪幾個字。
 
       // 一個繁體字接一個簡體字
-      const CHAR_PAIRS = '灣湾後后於于丟丢並并佔占併并來来係系個个們们側侧偵侦備备傳传傷伤價价優优儲储兒儿內内兩两冊册別别刪删則则剛刚劇剧動动務务勝胜匯汇區区參参叢丛員员問问啟启單单嗎吗嘆叹圍围圖图執执報报場场壓压壞坏夠够夾夹寫写尋寻對对導导層层屬属帶带幣币幫帮幾几庫库廢废張张強强徑径從从復复態态慘惨慮虑憶忆應应戰战戲戏戶户採采換换揮挥搖摇擊击擋挡據据擲掷擴扩攔拦敗败敘叙敵敌數数斷断時时暫暂書书會会東东條条棄弃構构標标樣样樹树機机檔档檢检檻槛欄栏歷历歸归殺杀氣气決决沒没淨净減减測测湊凑準准潤润瀏浏灘滩為为烏乌無无熱热狀状獨独獲获現现環环產产畢毕畫画異异當当疊叠發发盡尽監监確确碼码種种稱称穫获筆笔節节範范簡简紀纪約约純纯級级細细組组結结絕绝絡络給给綁绑經经綱纲綴缀緒绪線线編编縮缩總总繞绕繼继續续義义聲声聽听脈脉脫脱與与舉举舊旧萊莱著着蓋盖薦荐藥药處处號号衝冲補补裡里製制複复見见規规視视覽览觸触訂订計计訊讯討讨記记設设診诊註注評评詞词詢询試试話话該该詳详誌志認认語语誤误說说誰谁調调談谈請请論论譯译議议讀读變变讓让負负貫贯費费貼贴資资較较載载輪轮輯辑輸输轉转辭辞迴回這这連连進进遊游運运過过達达遠远適适選选還还邊边針针鈕钮銅铜銜衔銷销錄录錢钱錯错鍵键鐘钟鑰钥鑽钻長长門门閃闪閉闭開开閒闲間间閘闸閱阅關关陣阵陳陈隊队階阶隨随險险隱隐雙双雜杂離离難难雲云靜静響响頁页項项順顺須须預预領领頭头頻频顆颗題题額额願愿類类顧顾顯显飾饰餘余館馆駐驻驟骤體体鬥斗麼么點点'
+      const CHAR_PAIRS = '況况灣湾籤签塊块後后於于丟丢並并佔占併并來来係系個个們们側侧偵侦備备傳传傷伤價价優优儲储兒儿內内兩两冊册別别刪删則则剛刚劇剧動动務务勝胜匯汇區区參参叢丛員员問问啟启單单嗎吗嘆叹圍围圖图執执報报場场壓压壞坏夠够夾夹寫写尋寻對对導导層层屬属帶带幣币幫帮幾几庫库廢废張张強强徑径從从復复態态慘惨慮虑憶忆應应戰战戲戏戶户採采換换揮挥搖摇擊击擋挡據据擲掷擴扩攔拦敗败敘叙敵敌數数斷断時时暫暂書书會会東东條条棄弃構构標标樣样樹树機机檔档檢检檻槛欄栏歷历歸归殺杀氣气決决沒没淨净減减測测湊凑準准潤润瀏浏灘滩為为烏乌無无熱热狀状獨独獲获現现環环產产畢毕畫画異异當当疊叠發发盡尽監监確确碼码種种稱称穫获筆笔節节範范簡简紀纪約约純纯級级細细組组結结絕绝絡络給给綁绑經经綱纲綴缀緒绪線线編编縮缩總总繞绕繼继續续義义聲声聽听脈脉脫脱與与舉举舊旧萊莱著着蓋盖薦荐藥药處处號号衝冲補补裡里製制複复見见規规視视覽览觸触訂订計计訊讯討讨記记設设診诊註注評评詞词詢询試试話话該该詳详誌志認认語语誤误說说誰谁調调談谈請请論论譯译議议讀读變变讓让負负貫贯費费貼贴資资較较載载輪轮輯辑輸输轉转辭辞迴回這这連连進进遊游運运過过達达遠远適适選选還还邊边針针鈕钮銅铜銜衔銷销錄录錢钱錯错鍵键鐘钟鑰钥鑽钻長长門门閃闪閉闭開开閒闲間间閘闸閱阅關关陣阵陳陈隊队階阶隨随險险隱隐雙双雜杂離离難难雲云靜静響响頁页項项順顺須须預预領领頭头頻频顆颗題题額额願愿類类顧顾顯显飾饰餘余館馆駐驻驟骤體体鬥斗麼么點点'
 
       // 用詞對照：[繁體說法, DSH 的說法]。預設有兩個意思：酒館預設（preset）照樣叫预设，其他的是默认
       const TERMS = [
@@ -697,7 +719,7 @@ window.__ModuleLoader__.load({
         'change.reverted': '已改回（書記改成 {value}）',
         'change.revertedOnly': '書記改了，已改回',
         'change.rejected': '被拒絕',
-        'change.deferred': '第 {turn} 輪補上',
+        'change.deferred': '{turn}補上',
         'change.none': '這一輪沒有改變量',
         'change.empty': '（空）',
 
@@ -713,19 +735,24 @@ window.__ModuleLoader__.load({
         'panel.tab.records': '紀錄',
         'panel.section.ruling': '裁定',
         'panel.section.prompt': '提示詞',
-        'panel.notFound': '找不到第 {turn} 輪（可能已回退）',
+        'panel.notFound': '找不到這一輪（DSH 第 {turn} 號，可能已回退）',
 
         // 紀錄 › 裁定
         'records.prev': '上一輪',
         'records.next': '下一輪',
         'records.latest': '回到最新',
-        'records.turn': '第 {turn} 輪',
+        'turn.floor': '第 {floor} 輪',
+        'turn.host': 'DSH 第 {turn} 號',
+        'turn.floorRange': '第 {from}～{to} 輪',
+        'turn.hostRange': 'DSH 第 {from}～{to} 號',
+        'records.more': '載入更早',
+        'records.loadingMore': '載入中…',
         'records.turnRunning': '生成中的這一輪',
         'records.empty': '這局還沒有裁定紀錄。送出第一輪後，這裡會顯示每輪怎麼判的。',
         'records.none.passthrough': '這一輪沒有裁定（直通，或由酒館原生生成器寫的）。',
         'records.none.gone': '這一輪已不在劇情裡（可能已回退），紀錄已作廢。',
         'records.none.waiting': '這一輪還在結算或等待補寫，稍後就會出現紀錄。',
-        'records.error': '讀不到第 {turn} 輪的紀錄',
+        'records.error': '讀不到{turn}的紀錄',
         'records.loadError': '讀不到紀錄',
         'records.events': '事件（{n}）',
         'records.stages': '階段（{n}）',
@@ -747,7 +774,7 @@ window.__ModuleLoader__.load({
         'records.type.fuzzy': '模糊',
         'records.type.program': '程序',
         'records.usedDefault': '（使用預設答案）',
-        'records.deferredTo': '這一輪的變量變化順延到第 {turn} 輪才寫進去。',
+        'records.deferredTo': '這一輪的變量變化順延到{turn}才寫進去。',
 
         // 階段詳情
         'detail.close': '關閉',
@@ -783,18 +810,34 @@ window.__ModuleLoader__.load({
         'prompt.region': '區段原文',
         'prompt.ago': '{n} 分鐘前',
         'prompt.justNow': '剛剛',
+        'prompt.others': '其他插件的內容',
+        'prompt.others.included': '已帶入 · {chars} 字',
+        'prompt.others.preset': '放在預設區',
+        'prompt.others.blocked': '被擋下 · {from}',
+        'prompt.others.default': '預設不放行',
+        'prompt.others.inOutline': '卡片的大綱裡另外有它的內容',
+        'prompt.others.none': '這一輪沒有送內容',
+        'prompt.others.unread.normal': '沒有帶入：這一輪對不上 DSH 準備的內容',
+        'prompt.others.unread.missing': '沒有帶入：重新生成時找不到這一輪原本的內容（例如剛回退過）',
+        'prompt.others.unread.input': '沒有帶入：找到的內容和這一輪的輸入對不上（例如改過輸入）',
+        'prompt.others.unread.error': '沒有帶入：向 DSH 讀取時出錯',
+        'prompt.others.pending.writer.allow': '已改成放行，下一次生成才會套用',
+        'prompt.others.pending.writer.block': '已改成屏蔽，下一次生成才會套用',
+        'prompt.others.pending.polish.allow': '已改成放行，重新裁定或寫下一輪才會套用',
+        'prompt.others.pending.polish.block': '已改成屏蔽，重新裁定或寫下一輪才會套用',
+        'prompt.others.howto': '要放行，請到「本局」頁的「外部插件」改成放行。沒有被卡片或本局擋下的，也可以在「插件」頁改，每一局都會放行。',
 
         // 紀錄 › 前情、A4（介面 §8.1.2、§8.5.4）
         'panel.section.volumes': '前情',
-        'vol.window': '原文窗口：第 {from}～{to} 輪 · 約 {tokens} tokens',
+        'vol.window': '原文窗口：{range} · 約 {tokens} tokens',
         'vol.windowEmpty': '原文窗口：還沒有寫完的輪',
         'vol.untilLow': '距下次可切卷還差約 {n} tokens',
         'vol.betweenLowHigh': '可以切卷了：等段落結束（卡片的斷點），最晚再約 {n} tokens 一定切',
         'vol.overHigh': '已到上限：下一輪結算完會切卷',
         'vol.tip': '建議把酒館的自動壓縮設成手動，歷史壓縮交給本插件',
         'vol.tipDetail': '酒館自己的自動壓縮（按輪數或百分比）會在後台另外壓一份本插件讀不到的摘要，重複花額度。到酒館的「生成設定 › 上下文壓縮」改成手動；書記、舞台成員自己的壓縮不受影響。插件讀不到這個設定，所以這行提示一直都在。',
-        'vol.overviewTitle': '《前情總覽》 · {tokens} tokens · 涵蓋第 {from}～{to} 輪',
-        'vol.volumeTitle': '第 {no} 卷 · 第 {from}～{to} 輪 · {tokens} tokens',
+        'vol.overviewTitle': '《前情總覽》 · {tokens} tokens · 涵蓋{range}',
+        'vol.volumeTitle': '第 {no} 卷 · {range} · {tokens} tokens',
         'vol.edited': '已手動修改',
         'vol.editing': '編輯中',
         'vol.edit': '編輯',
@@ -809,7 +852,7 @@ window.__ModuleLoader__.load({
         'vol.newer': '前情摘要來自較新版的本插件，這一版不讀，請更新插件。',
         'vol.stopped': '摘要連續 {n} 輪失敗，已停止自動重試，原文窗口暫時加長（最多到上限的 1.375 倍）。最後一次：{message}',
         'vol.failed': '上一次摘要失敗（連續 {n} 次），下一輪結算完會再試：{message}',
-        'vol.dropped': '原文窗口超過上限：第 {from}～{to} 輪沒有摘要，已不在提示詞裡。',
+        'vol.dropped': '原文窗口超過上限：{range}沒有摘要，已不在提示詞裡。',
         'vol.retry': '重新生成摘要',
         'vol.job.cut': '正在壓縮第 {no} 卷…',
         'vol.job.merge': '正在整理《前情總覽》…',
@@ -819,7 +862,7 @@ window.__ModuleLoader__.load({
         'vol.regen.title': '重新生成第 {no} 卷摘要？',
         'vol.regen.body': '會呼叫摘要模型（花額度），並蓋掉這一卷的手動修改。',
         'vol.regen.go': '重新生成',
-        'vol.divider': '── 第 {no} 卷結束 · 第 {from}～{to} 輪 ──',
+        'vol.divider': '── 第 {no} 卷結束 · {range} ──',
         'vol.dividerSummary': '摘要',
         'vol.openInPanel': '在面板中查看',
 
@@ -902,6 +945,7 @@ window.__ModuleLoader__.load({
         'set.sections.placement': '放在',
         'set.sections.external': '外部段落區',
         'set.sections.preset': '預設區',
+        'set.sections.applied': '已儲存。寫作在下一次生成時套用（重新生成也算）；判定和潤飾要重新裁定或寫下一輪。「紀錄 › 提示詞」顯示的仍是上一次送出的內容。',
         'set.sections.playerBlock': '你屏蔽了「判定」，作者的材料{names}用到它，用到這些材料的題目會少一份材料',
         'set.limits.warning': '調高會讓一輪更久、更花額度，大綱也可能長到寫不完；調低可能讓原本正常的卡出錯。作者在調高的設定下寫的卡，分享後在預設設定下可能跑不動。',
         'set.limits.adjusted': '已調整',
@@ -923,7 +967,7 @@ window.__ModuleLoader__.load({
         'set.copy.create': '改寫本局規則',
         'set.copy.created': '已建立本局副本。',
         'set.copy.noCard': '規則來源：卡片沒有聲明',
-        'set.copy.source': '本局副本 · 第 {turn} 輪建立',
+        'set.copy.source': '本局副本 · {turn}建立',
         'set.copy.stale': '建立副本後卡片規則改過了',
         'set.copy.rebuild': '用卡片最新版重建',
         'set.copy.rebuildTitle': '用卡片最新版重建本局副本？',
@@ -1067,7 +1111,7 @@ window.__ModuleLoader__.load({
         'tryrun.preview.masked': '隱藏數值已遮住（插件設定可改成查看完整裁定紀錄）',
         'tryrun.preview.failed': '算不出來：{message}',
         'tryrun.preview.empty': '（空的）',
-        'tryrun.state.turn': '用的狀態：第 {n} 輪的變量',
+        'tryrun.state.turn': '用的狀態：{turn}的變量',
         'tryrun.state.noTurn': '用的狀態：讀不到變量',
         'tryrun.state.afterTrial': '用的狀態：試跑裁定後的變量',
         'tryrun.state.loading': '讀取本局狀態…',
@@ -1385,6 +1429,90 @@ window.__ModuleLoader__.load({
 
       return { ADJUSTABLE_LIMITS, FIXED_LIMITS, STORAGE_LIMITS, effectiveLimits }
     })()
+    // ---- lib/core/known-plugins.js ----
+    const __m_lib_core_known_plugins = (() => {
+      // 已知插件（架構.md §7.6 M9a 決定、設計.md §9.2）：放行表一直列出，就算這一輪沒送段落；有中文名稱和說明。
+      // 一個插件的兩部分各放一區：
+      // - 固定規則（宿主的 promptSection）：寫作請求 ① 前置引導詞後面的「其他插件的固定規則」，只給寫作。
+      // - 每輪段落（宿主的 turnSection、worldbookSource）：④ 本輪末段的外部段落區（或作者指定的預設區）。
+      // 一個插件一個開關（allowSections.writer.<id>），同時管兩區。
+      // 宿主目前沒有接口讓正文生成器讀 promptSection，舞台中途的名冊更新也拿不到（宿主問題回報 2），
+      // 所以每個已知插件的「固定規則」先回空，不預填猜的文字；之後只改 fixedRules。
+      // 成長記錄的使用說明和〈角色現況〉在同一個每輪段落裡，放行就一起進來。
+
+      /** 舞台：宿主內建功能，管理上當成插件。固定部分（對白格式）已經從常駐世界書帶到。 */
+      const STAGE_ID = 'dsh-tavern:stage'
+      /** 成長記錄：每輪段落已接上；growth 材料還沒接。 */
+      const GROWTH_ID = 'dsh-tavern-growth'
+      /**
+       * 指引（宿主 Guide）：宿主把玩家手動加的和各插件 guideSource 的指引合成一段 <user_guide>，
+       * 不標是哪個插件（domain/turn-guides.js），所以整份一列。有聲明時判定預設開、寫作預設關（sectionAllowed 的預設正好如此）。
+       */
+      const GUIDE_ID = 'tavern:guide'
+
+      /**
+       * targets：放行表要顯示的對象；placement：要不要顯示「放在」；defaultAllow：三層都沒設時也放行的對象（判定本來就預設放行，不用寫）。
+       * fixedRules({ gameId })：這個插件的固定規則文字；目前全部回空。
+       */
+      const KNOWN_PLUGINS = Object.freeze([
+        Object.freeze({
+          id: STAGE_ID, name: '舞台（宿主內建）', targets: ['writer'], placement: false,
+          note: '對白格式說明由常駐世界書帶入，不受這個開關影響；局中新登場角色的名冊更新，宿主還沒開放給插件。',
+          fixedRules: () => '',
+        }),
+        Object.freeze({
+          id: GROWTH_ID, name: '成長記錄', targets: ['writer', 'polish', 'judge'], placement: true, defaultAllow: ['writer'],
+          note: '帶入它的使用說明和〈角色現況〉。寫作預設放行，潤飾預設屏蔽。',
+          fixedRules: () => '',
+        }),
+        Object.freeze({
+          id: GUIDE_ID, name: '指引（宿主 Guide）', targets: ['writer', 'judge'], placement: false,
+          note: '含玩家手動加的和側邊導演等插件的指引，宿主合在一起給，無法分開。有聲明的卡預設給判定、不給寫作；沒有聲明的卡照原生放在預設區之後。',
+          fixedRules: () => '',
+        }),
+      ])
+
+      function knownPlugin(id) {
+        return KNOWN_PLUGINS.find(item => item.id === id) || null
+      }
+
+      /** 三層都沒設時放不放行（設計 §9.2）：判定放行；寫作、潤飾屏蔽，除非已知插件另外寫了 defaultAllow。 */
+      function defaultAllowed(target, id) {
+        const known = knownPlugin(id)
+        return target === 'judge' || !!(known && known.defaultAllow && known.defaultAllow.includes(target))
+      }
+
+      /** 放行表要列的插件：已知插件在前（固定順序），偵測到的其他插件照 ID 排在後面。 */
+      function pluginList(seen) {
+        const known = KNOWN_PLUGINS.map(item => item.id)
+        const others = [...new Set(Array.isArray(seen) ? seen : [])].filter(id => typeof id === 'string' && id && !known.includes(id)).sort()
+        return [...known, ...others]
+      }
+
+      /** 每段固定規則最多幾字（比照宿主 promptSection 的 8000 字）。 */
+      const FIXED_RULES_MAX = 8000
+
+      /**
+       * 寫作請求 ① 後面的固定規則：放行給寫作、而且有內容的已知插件，照插件 ID 排序，每段截到 8000 字。
+       * allowed(id)：寫作放不放行。回傳 [{ id, title, text }]。
+       */
+      function fixedRulesFor({ gameId, allowed }) {
+        const out = []
+        for (const plugin of [...KNOWN_PLUGINS].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+          if (!allowed(plugin.id)) continue
+          let text = ''
+          try { text = String(plugin.fixedRules({ gameId }) || '').trim() } catch (error) { text = '' }
+          if (!text) continue
+          out.push({ id: plugin.id, title: '【' + plugin.name + '】', text: text.slice(0, FIXED_RULES_MAX) })
+        }
+        return out
+      }
+
+      /** 固定規則區沒有內容時，結構樹上的說明。 */
+      const FIXED_RULES_EMPTY = '目前沒有內容：宿主還沒開放其他插件的固定規則（promptSection）。'
+
+      return { STAGE_ID, GROWTH_ID, GUIDE_ID, KNOWN_PLUGINS, knownPlugin, defaultAllowed, pluginList, FIXED_RULES_MAX, fixedRulesFor, FIXED_RULES_EMPTY }
+    })()
     // ---- lib/core/settings.js ----
     const __m_lib_core_settings = (() => {
       // 三層設定合併（設計.md §9.1）：插件內建 < 用戶 < 卡片 < 本局，一般設定逐項（逐鍵）覆蓋。
@@ -1392,6 +1520,7 @@ window.__ModuleLoader__.load({
 
       const { DEFAULT_TEXTS, TEXT_KEYS_NOT_ON_CARD } = __m_lib_core_texts
       const { ADJUSTABLE_LIMITS } = __m_lib_core_limits
+      const { defaultAllowed } = __m_lib_core_known_plugins
 
       const LAYERS = ['user', 'card', 'game']
 
@@ -1641,7 +1770,7 @@ window.__ModuleLoader__.load({
         const value = settings.allowSections && settings.allowSections[target] && settings.allowSections[target][pluginId]
         if (value === 'allow') return true
         if (value === 'block') return false
-        return target === 'judge'
+        return defaultAllowed(target, pluginId)
       }
 
       function deepClone(value) {
@@ -1653,83 +1782,6 @@ window.__ModuleLoader__.load({
       }
 
       return { LAYERS, DEFAULT_SETTINGS, SETTING_LAYERS, PATH_LAYERS, sanitizeLayer, cardSettingsOf, mergeSettings, sourceOf, sectionAllowed, deepClone }
-    })()
-    // ---- lib/core/known-plugins.js ----
-    const __m_lib_core_known_plugins = (() => {
-      // 已知插件（架構.md §7.6 M9a 決定、設計.md §9.2）：放行表一直列出，就算這一輪沒送段落；有中文名稱和說明。
-      // 一個插件的兩部分各放一區：
-      // - 固定規則（宿主的 promptSection）：寫作請求 ① 前置引導詞後面的「其他插件的固定規則」，只給寫作。
-      // - 每輪段落（宿主的 turnSection、worldbookSource）：④ 本輪末段的外部段落區（或作者指定的預設區）。
-      // 一個插件一個開關（allowSections.writer.<id>），同時管兩區。
-      // 宿主目前沒有接口讓正文生成器讀 promptSection，舞台中途的名冊更新也拿不到（宿主問題回報 2），
-      // 成長記錄還在重寫，所以每個已知插件的「固定規則」先回空，不預填猜的文字；之後只改 fixedRules。
-
-      /** 舞台：宿主內建功能，管理上當成插件。固定部分（對白格式）已經從常駐世界書帶到。 */
-      const STAGE_ID = 'dsh-tavern:stage'
-      /** 成長記錄：v1 完成後再接（growth 材料、段落）。 */
-      const GROWTH_ID = 'dsh-tavern-growth'
-      /**
-       * 指引（宿主 Guide）：宿主把玩家手動加的和各插件 guideSource 的指引合成一段 <user_guide>，
-       * 不標是哪個插件（domain/turn-guides.js），所以整份一列。有聲明時判定預設開、寫作預設關（sectionAllowed 的預設正好如此）。
-       */
-      const GUIDE_ID = 'tavern:guide'
-
-      /**
-       * targets：放行表要顯示的對象；placement：要不要顯示「放在」。
-       * fixedRules({ gameId })：這個插件的固定規則文字；目前全部回空。
-       */
-      const KNOWN_PLUGINS = Object.freeze([
-        Object.freeze({
-          id: STAGE_ID, name: '舞台（宿主內建）', targets: ['writer'], placement: false,
-          note: '對白格式說明由常駐世界書帶入，不受這個開關影響；局中新登場角色的名冊更新，宿主還沒開放給插件。',
-          fixedRules: () => '',
-        }),
-        Object.freeze({
-          id: GROWTH_ID, name: '成長記錄', targets: ['writer', 'polish', 'judge'], placement: true,
-          note: '成長記錄正在重寫，完成後再接上；目前兩區都是空的。',
-          fixedRules: () => '',
-        }),
-        Object.freeze({
-          id: GUIDE_ID, name: '指引（宿主 Guide）', targets: ['writer', 'judge'], placement: false,
-          note: '含玩家手動加的和側邊導演等插件的指引，宿主合在一起給，無法分開。有聲明的卡預設給判定、不給寫作；沒有聲明的卡照原生放在預設區之後。',
-          fixedRules: () => '',
-        }),
-      ])
-
-      function knownPlugin(id) {
-        return KNOWN_PLUGINS.find(item => item.id === id) || null
-      }
-
-      /** 放行表要列的插件：已知插件在前（固定順序），偵測到的其他插件照 ID 排在後面。 */
-      function pluginList(seen) {
-        const known = KNOWN_PLUGINS.map(item => item.id)
-        const others = [...new Set(Array.isArray(seen) ? seen : [])].filter(id => typeof id === 'string' && id && !known.includes(id)).sort()
-        return [...known, ...others]
-      }
-
-      /** 每段固定規則最多幾字（比照宿主 promptSection 的 8000 字）。 */
-      const FIXED_RULES_MAX = 8000
-
-      /**
-       * 寫作請求 ① 後面的固定規則：放行給寫作、而且有內容的已知插件，照插件 ID 排序，每段截到 8000 字。
-       * allowed(id)：寫作放不放行。回傳 [{ id, title, text }]。
-       */
-      function fixedRulesFor({ gameId, allowed }) {
-        const out = []
-        for (const plugin of [...KNOWN_PLUGINS].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
-          if (!allowed(plugin.id)) continue
-          let text = ''
-          try { text = String(plugin.fixedRules({ gameId }) || '').trim() } catch (error) { text = '' }
-          if (!text) continue
-          out.push({ id: plugin.id, title: '【' + plugin.name + '】', text: text.slice(0, FIXED_RULES_MAX) })
-        }
-        return out
-      }
-
-      /** 固定規則區沒有內容時，結構樹上的說明。 */
-      const FIXED_RULES_EMPTY = '目前沒有內容：宿主還沒開放其他插件的固定規則（promptSection），成長記錄也還沒完成。'
-
-      return { STAGE_ID, GROWTH_ID, GUIDE_ID, KNOWN_PLUGINS, knownPlugin, pluginList, FIXED_RULES_MAX, fixedRulesFor, FIXED_RULES_EMPTY }
     })()
     // ---- src/client/settings-fields.js ----
     const __m_src_client_settings_fields = (() => {
@@ -2029,13 +2081,11 @@ window.__ModuleLoader__.load({
 
       const { t, num, ownText, messageText } = __m_src_client_strings
       const { FIELDS, TEXT_GROUPS, layerLabel, shownField, fieldOnLayer, groupsFor, valueAt, layerHas, sourceAt, overriddenBy, countSet, matches, sectionFields, presetFields, builtinAt, textLabel, modelKey, modelFromKey, parseNumber } = __m_src_client_settings_fields
-      const { knownPlugin } = __m_lib_core_known_plugins
-
-      const SECTION_DEFAULT = { writer: 'block', polish: 'block', judge: 'allow' }
+      const { knownPlugin, defaultAllowed } = __m_lib_core_known_plugins
 
       /** 放行表一個對象實際的結果（設計 §9.2）：allow／block。 */
-      function allowResult(value, target) {
-        return value === 'allow' || value === 'block' ? value : SECTION_DEFAULT[target]
+      function allowResult(value, target, plugin) {
+        return value === 'allow' || value === 'block' ? value : defaultAllowed(target, plugin) ? 'allow' : 'block'
       }
 
       /** 規則狀態行的文字（介面 §8.3）。check 是 status 的 cardCheck／copyCheck。 */
@@ -2255,6 +2305,7 @@ window.__ModuleLoader__.load({
           const others = plugins.filter(plugin => !knownPlugin(plugin)).length
           return h('div', { className: 'pj-set-plugins' },
             h('p', { className: 'pj-muted' }, others ? t('set.sections.found', { n: others }) : t('set.sections.none')),
+            ctx.sectionsSaved ? h('p', { className: 'pj-set-hint', role: 'status' }, t('set.sections.applied')) : null,
             plugins.map(plugin => {
               const own = fields.filter(field => field.plugin === plugin)
               const used = materials.filter(item => item.plugin === plugin)
@@ -2272,7 +2323,7 @@ window.__ModuleLoader__.load({
                       h(Choice, { label: t('set.sections.placement'), value: here || value, disabled: ctx.disabled, options: [{ value: 'external', label: t('set.sections.external') }, { value: 'preset', label: t('set.sections.preset') }], onChange: next => ctx.onSave(field.path, next) }),
                       here ? h(Button, { kind: 'link', onClick: () => ctx.onClear(field.path) }, '↺') : null)
                   }
-                  const result = allowResult(valueAt(ctx.data.value, field.path), field.target)
+                  const result = allowResult(valueAt(ctx.data.value, field.path), field.target, plugin)
                   const playerBlock = field.target === 'judge' && result === 'block' && source === ctx.layer && ctx.layer !== 'card' && used.length
                   return h(React.Fragment, { key: field.path },
                     h('div', { className: 'pj-set-allow' },
@@ -2298,6 +2349,7 @@ window.__ModuleLoader__.load({
           const [errors, setErrors] = React.useState({})
           const [cardChanged, setCardChanged] = React.useState(false)
           const [saved, setSaved] = React.useState(false)
+          const [sectionsSaved, setSectionsSaved] = React.useState(false)
           if (read.loading && !read.data) return h(Frame, { state: 'loading' })
           if (read.error && !read.data) return h(Frame, { state: 'error', message: read.error, onRetry: read.reload })
           const data = read.data
@@ -2308,10 +2360,12 @@ window.__ModuleLoader__.load({
 
           const run = async (path, body) => {
             setSaved(false)
+            setSectionsSaved(false)
             try {
               await store.action('settings/set', { layer, path, ...(gameId ? { gameId } : {}), ...(layer === 'card' ? { revision: info.revision } : {}), ...body })
               setErrors(previous => { const next = { ...previous }; delete next[path]; return next })
               setSaved(true)
+              if (/^(allowSections|sectionPlacement)\./.test(path)) setSectionsSaved(true)
               await store.reload('settings', args)
               return true
             } catch (error) {
@@ -2320,7 +2374,7 @@ window.__ModuleLoader__.load({
               return false
             }
           }
-          const ctx = { layer, data, errors, disabled, onGoto: target => onGoto && onGoto(target), onSave: (path, value) => run(path, { value }), onClear: path => run(path, { clear: true }) }
+          const ctx = { layer, data, errors, disabled, sectionsSaved, onGoto: target => onGoto && onGoto(target), onSave: (path, value) => run(path, { value }), onClear: path => run(path, { clear: true }) }
 
           const filter = field => fieldOnLayer(field, layer) && matches(field, query, field.cache ? [t('set.cache.' + field.cache)] : []) && (!mine || layerHas(info.values, field.path))
           const forceOpen = !!query.trim() || mine
@@ -2329,7 +2383,7 @@ window.__ModuleLoader__.load({
             if (group.id === 'sections') {
               const fields = sectionFields(plugins).filter(filter)
               if ((query.trim() || mine) && !fields.length) return null
-              const alerts = layer === 'card' ? 0 : (data.pluginMaterials || []).filter(item => allowResult(valueAt(data.value, 'allowSections.judge.' + item.plugin), 'judge') === 'block' && sourceAt(data.sources, 'allowSections.judge.' + item.plugin) === layer).length
+              const alerts = layer === 'card' ? 0 : (data.pluginMaterials || []).filter(item => allowResult(valueAt(data.value, 'allowSections.judge.' + item.plugin), 'judge', item.plugin) === 'block' && sourceAt(data.sources, 'allowSections.judge.' + item.plugin) === layer).length
               return h(Group, { key: group.id, layer, group, title: ownText(group.title), count: countSet(info.values, fields), alerts, forceOpen }, h(SectionsGroup, { ctx, plugins: plugins.filter(plugin => fields.some(field => field.plugin === plugin)), fields }))
             }
             if (group.id === 'writing') {
@@ -2452,6 +2506,136 @@ window.__ModuleLoader__.load({
 
       return { allowResult, checkLine, createSettings }
     })()
+    // ---- src/client/parts.js ----
+    const __m_src_client_parts = (() => {
+      // 本插件專用組合（介面.md §5）：狀態一行、摘要、事件清單、變量變化清單。A1、A3、面板共用。
+
+      const { t, num, messageText } = __m_src_client_strings
+
+      /** 狀態一行的文字（A1 第一行、面板頂端）。 */
+      function modeText(status) {
+        if (!status) return ''
+        if (status.missed) return t('mode.missed')
+        if (status.mode === 'active') return t(status.source === 'copy' ? 'mode.activeCopy' : 'mode.active') + (status.warnings ? t('mode.warnings', { n: status.warnings }) : '')
+        return t('mode.passthrough.' + (status.reason || 'none'))
+      }
+
+      /** 「第 N 輪」：N 是樓層數；算不出來（讀不到歷史、已經不在劇情裡）時寫 DSH 輪號（介面.md「輪號」）。 */
+      function turnText(floor, turn) {
+        return Number.isInteger(floor) ? t('turn.floor', { floor }) : t('turn.host', { turn: turn ?? '—' })
+      }
+
+      /** 「第 A～B 輪」：range 是 { from, to, floors: { from, to } | null }。 */
+      function rangeText(range) {
+        return range.floors ? t('turn.floorRange', range.floors) : t('turn.hostRange', { from: range.from, to: range.to })
+      }
+
+      /** 本輪摘要的標籤（介面 §8.1.1）：正常、沿用、fallback、直通、裁定中。 */
+      function summaryTag(summary) {
+        if (!summary) return { tone: 'muted', text: t('summary.passthrough') }
+        if (summary.kind === 'running') return { tone: 'accent', text: t('summary.running') }
+        if (summary.kind === 'fallback') return { tone: 'error', text: t('summary.fallback') }
+        if (summary.reused) return { tone: 'accent', text: t('summary.reused') }
+        return { tone: 'ok', text: t('summary.normal') }
+      }
+
+      /** 摘要的其餘部分：「4 個事件 · 改了 2 個變量」之類。full 為真時加階段數、呼叫次數、秒數。 */
+      function summaryParts(summary, { full = false, settling = false } = {}) {
+        if (!summary) return []
+        const parts = []
+        if (summary.rejudge > 0) parts.push(t('summary.rejudge', { n: summary.rejudge + 1 }))
+        if (full && summary.stages) parts.push(t('summary.stages', { n: summary.stages }))
+        if (full && summary.calls) parts.push(t('summary.calls', { n: summary.calls }))
+        if (full && summary.seconds !== null && summary.seconds !== undefined) parts.push(t('summary.seconds', { n: summary.seconds }))
+        if (summary.kind !== 'fallback') parts.push(t('summary.events', { n: summary.events }))
+        if (summary.changes) parts.push(t('summary.changes', { n: summary.changes }))
+        else if (summary.changes === null && settling) parts.push(t('summary.settling'))
+        return parts
+      }
+
+      /** 一行變量變化：{ path, main, notes: [{ tone, text }] }。 */
+      function changeLine(change) {
+        const value = text => (text === null || text === undefined ? t('change.empty') : text)
+        let main
+        if (change.kind === 'push') main = t('change.push') + ' ' + value(change.value)
+        else if (change.kind === 'new') main = t('change.new') + ' ' + value(change.to)
+        else if (change.kind === 'delete') main = value(change.from) + ' → ' + t('change.delete')
+        else if (change.kind === 'transient') main = t('change.transient')
+        else if (change.kind === 'reverted') main = value(change.to)
+        else main = value(change.from) + ' → ' + value(change.to)
+        const notes = []
+        if (change.reverted) notes.push({ tone: 'warn', text: change.scribe !== undefined && change.scribe !== null ? t('change.reverted', { value: change.scribe }) : t('change.revertedOnly') })
+        if (change.rejected) notes.push({ tone: 'error', text: t('change.rejected') })
+        return { path: change.path, main, notes }
+      }
+
+      function createParts(React, ui) {
+        const h = React.createElement
+        const { Tag } = ui
+
+        function EventList({ events }) {
+          const list = Array.isArray(events) ? events : []
+          if (!list.length) return h('p', { className: 'pj-muted' }, t('records.noEvents'))
+          return h('ul', { className: 'pj-events' }, list.map((event, index) => h('li', { key: index, className: 'pj-event' },
+            h(Tag, { tone: event.need === 'never' ? 'error' : event.need === 'may' ? 'muted' : event.need === 'end' ? 'warn' : 'accent' }, t('need.' + (event.need || 'must'))),
+            h('span', { className: 'pj-event-text' }, event.text))))
+        }
+
+        /** 變量變化清單（介面 §8.5.3）：本輪的在前，順延補上的另起一小段「第 N 輪補上」。 */
+        function ChangeList({ changes }) {
+          const list = Array.isArray(changes) ? changes : []
+          if (!list.length) return h('p', { className: 'pj-muted' }, t('change.none'))
+          const own = list.filter(item => !item.deferredFrom)
+          const deferred = new Map()
+          for (const item of list) if (item.deferredFrom) {
+            if (!deferred.has(item.deferredFrom)) deferred.set(item.deferredFrom, { floor: item.deferredFromFloor, items: [] })
+            deferred.get(item.deferredFrom).items.push(item)
+          }
+          const rows = items => h('ul', { className: 'pj-changes' }, items.map((change, index) => {
+            const line = changeLine(change)
+            return h('li', { key: index, className: 'pj-change' },
+              h('span', { className: 'pj-change-path' }, line.path),
+              h('span', { className: 'pj-change-value' }, line.main),
+              line.notes.map((note, at) => h(Tag, { key: at, tone: note.tone }, note.text)))
+          }))
+          return h('div', null,
+            own.length ? rows(own) : null,
+            [...deferred.entries()].map(([turn, { floor, items }]) => h('div', { key: turn, className: 'pj-changes-deferred' },
+              h('p', { className: 'pj-subhead' }, t('change.deferred', { turn: turnText(floor, turn) })), rows(items))))
+        }
+
+        /** 摘要一行：標籤＋其餘部分。 */
+        function SummaryLine({ summary, full, settling }) {
+          const tag = summaryTag(summary)
+          const parts = summaryParts(summary, { full, settling })
+          return h('span', { className: 'pj-summary' }, h(Tag, { tone: tag.tone }, tag.text), parts.length ? h('span', { className: 'pj-summary-rest' }, parts.join(' · ')) : null)
+        }
+
+        function cacheTag(node) {
+          if (node.cached === true) return h(ui.Tag, { tone: 'ok' }, t('prompt.cached'))
+          if (node.cached === false) return h(ui.Tag, { tone: 'muted' }, t('prompt.uncached'))
+          return null
+        }
+
+        /** 提示詞結構樹的一區（介面 §8.1.3）：就地展開，最多兩層，區段 › 條目 › 原文。紀錄 › 提示詞和試跑結果共用。 */
+        function PromptNode({ node, depth = 0 }) {
+          const info = h('span', { className: 'pj-tree-info' }, t('prompt.chars', { n: num(node.chars) }), ' ', cacheTag(node))
+          const className = 'pj-tree-node' + (depth ? ' pj-tree-nested' : '')
+          if (Array.isArray(node.children)) {
+            return h(ui.Collapsible, { title: messageText(node.label), info, className },
+              () => node.children.map(child => h(PromptNode, { key: child.id, node: child, depth: depth + 1 })))
+          }
+          // empty：這一區目前沒有內容時的說明（例如 ① 後面的其他插件固定規則）
+          return h(ui.Collapsible, { title: messageText(node.label), info, className: className + ' pj-tree-leaf' },
+            () => (node.empty && !node.text ? h('p', { className: 'pj-muted' }, messageText(node.empty)) : h(ui.RawText, { text: node.text || '' })))
+        }
+
+        return { EventList, ChangeList, SummaryLine, PromptNode }
+      }
+
+
+      return { modeText, turnText, rangeText, summaryTag, summaryParts, changeLine, createParts }
+    })()
     // ---- src/client/rules-area.js ----
     const __m_src_client_rules_area = (() => {
       // 規則區（介面.md §8.3）：卡片頁、本局頁的上半部。資料來自查詢 rule（lib/app/editor.js）。
@@ -2460,6 +2644,7 @@ window.__ModuleLoader__.load({
       // - 「建立規則」先選起點（空白、簡單、複雜，設計 §10.2）再打開編輯器。
       // - 「試跑」到 M8b 才能按（架構 §7.6）。
       const { t, num, messageText } = __m_src_client_strings
+      const { turnText } = __m_src_client_parts
 
       /** 「12/17 14:30」。 */
       function draftTime(at) {
@@ -2647,7 +2832,7 @@ window.__ModuleLoader__.load({
           let body
           if (copy) {
             body = h(React.Fragment, null,
-              h('p', null, t('set.copy.source', { turn: copy.turn ?? '—' })),
+              h('p', null, t('set.copy.source', { turn: turnText(copy.floor, copy.turn) })),
               copy.stale ? h(Notice, { tone: 'info', action: h(Button, { kind: 'small', onClick: rebuild }, t('set.copy.rebuild')) }, t('set.copy.stale')) : null,
               h(RuleSummary, { rule, faded: manual }),
               h('div', { className: 'pj-set-rules-head' },
@@ -2929,7 +3114,13 @@ window.__ModuleLoader__.load({
               if (token.kind === 'keys') { at++; segs.push({ k: 'keys' }); continue }
               if (isOp('*') && isOp('*', 1)) {
                 at += 2
-                if (!isOp('.') || !peek(1) || peek(1).kind !== 'id') throw syntaxError('「**」後面要接「.名字」', source)
+                // **['名字']：名字含 -、空格等符號時用
+                if (isOp('[') && peek(1) && (peek(1).kind === 'str' || peek(1).kind === 'num') && isOp(']', 2)) {
+                  segs.push({ k: 'deep', name: String(peek(1).value) })
+                  at += 3
+                  continue
+                }
+                if (!isOp('.') || !peek(1) || peek(1).kind !== 'id') throw syntaxError('「**」後面要接「.名字」或「[\'名字\']」', source)
                 at++
                 segs.push({ k: 'deep', name: tokens[at++].value })
                 continue
@@ -3050,8 +3241,39 @@ window.__ModuleLoader__.load({
         return value !== null && typeof value === 'object' && !Array.isArray(value)
       }
 
-      function makeRef(value, path, holder = null, key = null) {
-        return { value: value === undefined ? null : value, path, holder, key }
+      // 每個清單刪過哪幾個位置（照順序）。清單只會因為刪除而移動位置，照這份紀錄就能從「當時第幾項」推出「現在第幾項」；
+      // 文字、數字項目和整項被 set 換掉的也適用，不靠比對內容。
+      const REMOVALS = new WeakMap()
+      /** change 的 remove 從清單刪掉一項後呼叫。 */
+      function noteRemoval(list, index) {
+        if (!REMOVALS.has(list)) REMOVALS.set(list, [])
+        REMOVALS.get(list).push(index)
+      }
+      /**
+       * 一個值整個被換掉（set、put）後呼叫：裡面同一個位置的清單接著用舊清單的刪除紀錄，
+       * 之前記下的位置才會落在換上去的內容裡同一個位置。
+       */
+      function carryRemovals(before, after) {
+        if (before === null || typeof before !== 'object' || after === null || typeof after !== 'object' || before === after) return
+        if (Array.isArray(before) !== Array.isArray(after)) return
+        if (Array.isArray(before) && REMOVALS.has(before)) REMOVALS.set(after, REMOVALS.get(before).slice())
+        for (const key of Object.keys(before)) if (Object.prototype.hasOwnProperty.call(after, key)) carryRemovals(before[key], after[key])
+      }
+      function removalCount(list) {
+        return REMOVALS.has(list) ? REMOVALS.get(list).length : 0
+      }
+      /** 刪過 since 筆之後記下的位置 index，現在是第幾項；那一項已經被刪掉就是 null。 */
+      function shiftedIndex(list, index, since) {
+        for (const removed of (REMOVALS.get(list) || []).slice(since)) {
+          if (removed === index) return null
+          if (removed < index) index -= 1
+        }
+        return index
+      }
+
+      /** up：上一層的 Ref；since：建立時 holder 這個清單已經刪過幾筆。pathOf 靠這兩個推算現在的位置。tracked：值是存下來的 pathOf 結果時，它指的是哪一項。 */
+      function makeRef(value, path, holder = null, key = null, up = null) {
+        return { value: value === undefined ? null : value, path, holder, key, up, since: Array.isArray(holder) ? removalCount(holder) : 0, tracked: typeof value === 'string' ? trackedAt(holder, key) : null }
       }
 
       /**
@@ -3082,13 +3304,23 @@ window.__ModuleLoader__.load({
         return ref
       }
 
+      function fromMvu(path) {
+        return Array.isArray(path) && (path[0] === 'mvu' || path[0] === 'mvuStart')
+      }
+
       function child(scope, parent, name) {
         const holder = parent.value
         const key = keyFor(holder, name)
         let value = null
         if (Array.isArray(holder)) value = typeof key === 'number' && key >= 0 && key < holder.length ? holder[key] : null
         else if (isObject(holder)) value = Object.prototype.hasOwnProperty.call(holder, key) ? holder[key] : null
-        return remember(scope, makeRef(value, parent.path ? [...parent.path, key] : null, holder, key))
+        const ref = makeRef(value, parent.path ? [...parent.path, key] : null, holder, key, parent)
+        // 前面階段 collect 出的清單：項目本來就是 MVU 裡的那一項，出處照原本的（規格 §3.5），不是清單裡的位置
+        if (!fromMvu(ref.path) && value !== null && typeof value === 'object' && scope.provenance) {
+          const origin = scope.provenance.get(value)
+          if (origin && fromMvu(origin.path)) return origin
+        }
+        return remember(scope, ref)
       }
 
       function visibleKeys(value) {
@@ -3155,14 +3387,14 @@ window.__ModuleLoader__.load({
                 const keys = isObject(value) ? visibleKeys(value) : []
                 const key = keys[seg.n]
                 if (key === undefined) next.push(makeRef(null, null))
-                else if (last) next.push(makeRef(key, ref.path ? [...ref.path, key] : null, value, key))
+                else if (last) next.push(makeRef(key, ref.path ? [...ref.path, key] : null, value, key, ref))
                 else next.push(child(scope, ref, key))
                 break
               }
               case 'keys':
                 if (isObject(value)) {
                   for (const key of visibleKeys(value)) {
-                    next.push(last ? makeRef(key, ref.path ? [...ref.path, key] : null, value, key) : child(scope, ref, key))
+                    next.push(last ? makeRef(key, ref.path ? [...ref.path, key] : null, value, key, ref) : child(scope, ref, key))
                   }
                 }
                 break
@@ -3203,7 +3435,10 @@ window.__ModuleLoader__.load({
       }
 
       function refsValue({ refs, multi }) {
-        return multi ? refs.map(ref => ref.value) : refs[0].value
+        if (!multi) return refs[0].value
+        const values = refs.map(ref => ref.value)
+        refs.forEach((ref, index) => { if (ref.tracked) bindTracker(values, index, ref.tracked) })
+        return values
       }
 
       function asNumber(value, what) {
@@ -3327,6 +3562,13 @@ window.__ModuleLoader__.load({
       }
       const FUNCTION_NAMES = Object.keys(FUNCTIONS)
 
+      // 這些函數把容器裡的項目原樣交出來：先記住每一項的出處，結果才找得回原本的路徑
+      const KEEPS_ITEMS = new Set(['sortBy', 'slice', 'union', 'get'])
+      function rememberItems(scope, container) {
+        const known = container !== null && typeof container === 'object' && scope.provenance ? scope.provenance.get(container) : null
+        if (known && fromMvu(known.path)) for (const key of visibleEntries(container)) child(scope, known, key)
+      }
+
       function judgmentMeta(tree, scope) {
         const arg = tree.args[0]
         const segs = arg.segs.map(seg => seg.k === 'key' ? { k: 'key', name: seg.name } : { k: 'index', value: evaluate(seg.expr, scope) })
@@ -3337,7 +3579,11 @@ window.__ModuleLoader__.load({
       function evaluate(tree, scope) {
         switch (tree.t) {
           case 'lit': return tree.v
-          case 'list': return tree.items.map(item => evaluate(item, scope))
+          case 'list': {
+            const values = tree.items.map(item => evaluate(item, scope))
+            tree.items.forEach((item, index) => { if (maybePath(values[index])) bindTracker(values, index, trackerOf(item, scope)) })
+            return values
+          }
           case 'name':
           case 'path':
             return refsValue(evaluateRefs(tree, scope))
@@ -3371,7 +3617,10 @@ window.__ModuleLoader__.load({
             const spec = FUNCTIONS[tree.fn]
             if (!spec.special) {
               const args = tree.args.map(arg => evaluate(arg, scope))
-              return spec.call(args, args)
+              if (KEEPS_ITEMS.has(tree.fn)) for (const arg of args) rememberItems(scope, arg)
+              const value = spec.call(args, args)
+              if (KEEPS_ITEMS.has(tree.fn) && Array.isArray(value)) keepTrackers(args, value)
+              return value
             }
             switch (tree.fn) {
               case 'find':
@@ -3379,15 +3628,11 @@ window.__ModuleLoader__.load({
                 return refsValue(evaluateRefs(tree, scope))
               case 'pathOf': {
                 const result = evaluateRefs(tree.args[0], scope)
-                const paths = result.refs.map(ref => {
-                  // 判斷的答案是生成選項的 ID 時，換成那個選項原本的路徑（聲明規格 §4.3「找回原始資料」）
-                  const mapped = scope.optionPath && ref.path ? scope.optionPath(ref.path, ref.value) : null
-                  if (mapped) return mapped
-                  const text = formatPath(ref.path)
-                  if (text && scope.paths && ref.value !== null && typeof ref.value === 'object') scope.paths.set(text, ref.value)
-                  return text
-                })
-                return result.multi ? paths : paths[0]
+                const targets = result.refs.map(ref => pathTarget(scope, ref))
+                const paths = targets.map(ref => formatPath(currentPath(ref)))
+                if (!result.multi) return paths[0]
+                targets.forEach((ref, index) => bindTracker(paths, index, { ref, suffix: '' }))
+                return paths
               }
               case 'keyOf': {
                 const result = evaluateRefs(tree.args[0], scope)
@@ -3408,6 +3653,166 @@ window.__ModuleLoader__.load({
         throw new PjError('PJ_INTERNAL', '公式樹有不認得的節點')
       }
 
+      /**
+       * 這個 Ref 現在的路徑（陣列）；那一項已經被刪掉就是 null。
+       * 從最上層往下走，每一層清單照刪除紀錄推算位置；中間有一層整個被 set 換掉時，接著用換上去的內容裡同一個位置。
+       */
+      function currentPath(ref) {
+        if (!ref || !ref.path || ref.gone) return null
+        const levels = []
+        for (let level = ref; level; level = level.up) levels.unshift(level)
+        if (levels.length !== ref.path.length) return ref.path.slice() // 從紀錄還原的：存的就是當時的位置
+        const path = [ref.path[0]]
+        let node = levels[0].value
+        for (const level of levels.slice(1)) {
+          let key = level.key
+          if (typeof key === 'number' && Array.isArray(level.holder)) {
+            // 換上去的清單接著舊清單的刪除紀錄（carryRemovals），所以直接用現在這個清單的
+            key = shiftedIndex(Array.isArray(node) ? node : level.holder, key, level.since)
+            if (key === null) return null
+          } else if (ref.value !== null && isObject(node) && !Object.prototype.hasOwnProperty.call(node, key)) return null // 當時有、現在沒有這個鍵了
+          path.push(key)
+          node = node !== null && typeof node === 'object' ? node[key] : undefined
+        }
+        return path
+      }
+
+      /** pathOf(ref) 指的那一項。判斷的答案是生成選項的 ID 時，換成那個選項原本的項目（聲明規格 §4.3「找回原始資料」）。 */
+      function pathTarget(scope, ref) {
+        return (scope.optionPath && ref.path ? scope.optionPath(ref.path, ref.value) : null) || ref
+      }
+
+      // ---- 存下來的 pathOf 結果（規格 §3.5）----
+      // 路徑存進變量、清單、物件後只是一段文字，這裡另外記它指的是哪一項：
+      // 容器（階段結果、清單、物件）→ { 鍵或位置: { ref, suffix } }，suffix 是後面接的文字（@{pathOf(w)}.血 的 .血）。
+      // 只跟著值走，不比對文字：作者直接寫的 mvu.隊[2] 就是當下的第幾項。
+      const TRACKED = new WeakMap()
+      function bindTracker(holder, key, tracker) {
+        const table = TRACKED.get(holder)
+        if (tracker) {
+          if (table) table.set(key, tracker)
+          else TRACKED.set(holder, new Map([[key, tracker]]))
+        } else if (table) table.delete(key)
+      }
+      function trackedAt(holder, key) {
+        const table = holder !== null && typeof holder === 'object' ? TRACKED.get(holder) : null
+        return (table && table.get(key)) || null
+      }
+      /** 複製值之後，把記號搬到副本。 */
+      function copyTrackers(from, to) {
+        if (from === null || typeof from !== 'object' || to === null || typeof to !== 'object') return
+        for (const [key, tracker] of TRACKED.get(from) || []) bindTracker(to, key, tracker)
+        for (const key of Object.keys(from)) copyTrackers(from[key], to[key])
+      }
+      /** sortBy、slice、union 重新排過的清單：照原本清單裡同一段文字的記號。 */
+      function keepTrackers(lists, value) {
+        value.forEach((item, index) => {
+          if (!maybePath(item)) return
+          for (const list of lists) for (const [key, tracker] of (list !== null && typeof list === 'object' && TRACKED.get(list)) || []) if (list[key] === item) bindTracker(value, index, tracker)
+        })
+      }
+      function maybePath(value) {
+        return typeof value === 'string' && value.startsWith('mvu')
+      }
+
+      /** 公式算出來的文字指的是哪一項：{ ref, suffix }；不是 pathOf 來的就是 null（一般文字）。 */
+      function trackerOf(tree, scope) {
+        switch (tree.t) {
+          case 'name':
+          case 'path': {
+            const { refs, multi } = evaluateRefs(tree, scope)
+            return (!multi && refs[0].tracked) || null
+          }
+          case 'cond': return trackerOf(evaluate(tree.c, scope) ? tree.a : tree.b, scope)
+          case 'bin': {
+            if (!['??', '||', '&&'].includes(tree.op)) return null
+            const left = evaluate(tree.a, scope)
+            const useLeft = tree.op === '??' ? left !== null && left !== undefined : tree.op === '||' ? Boolean(left) : false
+            return tree.op === '&&' && !left ? null : trackerOf(useLeft ? tree.a : tree.b, scope)
+          }
+          case 'call': {
+            if (tree.fn === 'pathOf') {
+              const { refs, multi } = evaluateRefs(tree.args[0], scope)
+              return multi ? null : { ref: pathTarget(scope, refs[0]), suffix: '' }
+            }
+            if (tree.fn === 'find') return evaluateRefs(tree, scope).refs[0].tracked || null
+            if (tree.fn === 'text') return trackerOf(tree.args[0], scope)
+            if (tree.fn === 'join') {
+              const first = trackerOf(tree.args[0], scope)
+              return first && { ref: first.ref, suffix: first.suffix + FUNCTIONS.join.call(tree.args.slice(1).map(arg => evaluate(arg, scope))) }
+            }
+            if (tree.fn === 'get') {
+              const map = evaluate(tree.args[0], scope)
+              const key = evaluate(tree.args[1], scope)
+              return isObject(map) && Object.prototype.hasOwnProperty.call(map, key) ? trackedAt(map, key) : trackerOf(tree.args[2], scope)
+            }
+            return null
+          }
+        }
+        return null
+      }
+
+      /** 記號現在的路徑文字；那一項已經被刪掉就是 null。 */
+      function trackedText(tracker) {
+        const path = currentPath(tracker.ref)
+        return path ? formatPath(path) + tracker.suffix : null
+      }
+
+      /** 存進紀錄的路徑：路徑陣列；那一項已經被刪掉就是 { key }（keyOf 還要用）。 */
+      function savedPath(ref) {
+        return currentPath(ref) || { key: typeof ref.key === 'string' ? ref.key : null }
+      }
+
+      /** 階段結果裡存下的 pathOf 結果：[{ at: 在結果裡的位置, path: savedPath, suffix }]；沒有就是 null。 */
+      function collectTrackers(results) {
+        const out = []
+        const visit = (value, at) => {
+          if (value === null || typeof value !== 'object') return
+          for (const [key, { ref, suffix }] of TRACKED.get(value) || []) if (ref.path) out.push({ at: [...at, key], path: savedPath(ref), suffix })
+          for (const key of Object.keys(value)) visit(value[key], [...at, Array.isArray(value) ? Number(key) : key])
+        }
+        visit(results, [])
+        return out.length ? out : null
+      }
+      function restoreTrackers(results, saved) {
+        for (const { at, path, suffix } of Array.isArray(saved) ? saved : []) {
+          const holder = at.slice(0, -1).reduce((node, key) => (node !== null && typeof node === 'object' ? node[key] : null), results)
+          if (holder !== null && typeof holder === 'object') bindTracker(holder, at[at.length - 1], { ref: restoredRef(null, path), suffix })
+        }
+      }
+
+      /**
+       * 階段結果裡哪些清單項目來自 MVU：{ 結果名: [savedPath | null（不是 MVU 的）, …] }，沒有就是 null。
+       * 結果存成紀錄後物件會換成副本，沿用裁定、試跑預覽時靠它找回出處（restoreOrigins）。
+       */
+      function collectOrigins(results, provenance) {
+        const out = {}
+        for (const [name, list] of Object.entries(isObject(results) ? results : {})) {
+          if (!Array.isArray(list)) continue
+          const paths = list.map(item => {
+            const origin = item !== null && typeof item === 'object' ? provenance.get(item) : null
+            return origin && fromMvu(origin.path) ? savedPath(origin) : null
+          })
+          if (paths.some(path => path !== null)) out[name] = paths
+        }
+        return Object.keys(out).length ? out : null
+      }
+
+      /** 從紀錄還原的出處（savedPath 的反向）。 */
+      function restoredRef(value, path) {
+        return Array.isArray(path) ? makeRef(value, path, null, path[path.length - 1]) : { ...makeRef(value, ['mvu'], null, path.key), gone: true }
+      }
+
+      function restoreOrigins(results, origins, provenance) {
+        for (const [name, paths] of Object.entries(origins || {})) {
+          const list = isObject(results) && Array.isArray(results[name]) ? results[name] : []
+          list.forEach((item, index) => {
+            const path = Array.isArray(paths) ? paths[index] : null
+            if (item !== null && typeof item === 'object' && path) provenance.set(item, restoredRef(item, path))
+          })
+        }
+      }
+
       /** 求值並保留出處的單一結果（給 each／for／collect 綁定局部名字）。 */
       function evaluateItems(tree, scope) {
         const result = evaluateRefs(tree, scope)
@@ -3425,7 +3830,7 @@ window.__ModuleLoader__.load({
         throw typeError('需要清單或物件，拿到 ' + JSON.stringify(value))
       }
 
-      return { RESERVED_ROOTS, META_KEY, META_EXTENSIBLE, tokenize, parseFormula, parseFragments, walkFormula, formulaRoots, staticPath, makeRef, keyFor, formatPath, evaluateRefs, FUNCTIONS, FUNCTION_NAMES, evaluate, evaluateItems }
+      return { RESERVED_ROOTS, META_KEY, META_EXTENSIBLE, tokenize, parseFormula, parseFragments, walkFormula, formulaRoots, staticPath, noteRemoval, carryRemovals, makeRef, keyFor, formatPath, evaluateRefs, FUNCTIONS, FUNCTION_NAMES, evaluate, currentPath, bindTracker, copyTrackers, trackerOf, trackedText, savedPath, collectTrackers, restoreTrackers, collectOrigins, restoredRef, restoreOrigins, evaluateItems }
     })()
     // ---- lib/core/template.js ----
     const __m_lib_core_template = (() => {
@@ -3435,7 +3840,7 @@ window.__ModuleLoader__.load({
       // 型別規則：沒有 @ 是字面值；整欄只有一個 @{…} 保留算出來的型別；其他情況一律是文字。
 
       const { PjError } = __m_lib_core_errors
-      const { parseFormula, evaluate, evaluateItems, walkFormula } = __m_lib_core_formula
+      const { parseFormula, evaluate, evaluateItems, walkFormula, trackerOf, trackedText, bindTracker } = __m_lib_core_formula
 
       function loadError(message, source) {
         return new PjError('PJ_RULE_LOAD_FAILED', '模板寫法錯誤：' + message + (source !== undefined ? '（' + String(source).slice(0, 60) + '）' : ''))
@@ -3670,7 +4075,11 @@ window.__ModuleLoader__.load({
           switch (node.type) {
             case 'text': out += node.value; break
             case 'nl': out += '\n'; break
-            case 'expr': out += toText(evaluateField(node.formula, scope, ctx)); break
+            case 'expr': {
+              const value = evaluateField(node.formula, scope, ctx)
+              out += typeof ctx.expr === 'function' ? ctx.expr(value, node.formula, scope) : toText(value)
+              break
+            }
             case 'index':
               if (typeof ctx.index !== 'number') throw renderError('@[\\d] 只能用在逐項展開的地方（options 的 key／value、each.key）')
               out += String(ctx.index)
@@ -3691,6 +4100,75 @@ window.__ModuleLoader__.load({
               break
             }
           }
+        }
+        return out
+      }
+
+      // ---------- 路徑欄位（§3.5「路徑裡的 @{…}」） ----------
+
+      const MARK = '\u0000' // 代入值的記號：\0編號\0，等路徑切好段才換成值，值裡的 . [ ] ' 就不會被當成路徑語法
+      const MARKS = /\u0000(\d+)\u0000/g
+
+      function quoteBody(text) {
+        return text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+      }
+
+      /**
+       * 渲染路徑欄位（change 的目標、mvu 材料的 paths），回傳路徑文字。
+       * - 「.」後面、「[ ]」裡的 @{…} 是鍵名的一部分：整段算出來是一個鍵，含 -、空格、. 都可以。
+       * - 開頭的 @{…} 是 pathOf 的結果時，換成那一項現在的位置（中間刪過清單前面的項目也不會指錯）。
+       * - 開頭的 @{…}（例如 @{pathOf(w)}）、直接接在 ] 或別的 @{…} 後面的，照原樣當成路徑。
+       * 代入的鍵名是空的，或是物件、清單，丟 PjError。
+       */
+      function renderPath(compiledValue, scope, ctx = {}) {
+        const compiled = compiledValue.kind === 'field' ? compiledValue.compiled : compiledValue
+        const lead = (value, formula, localScope, rest = '') => {
+          if (toText(value) === '' && /^(?:$|[.[])/.test(rest)) throw new PjError('PJ_RULE_PATH_MISSING', '路徑開頭的 @{…} 算出來是空的：前面沒有選到，或那一項已經被刪掉了', { detail: { noTarget: true } })
+          const tracker = typeof value === 'string' ? trackerOf(formula, localScope) : null
+          if (!tracker) return toText(value)
+          const now = trackedText(tracker)
+          if (!now) throw new PjError('PJ_RULE_PATH_MISSING', '「' + value + '」那一項已經被刪掉了', { detail: { noTarget: true } })
+          return now
+        }
+        if (compiled.kind === 'single') return lead(evaluateField(compiled.formula, scope, ctx), compiled.formula, scope)
+        if (compiled.kind !== 'template') return toText(renderTemplate(compiled, scope, ctx))
+        const values = []
+        const sources = [] // 每個值的公式和作用域
+        const source = renderTemplate(compiled, scope, { ...ctx, expr: (value, formula, localScope) => { sources.push([formula, localScope]); return MARK + (values.push(value) - 1) + MARK } }).trimStart()
+        const shown = () => source.replace(MARKS, '@{…}')
+        const keyText = value => {
+          if (value !== null && typeof value === 'object') throw new PjError('PJ_RULE_TYPE', '路徑「' + shown() + '」代入的鍵名要是文字或數字，算出來是 ' + JSON.stringify(value).slice(0, 80))
+          return toText(value)
+        }
+        const emptyName = () => new PjError('PJ_RULE_PATH_MISSING', '路徑「' + shown() + '」代入的鍵名是空的', { detail: { noTarget: true } })
+        const segment = run => {
+          const only = /^\s*\u0000(\d+)\u0000\s*$/.exec(run)
+          if (only) {
+            const value = values[Number(only[1])]
+            if (Number.isSafeInteger(value) && value >= 0) return '[' + value + ']'
+          }
+          // $@{n}：第 n 個鍵
+          const nth = /^\s*\$\u0000(\d+)\u0000\s*$/.exec(run)
+          if (nth && Number.isSafeInteger(values[Number(nth[1])]) && values[Number(nth[1])] >= 0) return '.$' + values[Number(nth[1])]
+          const text = run.trim().replace(MARKS, (_, index) => keyText(values[Number(index)]))
+          if (!text) throw emptyName()
+          return "['" + quoteBody(text) + "']"
+        }
+        let out = ''
+        let i = 0
+        while (i < source.length) {
+          const rest = source.slice(i)
+          let match
+          if ((match = /^'(?:\\[\s\S]|[^'\\])*'/.exec(rest))) {
+            const quoted = match[0].replace(MARKS, (_, index) => quoteBody(keyText(values[Number(index)])))
+            if (quoted === "''" && match[0] !== quoted) throw emptyName()
+            out += quoted
+          }
+          else if ((match = /^\.([^.[\]]*)/.exec(rest))) out += match[1].includes(MARK) ? segment(match[1]) : match[0]
+          else if ((match = /^\[([^\]'[]*\u0000\d+\u0000[^\]'[]*)\]/.exec(rest))) out += segment(match[1])
+          else if ((match = /^\u0000(\d+)\u0000/.exec(rest))) out += i === 0 ? lead(values[Number(match[1])], ...sources[Number(match[1])], source.slice(match[0].length)) : toText(values[Number(match[1])])
+          else { out += source[i]; i += 1; continue }
+          i += match[0].length
         }
         return out
       }
@@ -3741,18 +4219,39 @@ window.__ModuleLoader__.load({
         return { kind: 'field', compiled: { kind: 'literal', value } }
       }
 
+      /** 欄位算出來的文字 text 指的是哪一項：單獨一個 @{…}，或 @{…} 開頭、後面接 . 或 [ 的（@{pathOf(w)}.血）。不是就 null。 */
+      function trackerOfField(compiledValue, scope, text) {
+        const compiled = compiledValue.kind === 'field' ? compiledValue.compiled : compiledValue
+        if (typeof text !== 'string') return null
+        if (compiled.kind === 'single') return trackerOf(compiled.formula, scope)
+        if (compiled.kind !== 'template' || compiled.nodes[0].type !== 'expr') return null
+        const { formula } = compiled.nodes[0]
+        const tracker = trackerOf(formula, scope)
+        const suffix = tracker ? text.slice(toText(evaluate(formula, scope)).length) : ''
+        return tracker && /^(?:$|[.[])/.test(suffix) ? { ref: tracker.ref, suffix: tracker.suffix + suffix } : null
+      }
+
       function renderValue(compiledValue, scope, ctx = {}) {
-        if (compiledValue.kind === 'array') return compiledValue.items.map(item => renderValue(item, scope, ctx))
+        // 清單、物件裡的 pathOf 結果，記下它指的是哪一項（規格 §3.5）
+        const put = (out, key, item) => {
+          out[key] = renderValue(item, scope, ctx)
+          if (typeof out[key] === 'string') bindTracker(out, key, trackerOfField(item, scope, out[key]))
+        }
+        if (compiledValue.kind === 'array') {
+          const out = []
+          compiledValue.items.forEach((item, index) => put(out, index, item))
+          return out
+        }
         if (compiledValue.kind === 'object') {
           const out = {}
-          for (const [key, item] of compiledValue.entries) out[key] = renderValue(item, scope, ctx)
+          for (const [key, item] of compiledValue.entries) put(out, key, item)
           return out
         }
         if (compiledValue.kind === 'field') return renderTemplate(compiledValue.compiled, scope, ctx)
         return renderTemplate(compiledValue, scope, ctx) // 一般欄位的編譯結果（literal／single／template）也接受
       }
 
-      return { compileTemplate, templateParts, toText, hasWildcard, renderTemplate, checkType, checkFieldShape, isLocalName, compileValue, renderValue }
+      return { compileTemplate, templateParts, toText, hasWildcard, renderTemplate, renderPath, checkType, checkFieldShape, isLocalName, compileValue, trackerOfField, renderValue }
     })()
     // ---- lib/core/scope.js ----
     const __m_lib_core_scope = (() => {
@@ -3764,22 +4263,20 @@ window.__ModuleLoader__.load({
       /**
        * roots：{ mvu, mvuStart, prev, sys, const, events, 階段id: 結果, … }，值是一般的值。
        * options.judgment(root, segs) → { reason, usedDefault } | null：why()／usedDefault() 用。
-       * options.paths：Map（路徑文字 → 物件），pathOf() 算出路徑時記下那一項本身；change 照它找出項目現在的位置
        *   （聲明規格 §3.5「pathOf 記的是那一項而不是數字位置」）。
-       * options.optionPath(path, value) → 路徑文字 | null：判斷答案是生成選項的 ID 時，pathOf 回傳選項原本的路徑。
+       * options.optionPath(path, value) → 那個選項的 Ref | null：判斷答案是生成選項的 ID 時，pathOf 回傳選項原本的路徑。
        */
       function createScope(roots, options = {}) {
         const rootRefs = new Map()
         for (const [name, value] of Object.entries(roots)) rootRefs.set(name, makeRef(value, [name]))
         const provenance = options.provenance || new WeakMap()
-        return build(rootRefs, null, provenance, options.judgment || null, options.paths || null, options.optionPath || null)
+        return build(rootRefs, null, provenance, options.judgment || null, options.optionPath || null)
       }
 
-      function build(bindings, parent, provenance, judgment, paths, optionPath) {
+      function build(bindings, parent, provenance, judgment, optionPath) {
         const scope = {
           provenance,
           judgment,
-          paths,
           optionPath,
           resolve(name) {
             if (bindings.has(name)) return bindings.get(name)
@@ -3794,7 +4291,7 @@ window.__ModuleLoader__.load({
             for (const [name, value] of Object.entries(locals)) {
               map.set(name, isRef(value) ? value : makeRef(value, null))
             }
-            return build(map, scope, provenance, judgment, paths, optionPath)
+            return build(map, scope, provenance, judgment, optionPath)
           },
           /** 在目前這一層設一個名字（程序階段的 let／roll…）。 */
           set(name, value) {
@@ -3895,6 +4392,7 @@ window.__ModuleLoader__.load({
       // 宿主拒絕時還原被拒的路徑。告知書記跳過的路徑在 owner.js。
 
       const { hashText } = __m_lib_core_hash
+      const { formatPath } = __m_lib_core_formula
 
       function clone(value) {
         return value === null || typeof value !== 'object' ? value : JSON.parse(JSON.stringify(value))
@@ -3927,37 +4425,126 @@ window.__ModuleLoader__.load({
       }
 
       /**
-       * 本輪 change 清單 → 寫回清單（設計 §7.1 第 2 點），working 是裁定跑完的工作副本根。
-       * - set、add：同一個路徑只留一項，值用工作副本裡的最終結果（不重放加減；maxStep 夾過的也算在內）。
-       * - push：加在哪個清單、加了什麼；put：哪個物件的哪個鍵、值；remove：刪哪一項，附上刪之前的值（找清單裡的那一項用）。
-       * 順序照 change 的先後。
+       * 本輪 change 清單 → 寫回清單（設計 §7.1 第 2 點）：照 change 的先後一步一步重做，每一步都是當時的路徑和當時的值。
+       * - set、add：記改完的值（不重放加減）。同一個路徑改好幾次只留一項；中間那個清單刪過項目、或它的上層整個換掉時分開記，
+       *   因為同一個路徑前後可能不是同一項。
+       * - push：加在哪個清單的第幾個、加了什麼；put：哪個物件的哪個鍵、值；remove：刪哪一項，附上刪之前的值。
        */
-      function buildOps(changes, working) {
+      function buildOps(changes) {
         const ops = []
-        const setAt = new Map()
+        const latest = new Map() // 路徑 → 可以直接更新的那一項
+        const forget = parent => { for (const [path, op] of latest) if (below(op.segments, parent) || same(op.segments, parent)) latest.delete(path) }
         for (const change of Array.isArray(changes) ? changes : []) {
           if (!change || !Array.isArray(change.segments)) continue
+          const segments = change.segments.slice()
           if (change.op === 'set' || change.op === 'add') {
-            if (setAt.has(change.path)) continue
-            setAt.set(change.path, ops.length)
-            ops.push({ op: 'set', path: change.path, segments: change.segments.slice() })
-          } else if (change.op === 'push') {
-            ops.push({ op: 'push', path: change.path, segments: change.segments.slice(0, -1), value: clone(change.after) })
-          } else if (change.op === 'put') {
-            ops.push({ op: 'put', path: change.path, segments: change.segments.slice(), value: clone(change.after) })
-          } else if (change.op === 'remove') {
-            ops.push({ op: 'remove', path: change.path, segments: change.segments.slice(), before: clone(change.before) })
+            const plain = !isContainer(change.before) && !isContainer(change.after)
+            const last = ops[ops.length - 1]
+            const again = plain ? latest.get(change.path) : last && last.op === 'set' && last.path === change.path ? last : null
+            if (again) { again.value = clone(change.after); continue }
+            const op = { op: 'set', path: change.path, segments, value: clone(change.after) }
+            ops.push(op)
+            if (plain) latest.set(change.path, op)
+            else forget(segments)
+            continue
+          }
+          if (change.op === 'push') ops.push({ op: 'push', path: change.path, segments: segments.slice(0, -1), at: segments[segments.length - 1], value: clone(change.after) })
+          else if (change.op === 'put') ops.push({ op: 'put', path: change.path, segments, value: clone(change.after) })
+          else if (change.op === 'remove') ops.push({ op: 'remove', path: change.path, segments, before: clone(change.before) })
+          // push 只加在最後，不影響別的位置
+          const removal = change.op === 'remove' && listRemoval(ops[ops.length - 1])
+          if (change.op !== 'push') forget(removal ? removal.list : segments)
+        }
+        return ops
+      }
+
+      // ---- 清單刪過項目時，同一項前後的位置不一樣 ----
+
+      const below = (path, parent) => path.length > parent.length && parent.every((key, index) => key === path[index])
+      /** 刪的是清單的第幾項：{ list, at }；不是刪清單項目就 null。 */
+      function listRemoval(op) {
+        const at = op.op === 'remove' ? op.segments[op.segments.length - 1] : null
+        return typeof at === 'number' ? { list: op.segments.slice(0, -1), at } : null
+      }
+      /** op 有沒有把 path 的上層整個換掉，而且中間隔著清單（換掉後同一個位置不一定是同一項）。 */
+      const replaces = (op, path) => (op.op === 'set' || op.op === 'put') && below(path, op.segments) && path.slice(op.segments.length).some(key => typeof key === 'number')
+      const moved = (path, depth, step) => path.map((key, index) => index === depth ? key + step : key)
+
+      /**
+       * 寫回清單第 index 項指的東西，在本輪開始時的路徑：{ path, replaced }。本輪才加進清單的是 null。
+       * replaced：它在本輪整個換掉的內容裡，而且隔著清單，和開始時的那一項不一定是同一個。
+       */
+      function startOf(ops, index) {
+        let path = ops[index].segments
+        let replaced = false
+        for (let i = index - 1; i >= 0; i--) {
+          const op = ops[i]
+          const removal = listRemoval(op)
+          if (removal) {
+            if (below(path, removal.list) && path[removal.list.length] >= removal.at) path = moved(path, removal.list.length, 1)
+          } else if (op.op === 'push') {
+            if (Number.isInteger(op.at) && below(path, op.segments) && path[op.segments.length] === op.at) return null
+          } else if (replaces(op, path)) replaced = true
+        }
+        return { path, replaced }
+      }
+
+      /** 本輪改過、最後還在的值：[{ start, end }]（maxStep 用）。本輪才加進清單的沒有開始時的值、整個清單被換掉的認不出是哪一項，不列。 */
+      function changedValues(changes) {
+        const ops = buildOps(changes)
+        const out = new Map()
+        ops.forEach((op, index) => {
+          if (op.op !== 'set' && op.op !== 'put') return
+          const start = startOf(ops, index)
+          const end = endOf(ops, index)
+          if (start && end && !start.replaced && !end.replaced) out.set(JSON.stringify(end.path), { start: start.path, end: end.path })
+        })
+        return [...out.values()]
+      }
+
+      /** 寫回清單第 index 項指的東西，全部做完（含 later）之後的路徑：{ path, replaced }；已經從清單刪掉就是 null。 */
+      function endOf(ops, index, later = []) {
+        if (listRemoval(ops[index])) return null
+        let path = ops[index].segments
+        let replaced = false
+        for (const op of [...ops.slice(index + 1), ...later]) {
+          if (replaces(op, path)) replaced = true
+          const removal = listRemoval(op)
+          if (!removal || !below(path, removal.list)) continue
+          const at = path[removal.list.length]
+          if (at === removal.at) return null
+          if (at > removal.at) path = moved(path, removal.list.length, -1)
+        }
+        return { path, replaced }
+      }
+
+      /** push 進去的那一項最後的樣子：{ value }；後來又刪掉就是 null。只照寫回清單算，不讀存檔（書記可能也加了項目，位置對不上）。 */
+      function pushedItem(ops, index, later) {
+        const own = ops[index]
+        const box = { value: clone(own.value) }
+        if (!Number.isInteger(own.at)) return box // 1.2.0 以前的寫回清單沒記位置
+        let path = [...own.segments, own.at]
+        for (const op of [...ops.slice(index + 1), ...later]) {
+          if (replaces(op, path)) return box
+          if (below(op.segments, path) || same(op.segments, path)) {
+            if (listRemoval(op) && same(op.segments, path)) return null
+            applyOps(box, [{ ...op, segments: ['value', ...op.segments.slice(path.length)] }])
+            continue
+          }
+          const removal = listRemoval(op)
+          if (removal && below(path, removal.list) && path[removal.list.length] >= removal.at) {
+            if (path[removal.list.length] === removal.at) return null
+            path = moved(path, removal.list.length, -1)
           }
         }
-        for (const op of ops) if (op.op === 'set') op.value = clone(valueAt(working, op.segments))
-        return ops
+        return box
       }
 
       /**
        * 寫回清單套到 root（stat_data）上，直接改 root。回傳沒套上的項目說明。
-       * - set：父層還在就覆蓋；最終值不存在（本輪之後又刪掉）就略過。
+       * - set：父層還在就覆蓋；清單已經沒有那個位置就略過並提醒。
        * - push：清單還在就加在最後；put：物件還在就設那個鍵。
-       * - remove：物件刪那個鍵；清單先找和刪之前一樣的那一項（書記可能動過清單），找不到才照位置。
+       * - remove：物件刪那個鍵；清單先看原位置是不是刪之前的那一項，不是就在清單裡找（書記可能動過清單），都沒有才照位置。
        */
       function applyOps(root, ops) {
         const skipped = []
@@ -3975,10 +4562,11 @@ window.__ModuleLoader__.load({
           if (!isContainer(parent)) { skipped.push(plainPath(op.path) + '：上一層不在了'); continue }
           if (op.op === 'set' || op.op === 'put') {
             if (op.value === undefined) continue
+            if (Array.isArray(parent) && !(key < parent.length)) { skipped.push(plainPath(op.path) + '：清單沒有這個位置了'); continue }
             parent[key] = clone(op.value)
           } else if (op.op === 'remove') {
             if (Array.isArray(parent)) {
-              let index = parent.findIndex(item => same(item, op.before))
+              let index = same(parent[key], op.before) ? key : parent.findIndex(item => same(item, op.before))
               if (index < 0 && typeof key === 'number' && key < parent.length) index = key
               if (index >= 0) parent.splice(index, 1)
               else skipped.push(plainPath(op.path) + '：要刪的那一項已經不在')
@@ -4004,10 +4592,20 @@ window.__ModuleLoader__.load({
         return parts[0] === 'stat_data' ? parts.slice(1) : parts
       }
 
-      /** 被拒絕的路徑還原成 source（書記更新後）的值；source 沒有這個路徑就刪掉。 */
-      function restorePaths(target, source, segmentsList) {
-        for (const segments of segmentsList) {
-          if (!segments.length) continue
+      /**
+       * 被拒絕的路徑還原成 source（書記更新後）的值；source 沒有這個路徑就刪掉。
+       * 路徑在本輪刪過項目的清單裡時，位置已經對不上，整個清單還原。回傳實際還原的路徑片段。
+       */
+      function restorePaths(target, source, segmentsList, ops = []) {
+        const shape = segments => JSON.stringify(segments.map(key => (typeof key === 'number' || /^\d+$/.test(key) ? '*' : key)))
+        const shrunk = new Set((Array.isArray(ops) ? ops : []).map(op => listRemoval(op)).filter(Boolean).map(removal => shape(removal.list)))
+        const restored = []
+        for (const full of segmentsList) {
+          if (!full.length) continue
+          const depth = full.findIndex((key, index) => shrunk.has(shape(full.slice(0, index))) && Array.isArray(valueAt(source, full.slice(0, index))))
+          const segments = depth > 0 ? full.slice(0, depth) : full
+          if (restored.some(done => same(done, segments))) continue
+          restored.push(segments)
           const parent = valueAt(target, segments.slice(0, -1))
           if (!isContainer(parent)) continue
           const key = segments[segments.length - 1]
@@ -4017,6 +4615,7 @@ window.__ModuleLoader__.load({
             delete parent[key]
           } else parent[key] = clone(original)
         }
+        return restored
       }
 
       // ---------- 變量變化清單（介面 §8.5.3，設計 §7.2） ----------
@@ -4030,43 +4629,68 @@ window.__ModuleLoader__.load({
         return text.length > max ? text.slice(0, max) + '…' : text
       }
 
-      /** 寫回清單每一項附上「改之前」的值（本輪開始、補完順延之後的工作副本），結算時拿來列變量變化。push 不用。 */
+      /** 寫回清單每一項附上「改之前」的值（start：本輪開始、補完順延之後的變量），結算時拿來列變量變化。push 不用。 */
       function withFrom(ops, start) {
-        return (Array.isArray(ops) ? ops : []).map(op => op.op === 'push' ? op : { ...op, from: previewValue(valueAt(start, op.segments || [])) })
+        const list = Array.isArray(ops) ? ops : []
+        return list.map((op, index) => {
+          if (op.op === 'push') return op
+          const origin = startOf(list, index)
+          return { ...op, from: origin ? previewValue(valueAt(start, origin.path)) : null }
+        })
       }
 
       /**
        * 這一輪實際寫回的變量變化（一路徑一行）：
        * { path, kind: set|new|delete|transient|push|reverted, from, to, value?, scribe?, reverted?, rejected?, deferredFrom? }
        * transient：本輪新增又刪除（改之前沒有、改之後也沒有）。
-       * end 是寫回後的值，scribe 是書記結算後、插件寫回前的值；reverted 是 enforceGuard 回傳的路徑，rejected 是宿主拒絕的片段。
+       * 清單項目的 path 是本輪開始時的位置，刪掉的列成 delete；只是往前補位的不列。本輪加進清單的只列一行 push，值是最後的樣子。
+       * end 是寫回後的值，later 是同一次寫回裡排在 ops 後面的；scribe 是書記結算後、插件寫回前的值；
+       * reverted 是 enforceGuard 回傳的路徑，rejected 是宿主拒絕的片段。
        */
-      function variableChanges({ ops, end, scribe, reverted = [], rejected = [], deferredFrom = null }) {
+      function variableChanges({ ops, end, later = [], scribe, reverted = [], rejected = [], deferredFrom = null }) {
         const list = []
         const byPath = new Map()
-        for (const op of Array.isArray(ops) ? ops : []) {
+        const byEnd = new Map() // 寫回後的路徑 → 那一行（reverted 用寫回後的路徑）
+        const all = Array.isArray(ops) ? ops : []
+        const extra = deferredFrom ? { deferredFrom } : {}
+        // 宿主拒絕、已還原的路徑（restorePaths 的回傳，數字鍵可能是文字）
+        const refused = (Array.isArray(rejected) ? rejected : []).map(failure => (failure.segments || []).map(String))
+        const isRefused = path => refused.some(item => item.length && item.length <= path.length && item.every((key, index) => key === String(path[index])))
+        all.forEach((op, index) => {
           const path = plainPath(op.path)
-          if (!path) continue
-          if (op.op === 'push') { list.push({ path, kind: 'push', value: previewValue(op.value), ...(deferredFrom ? { deferredFrom } : {}) }); continue }
-          const to = valueAt(end, op.segments || [])
+          if (!path) return
+          const origin = startOf(all, index)
+          if (!origin) return // 本輪才加進清單的：push 那一行已經是最後的樣子
+          const label = origin.path === op.segments ? path : plainPath(formatPath(['mvu', ...origin.path]))
+          if (op.op === 'push') {
+            const item = pushedItem(all, index, later)
+            list.push({ path: label, ...(item ? { kind: 'push', value: previewValue(item.value) } : { kind: 'transient', from: null, to: null }), ...extra, ...(isRefused(origin.path) ? { rejected: true } : {}) })
+            return
+          }
+          let last = endOf(all, index, later)
+          // 所在的清單整個被換掉：同一個位置不一定是同一項，看換掉的那一行
+          if (origin.replaced || (last && last.replaced)) return
+          // 所在的清單因為宿主拒絕整個還原了：項目回到開始時的位置
+          const restored = refused.some(item => item.length < origin.path.length && item.every((key, at) => key === String(origin.path[at])))
+          if (restored) last = origin
+          if (!last && !listRemoval(op)) return // 後來整項從清單刪掉了，看刪除那一行
+          const to = last ? valueAt(end, last.path) : undefined
           const from = op.op === 'remove' && op.from === undefined ? previewValue(op.before) : (op.from === undefined ? null : op.from)
           const kindOf = (before, after) => after === undefined ? (before === null ? 'transient' : 'delete') : before === null ? 'new' : 'set'
-          const item = byPath.get(path)
-          if (item) { item.to = previewValue(to); item.kind = kindOf(item.from, to); continue }
-          const kind = kindOf(from, to)
-          const entry = { path, kind, from, to: previewValue(to), ...(deferredFrom ? { deferredFrom } : {}) }
-          byPath.set(path, entry)
-          list.push(entry)
-        }
-        for (const failure of Array.isArray(rejected) ? rejected : []) {
-          const path = (failure.segments || []).join('.')
-          const entry = byPath.get(path)
-          if (entry) entry.rejected = true
-        }
+          let item = byPath.get(label)
+          if (item) { item.to = previewValue(to); item.kind = kindOf(item.from, to) }
+          else {
+            item = { path: label, kind: kindOf(from, to), from, to: previewValue(to), ...extra }
+            byPath.set(label, item)
+            list.push(item)
+          }
+          if (last && isRefused(last.path)) item.rejected = true
+          if (last) byEnd.set(last.path.join('.'), item)
+        })
         for (const path of Array.isArray(reverted) ? reverted : []) {
           const segments = path.split('.')
           const scribeText = previewValue(valueAt(scribe, segments))
-          const entry = byPath.get(path)
+          const entry = byEnd.get(path)
           if (entry) { entry.reverted = true; entry.scribe = scribeText; continue }
           const kept = previewValue(valueAt(end, segments))
           list.push({ path, kind: 'reverted', from: kept, to: kept, reverted: true, scribe: scribeText })
@@ -4074,7 +4698,7 @@ window.__ModuleLoader__.load({
         return list
       }
 
-      return { valueAt, bodyHash, plainPath, buildOps, applyOps, opPaths, pointerSegments, restorePaths, PREVIEW_MAX, previewValue, withFrom, variableChanges }
+      return { valueAt, bodyHash, plainPath, buildOps, startOf, changedValues, endOf, applyOps, opPaths, pointerSegments, restorePaths, PREVIEW_MAX, previewValue, withFrom, variableChanges }
     })()
     // ---- lib/core/owner.js ----
     const __m_lib_core_owner = (() => {
@@ -4548,6 +5172,8 @@ window.__ModuleLoader__.load({
       //   env.hasMvu         false 時引用 mvu／mvuStart、用 change 算錯誤
       //   env.initvar        { kind: 'json', value } | { kind: 'unparsed', value } | null（readInitvar）：試算固定的 mvu 路徑
       //   env.worldbook      [{ title, enabled }]：固定標題存不存在、啟用中的 [裁定] 條目
+      //   env.entriesPartial true 表示 entries 只有卡內世界書，可能還有外掛的
+      //   env.entries        [{ title, content, enabled }]（cardEntries）：查 [mvu_update] 和 change 有沒有管到同一個變量、const 有沒有用到
       //   env.hasDshRules    同時聲明 dsh.rules 時警告
       //   env.hiddenPaths    隱藏屬性路徑（相對 stat_data，例如 '阿青.好感'）：note 引用時提醒
       // 留到 M3（要等 change 執行器、MVU 規則讀取、分批規劃）：change 目標的可擴展與 $meta.limits 檢查、
@@ -4559,7 +5185,7 @@ window.__ModuleLoader__.load({
       const { effectiveLimits, FIXED_LIMITS } = __m_lib_core_limits
       const { cardSettingsOf, sanitizeLayer } = __m_lib_core_settings
       const { createScope } = __m_lib_core_scope
-      const { resolveOwnership, covers } = __m_lib_core_owner
+      const { resolveOwnership, covers, ownerOf } = __m_lib_core_owner
       const { parseYaml } = __m_lib_core_yaml
 
       const FORMAT = 'dsh-prejudge'
@@ -4896,7 +5522,7 @@ window.__ModuleLoader__.load({
             if (!target) error('materials.' + name + '.stage', '沒有「' + materials[name].stage + '」這個階段')
             else {
               info.stageDeps.add(materials[name].stage)
-              for (const pick of materials[name].pick || []) {
+              for (const pick of Array.isArray(materials[name].pick) ? materials[name].pick : []) {
                 if (!target.names.has(pick)) error('materials.' + name + '.pick', '階段 ' + materials[name].stage + ' 沒有結果「' + pick + '」')
               }
               if (materials[name].events && target.type !== 'program') warn('materials.' + name + '.events', '只有程序階段會產生事件')
@@ -5225,7 +5851,7 @@ window.__ModuleLoader__.load({
               let tree
               try { tree = parseFormula(target) } catch (caught) { error(path, caught.message); return }
               const parts = staticPath(tree)
-              if (!parts || (tree.t !== 'name' && tree.t !== 'path')) { error(path, 'change 的目標要是路徑'); return }
+              if (!parts || (tree.t !== 'name' && tree.t !== 'path')) { error(path, 'change 的目標要是路徑；鍵名有空格或符號時寫成 mvu.背包[\'舊 鑰匙\'].數量'); return }
               if (parts[0] !== 'mvu') error(path, parts[0] === 'mvuStart' ? 'mvuStart 是唯讀的，change 不能寫' : 'change 的目標一律從 mvu 開始')
               if (tree.t === 'path' && tree.segs.some(seg => seg.k === 'all' || seg.k === 'keys' || seg.k === 'deep')) error(path, 'change 的目標不能有 [*]、$*、**（一次只改一個位置）')
               else if (parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); changeTargets.push({ path, tree }) }
@@ -5234,12 +5860,16 @@ window.__ModuleLoader__.load({
             if (/^\s*mvuStart\b/.test(target)) error(path, 'mvuStart 是唯讀的，change 不能寫')
             use(path, target, 'text', ctx)
             // 動態目標：歸屬取到動態部分之前（設計 §7.1「路徑歸屬」）
-            const prefix = target.slice(0, target.indexOf('@')).replace(/[\s.\[]+$/, '')
+            // 只留 @ 前面寫完整的片段：「mvu.第@{n}章」的「第」不是完整的鍵
+            // 「mvu.幹員@if(…).甲@end」的「幹員」是完整的：@if、@each 的內容從 . 或 [ 開始
+            const before = target.slice(0, target.indexOf('@'))
+            const prefix = dynamicStartsNewKey(target) ? before : before.replace(/(\[\s*'(?:[^'\\]|\\.)*|[.\[][^.[\]]*)$/, '')
             let parts = null
             let tree = null
             try { tree = parseFormula(prefix); parts = staticPath(tree) } catch (ignored) {}
             if (parts && parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); changeTargets.push({ path, tree }) }
             else if (!prefix.trim()) ownTarget(path, [])
+            else if (!parts || parts[0] !== 'mvuStart') error(path, parts && tree.t !== 'bin' && (tree.t === 'name' || tree.t === 'path') ? 'change 的目標一律從 mvu 開始' : 'change 的目標「' + prefix.trim() + '」不是路徑；鍵名有空格或符號時寫成 mvu.背包[\'舊 鑰匙\'].數量')
           }
           // 歸屬取到清單那一層為止。[2] 是鍵還是清單位置要看初始變量；看不到時當成清單位置，停在上一層
           function ownedSegments(tree) {
@@ -5420,7 +6050,173 @@ window.__ModuleLoader__.load({
           for (const { path, parts } of fieldRecords) for (const formula of parts.formulas) walkFormula(formula, node => { if (node.t === 'path') probe(path, node) })
         }
 
+        // ---- 程序和書記同時管同一個變量（要有卡片的世界書才查得到）----
+        const entries = Array.isArray(env.entries) ? env.entries.filter(entry => entry && typeof entry.title === 'string' && typeof entry.content === 'string') : null
+        for (const entry of entries || []) {
+          if (entry.enabled === false || !/^\s*\[mvu_update\]/i.test(entry.title)) continue
+          const hits = programPathsIn(entry.content, ownership, env.initvar && env.initvar.kind === 'json' ? env.initvar.value : null).map(segments => '「' + segments.join('.') + '」')
+          if (hits.length) warn('', '世界書「' + entry.title + '」寫了 ' + hits.join('、') + ' 的更新規則，但這些變量由程序的 change 管，書記改了也會被改回：請刪掉那幾條（要兩邊都能改就列進 settle.shared；只是寫明不要更新的可以不管）')
+        }
+
+        // ---- 沒用到的 const（有錯誤時公式可能沒讀完，不查）----
+        if (!errors.length && isObject(constants)) {
+          const used = usedConstants({ formulas: fieldRecords.flatMap(record => record.parts.formulas), stages, materials, entries, partial: env.entriesPartial === true })
+          if (used) for (const name of Object.keys(constants)) if (!used.has(name)) warn('const.' + name, '沒有任何地方用到「' + name + '」')
+        }
+
         return result()
+      }
+
+      /** 第一個 @ 部分是 @if／@each，而且不管走哪一支，接下去都是 . 或 [（前面的鍵名已經寫完）。 */
+      function dynamicStartsNewKey(target) {
+        let nodes
+        try { nodes = compileTemplate(target).nodes } catch (ignored) { return false }
+        const at = (nodes || []).findIndex(node => node.type !== 'text')
+        if (at < 0 || !['if', 'each'].includes(nodes[at].type)) return false
+        const starts = list => {
+          const [first, ...rest] = list
+          if (!first) return true
+          if (first.type === 'text') return first.value ? /^[.[]/.test(first.value) : starts(rest)
+          if (first.type === 'if') return [...first.branches.map(branch => branch.body), first.otherwise || []].every(body => starts([...body, ...rest]))
+          if (first.type === 'each') return starts([...first.body, ...rest]) && starts(rest)
+          return false
+        }
+        return starts(nodes.slice(at))
+      }
+
+      /** 卡內世界書 → [{ title, content, enabled }]，給 loadDeclaration 的 env.entries。 */
+      function cardEntries(card) {
+        const list = card && card.character_book && card.character_book.entries
+        return (Array.isArray(list) ? list : isObject(list) ? Object.values(list) : []).filter(isObject).map(entry => ({
+          title: String(entry.comment || entry.name || '').trim(),
+          content: typeof entry.content === 'string' ? entry.content : '',
+          enabled: entry.enabled !== false && entry.disable !== true,
+        }))
+      }
+
+      /**
+       * 更新規則的文字裡寫到了哪些程序管的路徑。root 是初始變量（沒有就是 null），用來分辨外層的鍵是變量還是「變量更新規則:」這種標題。
+       * - 寫成一串：阿青.信任、/阿青/信任、阿青['信任']，前面可以加 stat_data.、mvu.；要從最上層寫起，敵人.阿青.信任 不算 阿青.信任。
+       *   只有一層的路徑（體力）要寫成 /體力、stat_data.體力、體力.目前、('體力' 其中一種，或下面的鍵；單獨提到不算。
+       * - 寫成縮排的鍵：「阿青:」底下縮排的「信任: …」；鍵名前後的 - * 編號、粗體、引號和後面的括號說明會去掉。只看最裡層的鍵。
+       *   沒有冒號的「- 阿青」「## 阿青」，在初始變量裡找得到這個名字時也當成上層。
+       * - settle.shared 列的路徑不算。
+       */
+      function programPathsIn(text, ownership, root = null) {
+        const hits = new Set()
+        for (const segments of ownership.program) if (stringMention(text, segments, (ownership.except || []).filter(item => covers(segments, item)))) hits.add(segments)
+
+        const check = path => {
+          let from = path[0] === 'stat_data' || path[0] === 'mvu' ? 1 : 0
+          const known = name => isObject(root) && has(root, name)
+          // 有初始變量：略過外層不是變量的標題；沒有就每一層都試
+          const starts = isObject(root) ? [path.findIndex((name, index) => index >= from && known(name))].filter(index => index >= 0) : path.map((_, index) => index).slice(from)
+          for (const start of starts) {
+            const mentioned = path.slice(start)
+            if (ownerOf(ownership, mentioned) === 'program') for (const segments of ownership.program) if (covers(segments, mentioned)) hits.add(segments)
+          }
+        }
+        // 初始變量裡有沒有這條路徑（外層可以有不是變量的標題）
+        const isVariable = path => isObject(root) && path.some((_, from) => {
+          let node = root
+          return path.slice(from).every(name => {
+            if (!isObject(node) || !has(node, name)) return false
+            node = node[name]
+            return true
+          })
+        })
+        const stack = [] // 目前這一行和上層的鍵：{ indent, names }
+        let open = false // 最後一個鍵還沒檢查（要先知道它底下有沒有更裡層的鍵）
+        const leaf = () => { if (open) check(stack.flatMap(item => item.names)); open = false }
+        for (const line of text.split(/\r?\n/)) {
+          const colon = line.search(/[:：]/)
+          let rest = colon < 0 ? line.trimEnd() : line.slice(0, colon)
+          const heading = /^\s*(#{1,6})\s+/.exec(rest)
+          if (heading) rest = rest.slice(heading[0].length)
+          const width = rest.length
+          rest = rest.trimStart()
+          for (let marker; (marker = /^(?:[-+]|\*(?!\*)|\d+[.)、])\s*/.exec(rest));) rest = rest.slice(marker[0].length)
+          // 標題比所有內文都外層，# 越少越外層
+          const indent = heading ? heading[1].length - 10 : width - rest.length
+          const names = rest.replace(/^[\s*_`'"「/]+/, '').replace(/(.)[（(].*$/, '$1').replace(/[\s*_`'"」]+$/, '').split(/[./[\]'"]+/).map(name => name.trim()).filter(Boolean)
+          if (!names.length) continue
+          const upper = stack.filter(item => item.indent < indent).flatMap(item => item.names)
+          if (colon < 0 && !(names.length === 1 && isVariable([...upper, ...names]))) continue
+          if (stack.length && stack[stack.length - 1].indent >= indent) leaf()
+          while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop()
+          stack.push({ indent, names })
+          open = colon >= 0 || !!heading // 「- 阿青」後面沒有更裡層的鍵時只是提到名字，不算寫了規則
+        }
+        leaf()
+        return ownership.program.filter(segments => hits.has(segments))
+      }
+
+      const WORD = '\\p{L}\\p{N}_'
+      const SEP = '[\'"\\]]*[./\\[][\'"]*'
+      function stringMention(text, segments, excepts) {
+        const escape = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        const names = list => list.map(escape).join(SEP)
+        const end = '(?![' + WORD + '])'
+        const skip = excepts.map(item => '(?!' + SEP + names(item.slice(segments.length)) + end + ')').join('')
+        const start = '(?<![' + WORD + './\\[\\]\'"])'
+        const root = '(?:stat_data|mvu)' + SEP
+        const forms = segments.length > 1
+          ? [start + '\\[?[\'"]?/?(?:' + root + ')?' + names(segments) + end + skip]
+          : [
+              start + '\\[?[\'"]?/?' + root + names(segments) + end + skip,
+              start + '[\'"]?/' + names(segments) + end + skip,
+              start + '\\[?[\'"]?' + names(segments) + '(?=[\'"\\]]*[.\\[][\'"]*[' + WORD + '])' + skip,
+              '\\(\\s*[\'"]' + names(segments) + '[\'"]',
+            ]
+        return new RegExp(forms.join('|'), 'u').test(text)
+      }
+
+      /** 用到的 const 名字；有地方看不出用了哪個（const[…]、[裁定] 條目讀不到）就回傳 null，不查。 */
+      function usedConstants({ formulas, stages, materials, entries, partial }) {
+        const used = new Set()
+        let unknown = false
+        const read = formula => walkFormula(formula, node => {
+          if (node.t === 'path' && node.base.t === 'name' && node.base.name === 'const') {
+            const seg = node.segs[0]
+            if (seg.k === 'key') used.add(seg.name)
+            else if (seg.k === 'index' && seg.expr.t === 'lit') used.add(String(seg.expr.v))
+            else unknown = true
+          }
+        })
+        // 整個 const 拿去用（例如 find(const, …)）：名字節點比路徑節點多
+        const whole = formula => {
+          let names = 0, paths = 0
+          walkFormula(formula, node => {
+            if (node.t === 'name' && node.name === 'const') names += 1
+            if (node.t === 'path' && node.base.t === 'name' && node.base.name === 'const') paths += 1
+          })
+          return names > paths
+        }
+        const scan = formula => { read(formula); if (whole(formula)) unknown = true }
+        formulas.forEach(scan)
+        const walk = steps => {
+          for (const step of Array.isArray(steps) ? steps : []) {
+            if (!isObject(step)) continue
+            if (has(step, 'table') && typeof step.from === 'string') used.add(step.from)
+            for (const key of ['then', 'else', 'do', 'default']) walk(step[key])
+            if (isObject(step.cases)) Object.values(step.cases).forEach(walk)
+          }
+        }
+        for (const stage of stages) if (isObject(stage)) walk(stage.steps)
+        // [裁定] 世界書條目裡也能寫 @{const.…}
+        const books = Object.values(isObject(materials) ? materials : {}).filter(item => isObject(item) && item.from === 'worldbook')
+        if (books.length && !entries) return null
+        // 遊戲中只看得到卡內世界書：照關鍵詞或動態標題找的材料，可能用到外掛世界書的條目
+        if (partial && books.some(item => !Array.isArray(item.titles) || item.titles.some(title => typeof title !== 'string' || title.includes('@')))) return null
+        if (entries) {
+          const titles = new Set(entries.map(entry => entry.title))
+          if (books.some(item => Array.isArray(item.titles) && item.titles.some(title => typeof title === 'string' && !title.includes('@') && !titles.has(title)))) return null
+          for (const entry of entries) {
+            if (!entry.title.startsWith('[裁定]')) continue
+            try { templateParts(compileTemplate(entry.content)).formulas.forEach(scan) } catch (ignored) { return null }
+          }
+        }
+        return unknown ? null : used
       }
 
       /** 路徑節點根名之後寫死的片段：.鍵、['鍵']、[0]；遇到要計算的部分就停。 */
@@ -5587,7 +6383,7 @@ window.__ModuleLoader__.load({
         return new PjError('PJ_RULE_LOAD_FAILED', '裁定聲明有錯：' + (first ? (first.path ? first.path + '：' : '') + first.message : ''), { detail: { errors: result.errors.slice(0, 20) } })
       }
 
-      return { FORMAT, SUPPORTED_VERSION, STEP_TYPES, parseRangeKey, loadDeclaration, activeJudgeEntries, readInitvar, declarationError }
+      return { FORMAT, SUPPORTED_VERSION, STEP_TYPES, parseRangeKey, loadDeclaration, cardEntries, programPathsIn, activeJudgeEntries, readInitvar, declarationError }
     })()
     // ---- lib/core/json-locate.js ----
     const __m_lib_core_json_locate = (() => {
@@ -5897,7 +6693,7 @@ window.__ModuleLoader__.load({
       }
 
       /**
-       * text：原文；env：載入檢查的環境（hasMvu、limits、initvar）；scope：card 或 game。
+       * text：原文；env：載入檢查的環境（hasMvu、limits、initvar）；scope：card 或 game（決定提示去哪一頁改設定）；null 時不檢查設定鍵。
        * 回傳 { syntax, value, ok, errors, warnings, notices, nodes, root }：
        * - syntax：語法錯誤 { message, line, col } 或 null
        * - errors、warnings、notices：每條 { path, message, line }（line 可能是 null）
@@ -5917,8 +6713,8 @@ window.__ModuleLoader__.load({
             root: null,
           }
         }
-        const result = loadDeclaration(parsed.value, { hasMvu: env.hasMvu !== false, initvar: env.initvar || undefined, limits: env.limits })
-        const extra = settingKeyErrors(parsed.value, scope)
+        const result = loadDeclaration(parsed.value, { hasMvu: env.hasMvu !== false, initvar: env.initvar || undefined, limits: env.limits, entries: env.entries, entriesPartial: env.entriesPartial })
+        const extra = scope ? settingKeyErrors(parsed.value, scope) : []
         const withLine = item => {
           const node = nodeOfPath(parsed.nodes, item.path)
           return { path: item.path || '', message: item.message, line: node ? node.line : null }
@@ -6870,6 +7666,7 @@ window.__ModuleLoader__.load({
       //   呼叫模型或潤飾要花額度：按「試跑」時確認，可勾「這次編輯期間不再詢問」（關掉編輯器後恢復詢問）。
       //   結果：裁定（紀錄 › 裁定的畫面，暗骰一律顯示）、寫作材料（normal／fallback）、提示詞（結構樹）。
       const { t, num, messageText } = __m_src_client_strings
+      const { turnText } = __m_src_client_parts
       const { diceSteps, previewTargets } = __m_lib_core_tryrun
 
       /** 預覽下拉的選項。 */
@@ -6946,7 +7743,7 @@ window.__ModuleLoader__.load({
               h(Dropdown, { label: t('tryrun.preview.pick'), value: current.value, options, onChange: setPicked })),
             !ok ? h(Notice, { tone: 'warn' }, t('tryrun.preview.blocked')) : null,
             data ? h('p', { className: 'pj-muted' }, [
-              data.variablesFrom === 'trial' ? t('tryrun.state.afterTrial') : data.variablesTurn ? t('tryrun.state.turn', { n: data.variablesTurn }) : t('tryrun.state.noTurn'),
+              data.variablesFrom === 'trial' ? t('tryrun.state.afterTrial') : data.variablesTurn ? t('tryrun.state.turn', { turn: turnText(data.variablesFloor, data.variablesTurn) }) : t('tryrun.state.noTurn'),
               data.usedTrial ? t('tryrun.preview.fromTrial') : t('tryrun.preview.noTrial'),
               data.masked ? t('tryrun.preview.masked') : null,
             ].filter(Boolean).join(' · ')) : null,
@@ -7096,7 +7893,7 @@ window.__ModuleLoader__.load({
                 h('code', null, step.at), h('span', null, step.label ? step.label + ' · ' : '', step.name + ' ', h('code', null, step.dice)),
                 h('input', { className: 'pj-input pj-tryrun-num', type: 'number', inputMode: 'numeric', value: setup.dice[step.key] ?? '', placeholder: t('tryrun.diceRandom'), 'aria-label': step.name, onChange: event => setSetup({ ...setup, dice: { ...setup.dice, [step.key]: event.target.value } }) }),
                 step.loop ? h('span', { className: 'pj-muted' }, t('tryrun.diceLoop')) : null)) : null) : null,
-            h('p', { className: 'pj-muted' }, context ? (context.variablesTurn ? t('tryrun.state.turn', { n: context.variablesTurn }) : t('tryrun.state.noTurn')) + ' · ' + t('tryrun.state.limits') : t('tryrun.state.loading')),
+            h('p', { className: 'pj-muted' }, context ? (context.variablesTurn ? t('tryrun.state.turn', { turn: turnText(context.variablesFloor, context.variablesTurn) }) : t('tryrun.state.noTurn')) + ' · ' + t('tryrun.state.limits') : t('tryrun.state.loading')),
             h('div', { className: 'pj-actions pj-tryrun-actions' },
               h(Button, { kind: 'primary', onClick: startRun, disabled: !ok || busy || !!(live && (live.state === 'running' || live.state === 'paused')), title: !ok ? t('tryrun.blocked') : undefined }, live && live.state === 'done' ? t('tryrun.again') : t('tryrun.start'))))
 
@@ -7773,7 +8570,7 @@ window.__ModuleLoader__.load({
         status: ['status', 'records', 'alerts', 'card', 'game', 'user'],
         turns: ['records', 'status'],
         record: ['records', 'card', 'game', 'user'],
-        'last-request': ['request'],
+        'last-request': ['request', 'game', 'user', 'card'],
         volumes: ['volumes', 'status', 'user'],
         settings: ['game', 'card', 'user', 'status'],
         template: ['game', 'card', 'user', 'status', 'volumes'],
@@ -8298,126 +9095,6 @@ window.__ModuleLoader__.load({
 
       return { createUi }
     })()
-    // ---- src/client/parts.js ----
-    const __m_src_client_parts = (() => {
-      // 本插件專用組合（介面.md §5）：狀態一行、摘要、事件清單、變量變化清單。A1、A3、面板共用。
-
-      const { t, num, messageText } = __m_src_client_strings
-
-      /** 狀態一行的文字（A1 第一行、面板頂端）。 */
-      function modeText(status) {
-        if (!status) return ''
-        if (status.missed) return t('mode.missed')
-        if (status.mode === 'active') return t(status.source === 'copy' ? 'mode.activeCopy' : 'mode.active') + (status.warnings ? t('mode.warnings', { n: status.warnings }) : '')
-        return t('mode.passthrough.' + (status.reason || 'none'))
-      }
-
-      /** 本輪摘要的標籤（介面 §8.1.1）：正常、沿用、fallback、直通、裁定中。 */
-      function summaryTag(summary) {
-        if (!summary) return { tone: 'muted', text: t('summary.passthrough') }
-        if (summary.kind === 'running') return { tone: 'accent', text: t('summary.running') }
-        if (summary.kind === 'fallback') return { tone: 'error', text: t('summary.fallback') }
-        if (summary.reused) return { tone: 'accent', text: t('summary.reused') }
-        return { tone: 'ok', text: t('summary.normal') }
-      }
-
-      /** 摘要的其餘部分：「4 個事件 · 改了 2 個變量」之類。full 為真時加階段數、呼叫次數、秒數。 */
-      function summaryParts(summary, { full = false, settling = false } = {}) {
-        if (!summary) return []
-        const parts = []
-        if (summary.rejudge > 0) parts.push(t('summary.rejudge', { n: summary.rejudge + 1 }))
-        if (full && summary.stages) parts.push(t('summary.stages', { n: summary.stages }))
-        if (full && summary.calls) parts.push(t('summary.calls', { n: summary.calls }))
-        if (full && summary.seconds !== null && summary.seconds !== undefined) parts.push(t('summary.seconds', { n: summary.seconds }))
-        if (summary.kind !== 'fallback') parts.push(t('summary.events', { n: summary.events }))
-        if (summary.changes) parts.push(t('summary.changes', { n: summary.changes }))
-        else if (summary.changes === null && settling) parts.push(t('summary.settling'))
-        return parts
-      }
-
-      /** 一行變量變化：{ path, main, notes: [{ tone, text }] }。 */
-      function changeLine(change) {
-        const value = text => (text === null || text === undefined ? t('change.empty') : text)
-        let main
-        if (change.kind === 'push') main = t('change.push') + ' ' + value(change.value)
-        else if (change.kind === 'new') main = t('change.new') + ' ' + value(change.to)
-        else if (change.kind === 'delete') main = value(change.from) + ' → ' + t('change.delete')
-        else if (change.kind === 'transient') main = t('change.transient')
-        else if (change.kind === 'reverted') main = value(change.to)
-        else main = value(change.from) + ' → ' + value(change.to)
-        const notes = []
-        if (change.reverted) notes.push({ tone: 'warn', text: change.scribe !== undefined && change.scribe !== null ? t('change.reverted', { value: change.scribe }) : t('change.revertedOnly') })
-        if (change.rejected) notes.push({ tone: 'error', text: t('change.rejected') })
-        return { path: change.path, main, notes }
-      }
-
-      function createParts(React, ui) {
-        const h = React.createElement
-        const { Tag } = ui
-
-        function EventList({ events }) {
-          const list = Array.isArray(events) ? events : []
-          if (!list.length) return h('p', { className: 'pj-muted' }, t('records.noEvents'))
-          return h('ul', { className: 'pj-events' }, list.map((event, index) => h('li', { key: index, className: 'pj-event' },
-            h(Tag, { tone: event.need === 'never' ? 'error' : event.need === 'may' ? 'muted' : event.need === 'end' ? 'warn' : 'accent' }, t('need.' + (event.need || 'must'))),
-            h('span', { className: 'pj-event-text' }, event.text))))
-        }
-
-        /** 變量變化清單（介面 §8.5.3）：本輪的在前，順延補上的另起一小段「第 N 輪補上」。 */
-        function ChangeList({ changes }) {
-          const list = Array.isArray(changes) ? changes : []
-          if (!list.length) return h('p', { className: 'pj-muted' }, t('change.none'))
-          const own = list.filter(item => !item.deferredFrom)
-          const deferred = new Map()
-          for (const item of list) if (item.deferredFrom) {
-            if (!deferred.has(item.deferredFrom)) deferred.set(item.deferredFrom, [])
-            deferred.get(item.deferredFrom).push(item)
-          }
-          const rows = items => h('ul', { className: 'pj-changes' }, items.map((change, index) => {
-            const line = changeLine(change)
-            return h('li', { key: index, className: 'pj-change' },
-              h('span', { className: 'pj-change-path' }, line.path),
-              h('span', { className: 'pj-change-value' }, line.main),
-              line.notes.map((note, at) => h(Tag, { key: at, tone: note.tone }, note.text)))
-          }))
-          return h('div', null,
-            own.length ? rows(own) : null,
-            [...deferred.entries()].map(([turn, items]) => h('div', { key: turn, className: 'pj-changes-deferred' },
-              h('p', { className: 'pj-subhead' }, t('change.deferred', { turn })), rows(items))))
-        }
-
-        /** 摘要一行：標籤＋其餘部分。 */
-        function SummaryLine({ summary, full, settling }) {
-          const tag = summaryTag(summary)
-          const parts = summaryParts(summary, { full, settling })
-          return h('span', { className: 'pj-summary' }, h(Tag, { tone: tag.tone }, tag.text), parts.length ? h('span', { className: 'pj-summary-rest' }, parts.join(' · ')) : null)
-        }
-
-        function cacheTag(node) {
-          if (node.cached === true) return h(ui.Tag, { tone: 'ok' }, t('prompt.cached'))
-          if (node.cached === false) return h(ui.Tag, { tone: 'muted' }, t('prompt.uncached'))
-          return null
-        }
-
-        /** 提示詞結構樹的一區（介面 §8.1.3）：就地展開，最多兩層，區段 › 條目 › 原文。紀錄 › 提示詞和試跑結果共用。 */
-        function PromptNode({ node, depth = 0 }) {
-          const info = h('span', { className: 'pj-tree-info' }, t('prompt.chars', { n: num(node.chars) }), ' ', cacheTag(node))
-          const className = 'pj-tree-node' + (depth ? ' pj-tree-nested' : '')
-          if (Array.isArray(node.children)) {
-            return h(ui.Collapsible, { title: messageText(node.label), info, className },
-              () => node.children.map(child => h(PromptNode, { key: child.id, node: child, depth: depth + 1 })))
-          }
-          // empty：這一區目前沒有內容時的說明（例如 ① 後面的其他插件固定規則）
-          return h(ui.Collapsible, { title: messageText(node.label), info, className: className + ' pj-tree-leaf' },
-            () => (node.empty && !node.text ? h('p', { className: 'pj-muted' }, messageText(node.empty)) : h(ui.RawText, { text: node.text || '' })))
-        }
-
-        return { EventList, ChangeList, SummaryLine, PromptNode }
-      }
-
-
-      return { modeText, summaryTag, summaryParts, changeLine, createParts }
-    })()
     // ---- src/client/ingame.js ----
     const __m_src_client_ingame = (() => {
       // 遊戲中常駐（介面.md §8.5）：A1 狀態一行、A2 生成進度、A3 本輪裁定、A5 重新裁定的出現條件。
@@ -8594,7 +9271,7 @@ window.__ModuleLoader__.load({
       // 生成中自動跳到最新一輪：已完成的階段一張張出現，進行中的那張轉圈；事件和大綱裁定完才出現。
 
       const { t, num, messageText } = __m_src_client_strings
-      const { summaryTag } = __m_src_client_parts
+      const { summaryTag, turnText } = __m_src_client_parts
 
       /** 值的顯示文字。 */
       function valueText(value) {
@@ -8603,6 +9280,9 @@ window.__ModuleLoader__.load({
         if (typeof value === 'boolean') return value ? t('common.yes') : t('common.no')
         return JSON.stringify(value)
       }
+
+      // 輪次選單最後一項：載入更早（不是輪號）
+      const MORE = 'more'
 
       /** 輪次選擇的前後輪：items 依新到舊排列。 */
       function neighbours(items, turn) {
@@ -8619,9 +9299,18 @@ window.__ModuleLoader__.load({
 
         function RecordsTab({ gameId, wantTurn, onTurnHandled }) {
           const progress = useProgress(gameId)
-          const turns = useQuery('turns', { gameId })
           const [picked, setPicked] = React.useState(null) // null＝跟著最新一輪
           const [missing, setMissing] = React.useState(null)
+          const [pages, setPages] = React.useState(1)
+          const [reach, setReach] = React.useState(null) // 跳過來的那一輪比載入的還舊：請後端一路載到那一輪
+          const [stepping, setStepping] = React.useState(null) // 在最舊的一輪按「上一輪」：載入後選到它的前一輪
+          const read = useQuery('turns', { gameId, pages, reach })
+          // 換頁數是另一次查詢：查到之前先留著原來的清單，不閃掉
+          const kept = React.useRef({ gameId: null, data: null })
+          if (read.data) kept.current = { gameId, data: read.data }
+          const turns = { ...read, data: read.data || (kept.current.gameId === gameId ? kept.current.data : null) }
+          // 重查時 store 還留著上次的錯誤，所以也看 loading
+          const waiting = !read.data && (read.loading || !read.error)
           // 從別處跳過來（A3「詳細 ›」）：選中那一輪
           React.useEffect(() => {
             if (!Number.isInteger(wantTurn)) return
@@ -8631,13 +9320,41 @@ window.__ModuleLoader__.load({
           }, [wantTurn])
           const items = turns.data && Array.isArray(turns.data.items) ? turns.data.items : []
           const latest = turns.data ? turns.data.latest : null
-          // 找不到要跳的那一輪（介面 §9.1）：停在這頁，頂端寫一行
+          const more = !!(turns.data && turns.data.more)
+          // 不在載入的清單裡：還有更早的就一路載到那一輪；都載完了還是沒有，停在這頁，頂端寫一行（介面 §9.1）
           React.useEffect(() => {
-            if (picked !== null && turns.data && !items.some(item => item.turn === picked)) setMissing(picked)
-          }, [picked, turns.data])
+            if (picked === null || !read.data) return
+            if (items.some(item => item.turn === picked)) { setMissing(null); return }
+            if (read.loading) return // 重查中的舊清單不下結論
+            if (more && reach !== picked) setReach(picked)
+            else setMissing(picked)
+          }, [picked, read.data, read.loading])
+          // 在最舊的一輪按「上一輪」：載入更早的之後接著選
+          React.useEffect(() => {
+            if (stepping === null || waiting) return
+            setStepping(null)
+            const before = neighbours(items, stepping).prev
+            if (before !== null && picked === stepping) setPicked(before)
+          }, [stepping, waiting, read.data])
+          const loadMore = () => {
+            if (waiting || !turns.data) return
+            // 上次載入失敗：頁數已經加過，直接重查
+            if (!read.data && read.error) { read.reload(); return }
+            setPages((turns.data.pages || pages) + 1)
+          }
           const following = picked === null
           const running = !!progress && following
           const turn = following ? (items.length ? items[0].turn : latest) : picked
+          // 跳過來的輪在清單很下面時，左欄捲到看得見；載入更早時選中的沒變，不捲
+          const listRef = React.useRef(null)
+          React.useEffect(() => {
+            const list = listRef.current
+            const item = list ? list.querySelector('.pj-selected') : null
+            if (!item) return
+            const box = list.getBoundingClientRect()
+            const row = item.getBoundingClientRect()
+            if (row.top < box.top || row.bottom > box.bottom) list.scrollTop += row.top - box.top - (box.height - row.height) / 2
+          }, [turn, items.some(item => item.turn === turn)])
 
           if (turns.loading && !turns.data) return h(Frame, { state: 'loading' })
           if (turns.error && !turns.data) return h(Frame, { state: 'error', message: t('records.loadError') + '：' + turns.error, onRetry: turns.reload })
@@ -8645,35 +9362,46 @@ window.__ModuleLoader__.load({
           const played = items.some(item => item.summary || item.input)
           if (!played && !progress) return h(Frame, { state: 'empty', message: t('records.empty') })
 
-          const select = value => { setPicked(value); setMissing(null) }
+          const select = value => { if (value === MORE) { loadMore(); return } setPicked(value); setMissing(null); setStepping(null) }
           const { prev, next } = neighbours(items, turn)
-          const options = items.map(item => ({ value: item.turn, label: t('records.turn', { turn: item.turn }), hint: item.summary ? summaryTag(item.summary).text : t('summary.passthrough') }))
+          // 目前這一輪是載入的最舊一輪、前面還有：「上一輪」先載入再選過去
+          const atOldest = prev === null && more && items.length > 0 && items[items.length - 1].turn === turn
+          const goPrev = () => { if (!atOldest) { select(prev); return } setPicked(turn); setStepping(turn); loadMore() }
+          const current = items.find(item => item.turn === turn) || null
+          const hostNo = item => t('turn.host', { turn: item.turn })
+          const options = items.map(item => ({ value: item.turn, label: turnText(item.floor, item.turn), hint: (item.summary ? summaryTag(item.summary).text : t('summary.passthrough')) + ' · ' + hostNo(item) }))
+          if (more) options.push({ value: MORE, label: t(waiting ? 'records.loadingMore' : 'records.more') })
           return h('div', { className: 'pj-records' },
             missing !== null ? h(ui.Notice, { tone: 'warn' }, t('panel.notFound', { turn: missing })) : null,
             h('div', { className: 'pj-records-grid' },
-              h('nav', { className: 'pj-turn-list', 'aria-label': t('panel.section.ruling') },
+              h('nav', { className: 'pj-turn-list', ref: listRef, 'aria-label': t('panel.section.ruling') },
                 progress ? h('button', { type: 'button', className: 'pj-turn-item' + (running ? ' pj-selected' : ''), onClick: () => select(null) }, h(Spinner), ' ', t('records.turnRunning')) : null,
                 items.map(item => h('button', {
                   key: item.turn, type: 'button', 'aria-current': !running && item.turn === turn ? 'true' : undefined,
                   className: 'pj-turn-item' + (!running && item.turn === turn ? ' pj-selected' : ''), onClick: () => select(item.turn),
                 },
                 h('span', { className: 'pj-dot pj-tone-' + (item.summary ? summaryTag(item.summary).tone : 'muted') }),
-                h('span', { className: 'pj-turn-no' }, t('records.turn', { turn: item.turn })),
-                h('span', { className: 'pj-turn-input' }, item.input)))),
+                h('span', { className: 'pj-turn-no' }, turnText(item.floor, item.turn)),
+                h('span', { className: 'pj-turn-input' }, item.input),
+                h('span', { className: 'pj-turn-host' }, hostNo(item)))),
+                more ? h(Button, { kind: 'small', disabled: waiting, onClick: loadMore }, t(waiting ? 'records.loadingMore' : 'records.more')) : null),
               h('div', { className: 'pj-records-main' },
                 h('div', { className: 'pj-turn-picker' },
-                  h(Button, { kind: 'small', disabled: running || prev === null, onClick: () => select(prev), 'aria-label': t('records.prev') }, '◀'),
+                  h(Button, { kind: 'small', disabled: running || waiting || (prev === null && !atOldest), onClick: goPrev, 'aria-label': t('records.prev') }, '◀'),
                   running ? h('span', { className: 'pj-turn-running' }, h(Spinner), ' ', t('records.turnRunning'))
                     : h(Dropdown, { label: t('panel.section.ruling'), value: turn, options, onChange: select }),
                   h(Button, { kind: 'small', disabled: running || next === null, onClick: () => select(next), 'aria-label': t('records.next') }, '▶'),
-                  h(Button, { kind: 'small', disabled: following, onClick: () => select(null) }, t('records.latest'))),
-                running ? h(RunningRecord, { gameId }) : Number.isInteger(turn) ? h(TurnRecord, { gameId, turn, key: turn }) : h(Frame, { state: 'empty', message: t('records.empty') }))))
+                  h(Button, { kind: 'small', disabled: following, onClick: () => select(null) }, t('records.latest')),
+                  !running && current ? h('span', { className: 'pj-turn-host' }, hostNo(current)) : null),
+                !running && current ? h('p', { className: 'pj-turn-title' }, turnText(current.floor, current.turn), h('span', { className: 'pj-turn-host' }, hostNo(current))) : null,
+                read.error ? h(ui.Notice, { tone: 'error', action: h(Button, { kind: 'small', onClick: read.reload }, t('common.retry')) }, t('records.loadError') + '：' + read.error) : null,
+                running ? h(RunningRecord, { gameId }) : Number.isInteger(turn) ? h(TurnRecord, { gameId, turn, floor: current ? current.floor : null, key: turn }) : h(Frame, { state: 'empty', message: t('records.empty') }))))
         }
 
-        function TurnRecord({ gameId, turn }) {
+        function TurnRecord({ gameId, turn, floor }) {
           const read = useQuery('record', { gameId, turn })
           if (read.loading && !read.data) return h(Frame, { state: 'loading' })
-          if (read.error && !read.data) return h(Frame, { state: 'error', message: t('records.error', { turn }) + '：' + read.error, onRetry: read.reload })
+          if (read.error && !read.data) return h(Frame, { state: 'error', message: t('records.error', { turn: turnText(floor, turn) }) + '：' + read.error, onRetry: read.reload })
           const data = read.data
           if (data.state !== 'ok') return h('div', null, h(InputLine, { input: data.input }), h(Frame, { state: 'inactive', message: t('records.none.' + (data.reason || 'passthrough')) }))
           return h(RecordBody, { gameId, record: data.record, raw: data.raw, summary: data.summary, input: data.input, turn })
@@ -8716,7 +9444,7 @@ window.__ModuleLoader__.load({
             turn !== null ? h(InputLine, { input }) : null,
             h('p', { className: 'pj-record-summary' }, h(SummaryLine, { summary: summary || { kind: record.kind, events: (record.events || []).length, rejudge: record.rejudge || 0, changes: null, reused: record.reused }, full: true })),
             record.kind === 'fallback' ? h(ingame.FallbackNote, { record }) : null,
-            settle && settle.deferredTo ? h('p', { className: 'pj-muted' }, t('records.deferredTo', { turn: settle.deferredTo })) : null,
+            settle && settle.deferredTo ? h('p', { className: 'pj-muted' }, t('records.deferredTo', { turn: turnText(settle.deferredToFloor, settle.deferredTo) })) : null,
             notes.length ? h(Collapsible, { title: t('records.notes', { n: notes.length }), defaultOpen: true },
               () => h('ul', { className: 'pj-notes' }, notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note))))) : null,
             finished && record.kind === 'normal' ? h(Collapsible, { title: t('records.events', { n: (record.events || []).length }), defaultOpen: true }, () => h(EventList, { events: record.events })) : null,
@@ -8817,13 +9545,25 @@ window.__ModuleLoader__.load({
       // 側欄面板（B0，介面.md §8.1）：頂端狀態、提醒、分頁（紀錄、本局、卡片、插件），紀錄頁裡用分段選擇切換裁定／前情／提示詞。
       // 跳轉（介面 §9.1）：面板讀 store 的 nav，切到指定的頁和區、選中指定的輪，然後清掉 nav。
 
-      const { t, num, messageText, cacheText } = __m_src_client_strings
+      const { t, num, messageText, cacheText, ownText } = __m_src_client_strings
+      const { layerLabel } = __m_src_client_settings_fields
       const { modeText } = __m_src_client_parts
 
       /** 「N 分鐘前」。 */
       function agoText(at, now = Date.now()) {
         const minutes = Math.floor(Math.max(0, now - at) / 60000)
         return minutes < 1 ? t('prompt.justNow') : t('prompt.ago', { n: minutes })
+      }
+
+      /** 「其他插件的內容」一行的狀態（介面 §8.1.3）。row 是 lib/core/sections.js reportSections 的一筆。 */
+      function otherText(row) {
+        if (row.state === 'included') return t('prompt.others.included', { chars: num(row.chars) }) + (row.preset ? ' · ' + t('prompt.others.preset') : '')
+        if (row.state === 'blocked') {
+          const from = !row.layer || row.layer === 'builtin' ? t('prompt.others.default') : t('set.from', { layer: layerLabel(row.layer) })
+          return t('prompt.others.blocked', { from }) + (row.inOutline ? ' · ' + t('prompt.others.inOutline') : '')
+        }
+        if (row.state === 'unread') return t('prompt.others.unread.' + row.reason)
+        return t('prompt.others.none')
       }
 
       // 跳到某一層的設定：內建的跳到插件頁（介面 §8.7）
@@ -8899,13 +9639,26 @@ window.__ModuleLoader__.load({
               data.passthrough ? h(Notice, { tone: 'info' }, t('prompt.passthrough')) : data.reused ? h(Notice, { tone: 'info' }, t('prompt.reused')) : null,
               current.id === 'writer' && Array.isArray(data.notes) && data.notes.length
                 ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note)))) : null,
+              h(OtherPlugins, { rows: data.external && data.external[current.id], target: current.id }),
               h('div', { className: 'pj-tree' }, current.tree.map(node => h(parts.PromptNode, { key: node.id, node })))))
+        }
+
+        /** 其他插件的內容：每個插件有沒有帶進這份請求、沒有的原因（介面 §8.1.3）。只有寫作和潤飾有。 */
+        function OtherPlugins({ rows, target }) {
+          if (!Array.isArray(rows) || !rows.length) return null
+          return h('section', { className: 'pj-others' },
+            h('div', { className: 'pj-set-subtitle' }, t('prompt.others')),
+            h('ul', { className: 'pj-plain-list' }, rows.map(row => h('li', { key: row.id },
+              h('span', { className: row.name ? '' : 'pj-mono' }, row.name ? ownText(row.name) : row.id), '：',
+              h('span', { className: row.state === 'unread' ? 'pj-set-over' : 'pj-muted' }, otherText(row)),
+              row.pending ? h('span', { className: 'pj-set-over' }, ' · ' + t('prompt.others.pending.' + target + '.' + row.pending)) : null))),
+            rows.some(row => row.state === 'blocked' && !row.pending) ? h('p', { className: 'pj-muted pj-set-hint' }, t('prompt.others.howto')) : null)
         }
 
         return { Panel }
       }
 
-      return { agoText, createPanel }
+      return { agoText, otherText, createPanel }
     })()
     // ---- lib/core/volumes.js ----
     const __m_lib_core_volumes = (() => {
@@ -9167,6 +9920,7 @@ window.__ModuleLoader__.load({
       // 紀錄 › 前情（介面.md §8.1.2）和 A4 卷分隔線（§8.5.4）。
       // 資料來自 'volumes' 查詢；編輯、重新生成、重試都是動作，成功後由 pj-rev 的 volumes 重查。
 
+      const { rangeText } = __m_src_client_parts
       const { t, num, messageText } = __m_src_client_strings
       const { estimateTokens } = __m_lib_core_volumes
 
@@ -9183,8 +9937,8 @@ window.__ModuleLoader__.load({
 
       /** 一卷的標題。 */
       function volumeHeading(item) {
-        if (item.no === null) return t('vol.overviewTitle', { tokens: num(item.tokens), from: item.from, to: item.to })
-        return t('vol.volumeTitle', { no: item.no, from: item.from, to: item.to, tokens: num(item.tokens) })
+        if (item.no === null) return t('vol.overviewTitle', { tokens: num(item.tokens), range: rangeText(item) })
+        return t('vol.volumeTitle', { no: item.no, range: rangeText(item), tokens: num(item.tokens) })
       }
 
       /** 生成中那張卡的文字。 */
@@ -9290,7 +10044,7 @@ window.__ModuleLoader__.load({
             h('div', { className: 'pj-vol-head' },
               h('div', { className: 'pj-vol-head-row' },
                 h('div', null, data.window && data.window.layers
-                  ? t('vol.window', { from: data.window.from, to: data.window.to, tokens: num(data.window.tokens) })
+                  ? t('vol.window', { range: rangeText(data.window), tokens: num(data.window.tokens) })
                   : t('vol.windowEmpty')),
                 latestNo !== null ? h(MoreMenu, { items: [{ label: t('vol.regen.menu'), disabled: running || busy || !data.base, onSelect: regenerate }] }) : null),
               h('div', { className: 'pj-meter', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': progress.percent, 'aria-label': progress.line },
@@ -9304,7 +10058,7 @@ window.__ModuleLoader__.load({
             job.stopped ? h(Notice, { tone: 'error', action: h(Button, { kind: 'small', disabled: busy, onClick: () => act('volumes/retry', {}) }, t('vol.retry')) },
               t('vol.stopped', { n: job.failures, message: job.lastError ? messageText(job.lastError.message) : '' })) : null,
             !job.stopped && job.failures ? h(Notice, { tone: 'warn' }, t('vol.failed', { n: job.failures, message: job.lastError ? messageText(job.lastError.message) : '' })) : null,
-            job.dropped ? h(Notice, { tone: 'warn' }, t('vol.dropped', { from: job.dropped.from, to: job.dropped.to })) : null,
+            job.dropped ? h(Notice, { tone: 'warn' }, t('vol.dropped', { range: rangeText(job.dropped) })) : null,
             message ? h(Notice, { tone: 'error' }, message) : null,
             items.length
               ? h('div', { className: 'pj-vol-list' }, items.map(item => h(Collapsible, {
@@ -9331,7 +10085,7 @@ window.__ModuleLoader__.load({
           return h('div', { className: 'pj-root pj-divider' },
             h(Collapsible, {
               className: 'pj-divider-line',
-              title: t('vol.divider', { no: volume.no, from: volume.from, to: volume.to }),
+              title: t('vol.divider', { no: volume.no, range: rangeText(volume) }),
               info: h('span', { className: 'pj-muted' }, t('vol.dividerSummary')),
             }, () => h('div', { className: 'pj-vol-body' },
               h(RawText, { text: volume.text, mono: false }),

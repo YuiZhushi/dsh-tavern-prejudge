@@ -213,7 +213,7 @@ test('輪號估算與外部段落放行', () => {
   const { value } = mergeSettings({ user: { allowSections: { writer: { 'dsh-tavern-growth': 'allow' } }, sectionPlacement: { 'dsh-tavern-growth': 'preset' } } })
   const sections = readSections({ sections: game(plainCard).requestContexts[3].sections }, value)
   assert.equal(sections.outputRequirement, undefined)
-  assert.deepEqual(sections.presetSections, [{ title: '【dsh-tavern-growth：state】', text: '阿青信任你。' }])
+  assert.deepEqual(sections.presetSections, [{ title: '【成長記錄】', text: '阿青信任你。' }])
   assert.deepEqual(sections.externalSections, [])
 })
 
@@ -247,21 +247,68 @@ test('請求上下文：放行的外部段落進末段；宿主自己的段落�
   observe(host, 'g', 15, '我去溪邊採藥。')
   await generate({ materials: materials() })
   const tail = host.state.modelCalls[0].messages.slice(-1)[0].text
-  assert.ok(tail.includes('【dsh-tavern-growth：state】\n阿青信任你。'))
+  assert.ok(tail.includes('【成長記錄】\n阿青信任你。'))
   assert.ok(!tail.includes('story_choices'))
   assert.ok(!tail.includes('阻尼器判定'))
 })
 
-test('請求上下文：輸入對不上、重生成都不讀', async () => {
+test('請求上下文：輸入對不上就不用', async () => {
   const contexts = game(plainCard).requestContexts
   let ctx = await started(plainCard, { gameExtra: { requestContexts: { 15: { ...contexts[3], turn: 15, input: '舊的輸入' } } } })
   observe(ctx.host, 'g', 15, '我去溪邊採藥。')
   await ctx.generate({ materials: materials() })
   assert.match(ctx.host.logs.filter(log => /直通寫作完成/.test(log.message)).pop().message, /宿主第 15 輪的請求對不上本輪輸入/)
-  ctx = await started(plainCard)
-  observe(ctx.host, 'g', 3, '我去溪邊採藥。')
-  await ctx.generate({ materials: materials({ reason: 'regenerate' }) })
-  assert.match(ctx.host.logs.filter(log => /直通寫作完成/.test(log.message)).pop().message, /重生成或重試，沒有可核對的請求上下文/)
+})
+
+const ALLOW_GROWTH = { v: 1, settings: { allowSections: { writer: { 'dsh-tavern-growth': 'allow' } } } }
+const REGEN = { reason: 'regenerate', history: materials().history.slice(0, 3) }
+const lastTail = host => host.state.modelCalls.at(-1).messages.at(-1).text
+const lastLog = host => host.logs.filter(log => /(直通寫作|裁定寫作|自然續寫.*)完成/.test(log.message)).pop().message
+
+test('重新生成：沒有聲明的卡，先寫一輪再放行，重新生成就帶入外部段落', async () => {
+  const { host, generate } = await started(plainCard, { pluginData: { v: 1, settings: { allowSections: { writer: { 'dsh-tavern-growth': 'block' } } } } })
+  observe(host, 'g', 3, '我去溪邊採藥。')
+  await generate({ materials: materials() })
+  assert.ok(!lastTail(host).includes('阿青信任你。'), '還沒放行')
+  await host.state.handlers.get('dsh-tavern-prejudge/settings/set')({ layer: 'user', gameId: 'g', path: 'allowSections.writer.dsh-tavern-growth', value: 'allow' })
+  await generate({ materials: materials(REGEN) })
+  assert.ok(lastTail(host).includes('阿青信任你。'))
+  assert.match(lastLog(host), /外部段落沿用本輪第一次生成時讀到的/)
+})
+
+test('重新生成：重啟後向宿主找回本輪的請求，兩套輪號差幾號也行', async () => {
+  const base = game(plainCard).requestContexts[3]
+  for (const at of [2, 3, 6]) {
+    const { host, generate } = await started(plainCard, { pluginData: ALLOW_GROWTH, gameExtra: { requestContexts: { [at]: { ...base, turn: at } } } })
+    await generate({ materials: materials(REGEN) })
+    assert.ok(lastTail(host).includes('阿青信任你。'), '宿主第 ' + at + ' 輪')
+    assert.match(lastLog(host), new RegExp('重新讀取宿主第 ' + at + ' 輪'))
+  }
+})
+
+test('重新生成：最新的請求輸入不同，就不拿更早一輪的來用', async () => {
+  const base = game(plainCard).requestContexts[3]
+  const { host, generate } = await started(plainCard, { pluginData: ALLOW_GROWTH, gameExtra: { requestContexts: { 3: { ...base, turn: 3 }, 4: { ...base, turn: 4, input: '別的輸入' } } } })
+  await generate({ materials: materials(REGEN) })
+  assert.ok(!lastTail(host).includes('阿青信任你。'))
+  assert.match(lastLog(host), /宿主第 4 輪的請求對不上本輪輸入/)
+})
+
+test('重新生成：輸入改過、或換了一輪，不沿用記憶體裡的段落', async () => {
+  const { host, generate } = await started(plainCard, { pluginData: ALLOW_GROWTH })
+  observe(host, 'g', 3, '我去溪邊採藥。')
+  await generate({ materials: materials() })
+  await generate({ materials: materials({ ...REGEN, input: { raw: '我回家。', text: '我回家。' } }) })
+  assert.ok(!lastTail(host).includes('阿青信任你。'))
+})
+
+test('重新生成：有聲明的卡重新裁定時（上次裁定失敗）也帶入外部段落', async () => {
+  const { host, generate } = await started(forest, { pluginData: ALLOW_GROWTH, llm: [{ text: '不是答案' }] })
+  observe(host, 'g', 3, '我去溪邊採藥。')
+  await generate({ materials: materials() }).catch(() => {})
+  await generate({ materials: materials(REGEN) }).catch(() => {})
+  assert.doesNotMatch(lastLog(host), /沿用本輪裁定（/)
+  assert.ok(lastTail(host).includes('阿青信任你。'))
 })
 
 test('預設條目開關套用到寫作請求', async () => {
@@ -328,4 +375,108 @@ test('放行表一直列出已知插件（舞台、成長記錄、指引）；�
   const { host } = await started(plainCard)
   const read = await host.state.handlers.get('dsh-tavern-prejudge/settings')({ gameId: 'g' })
   assert.deepEqual(read.plugins.slice(0, 3), ['dsh-tavern:stage', 'dsh-tavern-growth', 'tavern:guide'])
+})
+
+// ---- 其他插件的內容：每個插件有沒有帶入、為什麼（待修清單 5） ----
+
+const lastRequest = host => host.state.handlers.get('dsh-tavern-prejudge/last-request')({ gameId: 'g' })
+const rowOf = async (host, id = 'dsh-tavern-growth', target = 'writer') => (await lastRequest(host)).external[target].find(row => row.id === id)
+
+test('其他插件的內容：預設帶入成長記錄；屏蔽後標出哪一層，並標還沒套用', async () => {
+  const { host, generate } = await started(plainCard)
+  observe(host, 'g', 3, '我去溪邊採藥。')
+  await generate({ materials: materials() })
+  assert.ok(lastTail(host).includes('【成長記錄】\n阿青信任你。'))
+  assert.deepEqual(await rowOf(host), { id: 'dsh-tavern-growth', name: '成長記錄', state: 'included', chars: 6, preset: false })
+  await host.state.handlers.get('dsh-tavern-prejudge/settings/set')({ layer: 'game', gameId: 'g', path: 'allowSections.writer.dsh-tavern-growth', value: 'block' })
+  assert.equal((await rowOf(host)).state, 'included', '頁面仍是上一次送出的')
+  assert.equal((await rowOf(host)).pending, 'block')
+  await generate({ materials: materials(REGEN) })
+  assert.deepEqual(await rowOf(host), { id: 'dsh-tavern-growth', name: '成長記錄', state: 'blocked', layer: 'game' })
+})
+
+test('其他插件的內容：沒送、讀不到、對不上各有不同的說明', async () => {
+  let ctx = await started(plainCard, { gameExtra: { requestContexts: { 3: { turn: 3, input: '我去溪邊採藥。', sections: [] } } } })
+  observe(ctx.host, 'g', 3, '我去溪邊採藥。')
+  await ctx.generate({ materials: materials() })
+  assert.equal((await rowOf(ctx.host)).state, 'none')
+  ctx = await started(plainCard)
+  await ctx.generate({ materials: materials() })
+  assert.deepEqual([(await rowOf(ctx.host)).state, (await rowOf(ctx.host)).reason], ['unread', 'normal'])
+  ctx = await started(plainCard, { gameExtra: { requestContexts: {} } })
+  await ctx.generate({ materials: materials(REGEN) })
+  assert.equal((await rowOf(ctx.host)).reason, 'missing')
+  ctx = await started(plainCard)
+  await ctx.generate({ materials: materials({ ...REGEN, input: { raw: '我回家。', text: '我回家。' } }) })
+  assert.equal((await rowOf(ctx.host)).reason, 'input')
+  ctx = await started(plainCard)
+  ctx.host.getRequestContext = async () => { throw new PjError('PJ_INTERNAL', '壞了') }
+  await ctx.generate({ materials: materials(REGEN) })
+  assert.equal((await rowOf(ctx.host)).reason, 'error')
+  observe(ctx.host, 'g', 3, '我去溪邊採藥。')
+  await ctx.generate({ materials: materials() })
+  assert.equal((await rowOf(ctx.host)).reason, 'error')
+})
+
+test('其他插件的內容：沒有聲明時指引照原生帶入，不看放行；舞台不列', async () => {
+  const guide = { id: 'guide', kind: 'guide', text: '讓雨下大。' }
+  const { host, generate } = await started(plainCard)
+  await generate({ materials: materials({ context: [...materials().context, guide] }) })
+  assert.equal((await rowOf(host, 'tavern:guide')).state, 'included')
+  assert.equal(await rowOf(host, 'dsh-tavern:stage'), undefined)
+  const ruled = await started(forest)
+  await ruled.generate({ materials: materials({ context: [...materials().context, guide] }) })
+  assert.deepEqual(await rowOf(ruled.host, 'tavern:guide'), { id: 'tavern:guide', name: '指引（宿主 Guide）', state: 'blocked', layer: 'builtin' })
+})
+
+/** forest-herbs 改成引用成長記錄：大綱、潤飾材料各一種，寫作和潤飾都擋下。 */
+const quoting = change => {
+  const card = structuredClone(forest)
+  const declaration = card.extensions['dsh.prejudge']
+  declaration.materials = { 成長: { from: 'plugin', plugin: 'dsh-tavern-growth' } }
+  declaration.allowSections = { writer: { 'dsh-tavern-growth': 'block' }, polish: { 'dsh-tavern-growth': 'block' } }
+  change(declaration)
+  return card
+}
+const run = async (card, extra = {}) => {
+  const ctx = await started(card)
+  observe(ctx.host, 'g', 3, '我去溪邊採藥。')
+  await ctx.generate({ materials: materials({ state: { messageVariables: { stat_data: { 地點: {} } } }, ...extra }) })
+  return ctx.host
+}
+
+test('其他插件的內容：擋下寫作，但卡片的大綱引用了它，要註明', async () => {
+  const host = await run(quoting(d => { d.stages = [{ id: 'p', type: 'program', steps: [{ event: '走' }] }]; delete d.frontstage; delete d.polish; d.outline = { template: '大綱 @[材料:成長]' } }))
+  assert.ok(lastTail(host).includes('大綱 阿青信任你。'), lastTail(host))
+  assert.deepEqual(await rowOf(host), { id: 'dsh-tavern-growth', name: '成長記錄', state: 'blocked', layer: 'card', inOutline: true })
+})
+
+test('放行：潤飾材料和指引引用插件時看「潤飾」那一欄，不看判定', async () => {
+  const make = allow => quoting(d => { d.stages = [{ id: 'p', type: 'program', steps: [{ event: '走' }] }]; delete d.frontstage; delete d.outline; d.allowSections.polish['dsh-tavern-growth'] = allow; d.polish = { enabled: true, context: ['成長'], guide: '照著寫' } })
+  const polishText = host => JSON.stringify(host.state.modelCalls.filter(call => call.purpose === 'polish').map(call => call.messages))
+  const blocked = await run(make('block'))
+  assert.ok(!polishText(blocked).includes('阿青信任你。'))
+  assert.equal((await rowOf(blocked, 'dsh-tavern-growth', 'polish')).state, 'blocked')
+  const allowed = await run(make('allow'))
+  assert.ok(polishText(allowed).includes('阿青信任你。'))
+  assert.equal((await rowOf(allowed, 'dsh-tavern-growth', 'polish')).state, 'included')
+})
+
+test('其他插件的內容：規則要 MVU、這局沒有時，沒改過設定就不標「還沒套用」', async () => {
+  const card = structuredClone(forest)
+  card.extensions['dsh.prejudge'].allowSections = { writer: { 'dsh-tavern-growth': 'block' } }
+  const host = await run(card, { state: { variables: null, messageVariables: null } })
+  const row = await rowOf(host)
+  assert.equal(row.state, 'included')
+  assert.equal(row.pending, undefined)
+})
+
+test('其他插件的內容：本輪讀取出錯、只讀到前一輪時，原因是出錯不是輸入對不上', async () => {
+  const { host, generate } = await started(plainCard)
+  host.getRequestContext = async ({ turn }) => {
+    if (turn === 3) throw new PjError('PJ_INTERNAL', '壞了')
+    return turn === 2 ? { turn: 2, input: '走吧。', sections: [] } : null
+  }
+  await generate({ materials: materials(REGEN) })
+  assert.equal((await rowOf(host)).reason, 'error')
 })

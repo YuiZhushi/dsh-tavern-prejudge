@@ -4,6 +4,7 @@
 // - 「建立規則」先選起點（空白、簡單、複雜，設計 §10.2）再打開編輯器。
 // - 「試跑」到 M8b 才能按（架構 §7.6）。
 import { t, num, messageText } from './strings.js'
+import { turnText } from './parts.js'
 
 /** 「12/17 14:30」。 */
 export function draftTime(at) {
@@ -191,7 +192,7 @@ export function createRulesArea(React, { ui, store, hooks, editor }) {
     let body
     if (copy) {
       body = h(React.Fragment, null,
-        h('p', null, t('set.copy.source', { turn: copy.turn ?? '—' })),
+        h('p', null, t('set.copy.source', { turn: turnText(copy.floor, copy.turn) })),
         copy.stale ? h(Notice, { tone: 'info', action: h(Button, { kind: 'small', onClick: rebuild }, t('set.copy.rebuild')) }, t('set.copy.stale')) : null,
         h(RuleSummary, { rule, faded: manual }),
         h('div', { className: 'pj-set-rules-head' },

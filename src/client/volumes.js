@@ -1,6 +1,7 @@
 // 紀錄 › 前情（介面.md §8.1.2）和 A4 卷分隔線（§8.5.4）。
 // 資料來自 'volumes' 查詢；編輯、重新生成、重試都是動作，成功後由 pj-rev 的 volumes 重查。
 
+import { rangeText } from './parts.js'
 import { t, num, messageText } from './strings.js'
 import { estimateTokens } from '../../lib/core/volumes.js'
 
@@ -17,8 +18,8 @@ export function windowProgress(window, history) {
 
 /** 一卷的標題。 */
 export function volumeHeading(item) {
-  if (item.no === null) return t('vol.overviewTitle', { tokens: num(item.tokens), from: item.from, to: item.to })
-  return t('vol.volumeTitle', { no: item.no, from: item.from, to: item.to, tokens: num(item.tokens) })
+  if (item.no === null) return t('vol.overviewTitle', { tokens: num(item.tokens), range: rangeText(item) })
+  return t('vol.volumeTitle', { no: item.no, range: rangeText(item), tokens: num(item.tokens) })
 }
 
 /** 生成中那張卡的文字。 */
@@ -124,7 +125,7 @@ export function createVolumes(React, { ui, store, hooks }) {
       h('div', { className: 'pj-vol-head' },
         h('div', { className: 'pj-vol-head-row' },
           h('div', null, data.window && data.window.layers
-            ? t('vol.window', { from: data.window.from, to: data.window.to, tokens: num(data.window.tokens) })
+            ? t('vol.window', { range: rangeText(data.window), tokens: num(data.window.tokens) })
             : t('vol.windowEmpty')),
           latestNo !== null ? h(MoreMenu, { items: [{ label: t('vol.regen.menu'), disabled: running || busy || !data.base, onSelect: regenerate }] }) : null),
         h('div', { className: 'pj-meter', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': progress.percent, 'aria-label': progress.line },
@@ -138,7 +139,7 @@ export function createVolumes(React, { ui, store, hooks }) {
       job.stopped ? h(Notice, { tone: 'error', action: h(Button, { kind: 'small', disabled: busy, onClick: () => act('volumes/retry', {}) }, t('vol.retry')) },
         t('vol.stopped', { n: job.failures, message: job.lastError ? messageText(job.lastError.message) : '' })) : null,
       !job.stopped && job.failures ? h(Notice, { tone: 'warn' }, t('vol.failed', { n: job.failures, message: job.lastError ? messageText(job.lastError.message) : '' })) : null,
-      job.dropped ? h(Notice, { tone: 'warn' }, t('vol.dropped', { from: job.dropped.from, to: job.dropped.to })) : null,
+      job.dropped ? h(Notice, { tone: 'warn' }, t('vol.dropped', { range: rangeText(job.dropped) })) : null,
       message ? h(Notice, { tone: 'error' }, message) : null,
       items.length
         ? h('div', { className: 'pj-vol-list' }, items.map(item => h(Collapsible, {
@@ -165,7 +166,7 @@ export function createVolumes(React, { ui, store, hooks }) {
     return h('div', { className: 'pj-root pj-divider' },
       h(Collapsible, {
         className: 'pj-divider-line',
-        title: t('vol.divider', { no: volume.no, from: volume.from, to: volume.to }),
+        title: t('vol.divider', { no: volume.no, range: rangeText(volume) }),
         info: h('span', { className: 'pj-muted' }, t('vol.dividerSummary')),
       }, () => h('div', { className: 'pj-vol-body' },
         h(RawText, { text: volume.text, mono: false }),

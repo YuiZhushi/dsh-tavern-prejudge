@@ -68,7 +68,7 @@ test('maxStep：拿最後的值和 mvuStart 比，有 clamp 就夾', () => {
   const rules = buildMvuRules(INIT)
   const start = { 阿青: { 信任: 40 } }
   const working = { 阿青: { 信任: 65 } }
-  const notes = enforceMaxStep(rules, { working, start, touched: [['阿青', '信任']], read: readAt, write: writeAt })
+  const notes = enforceMaxStep(rules, { working, start, touched: [{ start: ['阿青', '信任'], end: ['阿青', '信任'] }], read: readAt, write: writeAt })
   assert.equal(working.阿青.信任, 50)
   assert.match(notes[0], /淨變化 25 → 夾到 10/)
 })

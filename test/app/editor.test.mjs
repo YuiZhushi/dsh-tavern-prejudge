@@ -134,7 +134,7 @@ test('本局規則：從空白建立、編輯副本只改這局；建立輪號�
   await call('rule/apply', { gameId: 'g', scope: 'game', text: starterText('simple') })
   let rule = await call('rule', { gameId: 'g', scope: 'game' })
   assert.equal(rule.declared, true)
-  assert.deepEqual(rule.copy, { turn: 1, createdAt: 1000, stale: false })
+  assert.deepEqual(rule.copy, { turn: 1, floor: 1, createdAt: 1000, stale: false })
   // 卡片沒動
   assert.equal((await call('rule', { gameId: 'g', scope: 'card' })).declared, false)
   assert.equal((await call('status', { gameId: 'g' })).source, 'copy')

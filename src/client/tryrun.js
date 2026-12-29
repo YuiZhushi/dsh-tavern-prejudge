@@ -6,6 +6,7 @@
 //   呼叫模型或潤飾要花額度：按「試跑」時確認，可勾「這次編輯期間不再詢問」（關掉編輯器後恢復詢問）。
 //   結果：裁定（紀錄 › 裁定的畫面，暗骰一律顯示）、寫作材料（normal／fallback）、提示詞（結構樹）。
 import { t, num, messageText } from './strings.js'
+import { turnText } from './parts.js'
 import { diceSteps, previewTargets } from '../../lib/core/tryrun.js'
 
 /** 預覽下拉的選項。 */
@@ -82,7 +83,7 @@ export function createTryrunViews(React, { ui, store, parts, records }) {
         h(Dropdown, { label: t('tryrun.preview.pick'), value: current.value, options, onChange: setPicked })),
       !ok ? h(Notice, { tone: 'warn' }, t('tryrun.preview.blocked')) : null,
       data ? h('p', { className: 'pj-muted' }, [
-        data.variablesFrom === 'trial' ? t('tryrun.state.afterTrial') : data.variablesTurn ? t('tryrun.state.turn', { n: data.variablesTurn }) : t('tryrun.state.noTurn'),
+        data.variablesFrom === 'trial' ? t('tryrun.state.afterTrial') : data.variablesTurn ? t('tryrun.state.turn', { turn: turnText(data.variablesFloor, data.variablesTurn) }) : t('tryrun.state.noTurn'),
         data.usedTrial ? t('tryrun.preview.fromTrial') : t('tryrun.preview.noTrial'),
         data.masked ? t('tryrun.preview.masked') : null,
       ].filter(Boolean).join(' · ')) : null,
@@ -232,7 +233,7 @@ export function createTryrunViews(React, { ui, store, parts, records }) {
           h('code', null, step.at), h('span', null, step.label ? step.label + ' · ' : '', step.name + ' ', h('code', null, step.dice)),
           h('input', { className: 'pj-input pj-tryrun-num', type: 'number', inputMode: 'numeric', value: setup.dice[step.key] ?? '', placeholder: t('tryrun.diceRandom'), 'aria-label': step.name, onChange: event => setSetup({ ...setup, dice: { ...setup.dice, [step.key]: event.target.value } }) }),
           step.loop ? h('span', { className: 'pj-muted' }, t('tryrun.diceLoop')) : null)) : null) : null,
-      h('p', { className: 'pj-muted' }, context ? (context.variablesTurn ? t('tryrun.state.turn', { n: context.variablesTurn }) : t('tryrun.state.noTurn')) + ' · ' + t('tryrun.state.limits') : t('tryrun.state.loading')),
+      h('p', { className: 'pj-muted' }, context ? (context.variablesTurn ? t('tryrun.state.turn', { turn: turnText(context.variablesFloor, context.variablesTurn) }) : t('tryrun.state.noTurn')) + ' · ' + t('tryrun.state.limits') : t('tryrun.state.loading')),
       h('div', { className: 'pj-actions pj-tryrun-actions' },
         h(Button, { kind: 'primary', onClick: startRun, disabled: !ok || busy || !!(live && (live.state === 'running' || live.state === 'paused')), title: !ok ? t('tryrun.blocked') : undefined }, live && live.state === 'done' ? t('tryrun.again') : t('tryrun.start'))))
 

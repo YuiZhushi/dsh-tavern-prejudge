@@ -202,3 +202,22 @@ test('模板預覽：有試跑結果時變量用試跑裁定後的值；大綱�
   const game = await call('tryrun/preview', { gameId: 'g', scope: 'card', text, target: { kind: 'material', name: '目前狀態' } })
   assert.match(game.text, /老周對主角的好感：40/)
 })
+
+test('試跑的提示詞結構：歷史段落名稱用樓層數（輪號跳過時）', async () => {
+  const host = makeHost()
+  const timeline = host.state.games.g.timeline
+  timeline[8] = { ...structuredClone(timeline[1]), textVersion: 'v8', input: '太貴了。', text: '老周搖頭。' }
+  host.state.games.g.turnState = { turn: 8, textVersion: 'v8' }
+  const { call } = await boot(host)
+  const { id } = await call('tryrun/start', { gameId: 'g', scope: 'card', text: MARKET, input: '六十？', mode: 'manual' })
+  for (let i = 0; i < 2; i++) {
+    const seen = await until(async () => { const s = await stateOf(call, id); return s && s.state !== 'running' ? s : null }, '暫停')
+    if (seen.state === 'done') break
+    await call('tryrun/answer', { gameId: 'g', id, answers: {} })
+    await new Promise(resolve => setTimeout(resolve, 5))
+  }
+  const done = await until(async () => { const s = await stateOf(call, id); return s && s.state === 'done' ? s : null }, '完成')
+  const labels = JSON.stringify(done.result.requests.list[0].tree.map(node => [node.label, (node.children || []).map(child => child.label)]))
+  assert.match(labels, /歷史 正文（第 2 輪）/)
+  assert.doesNotMatch(labels, /第 8 輪/)
+})

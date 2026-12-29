@@ -10,6 +10,16 @@ export function modeText(status) {
   return t('mode.passthrough.' + (status.reason || 'none'))
 }
 
+/** 「第 N 輪」：N 是樓層數；算不出來（讀不到歷史、已經不在劇情裡）時寫 DSH 輪號（介面.md「輪號」）。 */
+export function turnText(floor, turn) {
+  return Number.isInteger(floor) ? t('turn.floor', { floor }) : t('turn.host', { turn: turn ?? '—' })
+}
+
+/** 「第 A～B 輪」：range 是 { from, to, floors: { from, to } | null }。 */
+export function rangeText(range) {
+  return range.floors ? t('turn.floorRange', range.floors) : t('turn.hostRange', { from: range.from, to: range.to })
+}
+
 /** 本輪摘要的標籤（介面 §8.1.1）：正常、沿用、fallback、直通、裁定中。 */
 export function summaryTag(summary) {
   if (!summary) return { tone: 'muted', text: t('summary.passthrough') }
@@ -68,8 +78,8 @@ export function createParts(React, ui) {
     const own = list.filter(item => !item.deferredFrom)
     const deferred = new Map()
     for (const item of list) if (item.deferredFrom) {
-      if (!deferred.has(item.deferredFrom)) deferred.set(item.deferredFrom, [])
-      deferred.get(item.deferredFrom).push(item)
+      if (!deferred.has(item.deferredFrom)) deferred.set(item.deferredFrom, { floor: item.deferredFromFloor, items: [] })
+      deferred.get(item.deferredFrom).items.push(item)
     }
     const rows = items => h('ul', { className: 'pj-changes' }, items.map((change, index) => {
       const line = changeLine(change)
@@ -80,8 +90,8 @@ export function createParts(React, ui) {
     }))
     return h('div', null,
       own.length ? rows(own) : null,
-      [...deferred.entries()].map(([turn, items]) => h('div', { key: turn, className: 'pj-changes-deferred' },
-        h('p', { className: 'pj-subhead' }, t('change.deferred', { turn })), rows(items))))
+      [...deferred.entries()].map(([turn, { floor, items }]) => h('div', { key: turn, className: 'pj-changes-deferred' },
+        h('p', { className: 'pj-subhead' }, t('change.deferred', { turn: turnText(floor, turn) })), rows(items))))
   }
 
   /** 摘要一行：標籤＋其餘部分。 */

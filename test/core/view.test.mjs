@@ -75,3 +75,11 @@ test('提示詞結構樹：system、歷史、本輪末段分組；斷點之前�
   assert.equal(tree[3].children[0].id, 'tail:outline')
   assert.equal(promptTree(parts, { first: true })[0].cached, null, '第一次送出不知道快取')
 })
+
+test('遮蔽：隱藏的清單項目、含符號的鍵名也遮得住', () => {
+  const changes = ['隊[2].血', '隊[1]', "人['OP-1'].祕密", '備註'].map(path => ({ path, kind: 'set', from: '1', to: '2' }))
+  const out = maskRecord({ settle: { changes } }, { hidden: [['隊'], ['人', '*', '祕密']] })
+  assert.deepEqual(out.settle.changes.map(item => item.to), ['●●', '●●', '●●', '2'])
+  // 只藏每個人的血：整個人被刪掉的那一行也會帶出血量，整行遮住
+  assert.deepEqual(maskRecord({ settle: { changes } }, { hidden: [['隊', '*', '血']] }).settle.changes.map(item => item.to), ['●●', '●●', '2', '2'])
+})

@@ -261,7 +261,7 @@ test('const：範圍鍵重疊警告', () => {
   assert.deepEqual(parseRangeKey('-3'), { low: -Infinity, high: 3 })
   assert.equal(parseRangeKey('great'), null)
   const result = loadDeclaration(base({ const: { 表: { '1-5': 'a', '5-8': 'b', '9+': 'c' } } }))
-  assert.equal(result.warnings.length, 1)
+  assert.equal(result.warnings.filter(item => /重疊/.test(item.message)).length, 1)
 })
 
 test('沒有 MVU 的卡引用 mvu 是錯誤', () => {
@@ -357,6 +357,23 @@ test('settle：從 change 推出程序管的路徑；put／push 取容器，動�
   }), { hasMvu: true })
   assert.deepEqual(result.ownership.program.map(item => item.join('.')), ['背包', '敵人', '隊伍', '阿青.信任'])
   assert.deepEqual(result.ownership.except, [])
+})
+
+test('settle：動態鍵名的三種寫法都推得出歸屬；鍵名只寫了一半時不算進去', () => {
+  const owned = change => expectOk(base({ stages: [changeStage([{ let: 'k', value: 'x' }, { change, add: 1 }])] }), { hasMvu: true }).ownership.program.map(item => item.join('.'))
+  for (const change of ['mvu.敵人.@{k}.體力', "mvu.敵人['@{k}'].體力", 'mvu.敵人[@{k}].體力', 'mvu.敵人.第@{k}隻.體力', "mvu.敵人['a.@{k}'].體力"]) assert.deepEqual(owned(change), ['敵人'], change)
+  assert.deepEqual(owned('mvu.第@{k}章.進度'), [])
+  assert.deepEqual(owned('mvu.a.b@if(true).v@else.w@end'), ['a.b'])
+  assert.deepEqual(owned('mvu.a.b@if(true)c.v@else.w@end'), ['a'])
+})
+
+test('change 的動態目標：@ 前面寫錯時載入就報錯，不等到遊玩', () => {
+  const errorsOf = change => loadDeclaration(base({ stages: [changeStage([{ let: 'k', value: 'x' }, { change, add: 1 }])] }), { hasMvu: true }).errors.map(item => item.message).join()
+  assert.match(errorsOf('mvu.敵人.OP-012.@{k}'), /不是路徑；鍵名有空格或符號時/)
+  assert.match(errorsOf('mvu.敵人.舊 鑰匙.@{k}'), /不是路徑；鍵名有空格或符號時/)
+  assert.match(errorsOf('敵人.@{k}.x'), /一律從 mvu 開始/)
+  for (const change of ['mvu.敵人.OP-0@{k}.x', "mvu.敵人['OP-012'].@{k}", '@{k}', 'mvu.@{k}']) assert.equal(errorsOf(change), '', change)
+  for (const pick of [true, { x: 1 }, 3]) assert.match(loadDeclaration(base({ materials: { m: { from: 'stage', stage: 'go', pick } }, stages: [changeStage([{ let: 'k', value: 'x' }])] })).errors.map(item => item.message).join(), /pick 要是名字清單/)
 })
 
 test('settle：目標從最上層就是動態的，提示推算不出歸屬', () => {

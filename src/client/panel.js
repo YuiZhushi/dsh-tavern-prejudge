@@ -1,13 +1,25 @@
 // 側欄面板（B0，介面.md §8.1）：頂端狀態、提醒、分頁（紀錄、本局、卡片、插件），紀錄頁裡用分段選擇切換裁定／前情／提示詞。
 // 跳轉（介面 §9.1）：面板讀 store 的 nav，切到指定的頁和區、選中指定的輪，然後清掉 nav。
 
-import { t, num, messageText, cacheText } from './strings.js'
+import { t, num, messageText, cacheText, ownText } from './strings.js'
+import { layerLabel } from './settings-fields.js'
 import { modeText } from './parts.js'
 
 /** 「N 分鐘前」。 */
 export function agoText(at, now = Date.now()) {
   const minutes = Math.floor(Math.max(0, now - at) / 60000)
   return minutes < 1 ? t('prompt.justNow') : t('prompt.ago', { n: minutes })
+}
+
+/** 「其他插件的內容」一行的狀態（介面 §8.1.3）。row 是 lib/core/sections.js reportSections 的一筆。 */
+export function otherText(row) {
+  if (row.state === 'included') return t('prompt.others.included', { chars: num(row.chars) }) + (row.preset ? ' · ' + t('prompt.others.preset') : '')
+  if (row.state === 'blocked') {
+    const from = !row.layer || row.layer === 'builtin' ? t('prompt.others.default') : t('set.from', { layer: layerLabel(row.layer) })
+    return t('prompt.others.blocked', { from }) + (row.inOutline ? ' · ' + t('prompt.others.inOutline') : '')
+  }
+  if (row.state === 'unread') return t('prompt.others.unread.' + row.reason)
+  return t('prompt.others.none')
 }
 
 // 跳到某一層的設定：內建的跳到插件頁（介面 §8.7）
@@ -83,7 +95,20 @@ export function createPanel(React, { ui, store, hooks, parts, records, volumes, 
         data.passthrough ? h(Notice, { tone: 'info' }, t('prompt.passthrough')) : data.reused ? h(Notice, { tone: 'info' }, t('prompt.reused')) : null,
         current.id === 'writer' && Array.isArray(data.notes) && data.notes.length
           ? h('ul', { className: 'pj-notes' }, data.notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note)))) : null,
+        h(OtherPlugins, { rows: data.external && data.external[current.id], target: current.id }),
         h('div', { className: 'pj-tree' }, current.tree.map(node => h(parts.PromptNode, { key: node.id, node })))))
+  }
+
+  /** 其他插件的內容：每個插件有沒有帶進這份請求、沒有的原因（介面 §8.1.3）。只有寫作和潤飾有。 */
+  function OtherPlugins({ rows, target }) {
+    if (!Array.isArray(rows) || !rows.length) return null
+    return h('section', { className: 'pj-others' },
+      h('div', { className: 'pj-set-subtitle' }, t('prompt.others')),
+      h('ul', { className: 'pj-plain-list' }, rows.map(row => h('li', { key: row.id },
+        h('span', { className: row.name ? '' : 'pj-mono' }, row.name ? ownText(row.name) : row.id), '：',
+        h('span', { className: row.state === 'unread' ? 'pj-set-over' : 'pj-muted' }, otherText(row)),
+        row.pending ? h('span', { className: 'pj-set-over' }, ' · ' + t('prompt.others.pending.' + target + '.' + row.pending)) : null))),
+      rows.some(row => row.state === 'blocked' && !row.pending) ? h('p', { className: 'pj-muted pj-set-hint' }, t('prompt.others.howto')) : null)
   }
 
   return { Panel }

@@ -8,8 +8,7 @@ import { jsonBytes } from '../../lib/core/hash.js'
 import { rulingScope } from '../../lib/app/ruling.js'
 import { parseFormula, evaluate } from '../../lib/core/formula.js'
 
-test('buildOps：set／add 同一路徑只留一項、用工作副本的最終值；push／put／remove 各自一項', () => {
-  const working = { a: { n: 9 }, list: [1, 2, 3], bag: { x: 1, y: 2 } }
+test('buildOps：set／add 同一路徑只留一項、用最後的值；push／put／remove 各自一項', () => {
   const changes = [
     { op: 'add', path: 'mvu.a.n', segments: ['a', 'n'], before: 5, after: 7 },
     { op: 'add', path: 'mvu.a.n', segments: ['a', 'n'], before: 7, after: 10 },
@@ -17,9 +16,9 @@ test('buildOps：set／add 同一路徑只留一項、用工作副本的最終�
     { op: 'put', path: 'mvu.bag.y', segments: ['bag', 'y'], before: null, after: 2 },
     { op: 'remove', path: 'mvu.bag.z', segments: ['bag', 'z'], before: { k: 1 }, after: null },
   ]
-  const ops = buildOps(changes, working)
+  const ops = buildOps(changes)
   assert.deepEqual(ops.map(op => op.op + ' ' + op.path), ['set mvu.a.n', 'push mvu.list', 'put mvu.bag.y', 'remove mvu.bag.z'])
-  assert.equal(ops[0].value, 9) // maxStep 夾過之後的最終值，不是最後一筆 after
+  assert.equal(ops[0].value, 10)
   assert.deepEqual(ops[1].segments, ['list'])
   assert.deepEqual(opPaths(ops), ['a.n', 'list', 'bag.y', 'bag.z'])
 })
@@ -88,10 +87,10 @@ test('fitRecord：超過 60,000 位元組依序截短；prev 只讀值和 usedDe
 
 test('prev 在作用域裡：prev.階段id 讀值、usedDefault(prev.…) 讀紀錄', () => {
   const prev = { results: { route: { action: 'gather' } }, meta: { route: { action: { usedDefault: true } } } }
-  const scope = rulingScope({ working: {}, start: {}, prev, inputText: '', turn: 2, constants: {}, paths: new Map(), stageStore: {}, optionPaths: null })
+  const scope = rulingScope({ working: {}, start: {}, prev, inputText: '', turn: 2, constants: {}, stageStore: {}, optionPaths: null })
   assert.equal(evaluate(parseFormula("prev.route.action == 'gather'"), scope), true)
   assert.equal(evaluate(parseFormula('usedDefault(prev.route.action)'), scope), true)
-  const empty = rulingScope({ working: {}, start: {}, prev: null, inputText: '', turn: 2, constants: {}, paths: new Map(), stageStore: {}, optionPaths: null })
+  const empty = rulingScope({ working: {}, start: {}, prev: null, inputText: '', turn: 2, constants: {}, stageStore: {}, optionPaths: null })
   assert.equal(evaluate(parseFormula("prev.route.action ?? 'none'"), empty), 'none')
 })
 

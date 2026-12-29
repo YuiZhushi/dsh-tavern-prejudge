@@ -83,6 +83,16 @@ test('放行：判定預設放行，寫作、潤飾預設屏蔽', () => {
   assert.equal(sectionAllowed(value, 'polish', 'other'), false)
 })
 
+test('放行：成長記錄對寫作預設放行，任何一層屏蔽都擋得下；潤飾仍預設屏蔽', () => {
+  const id = 'dsh-tavern-growth'
+  assert.equal(sectionAllowed(mergeSettings().value, 'writer', id), true)
+  assert.equal(sectionAllowed(mergeSettings().value, 'polish', id), false)
+  for (const layer of ['user', 'card', 'game']) {
+    const { value } = mergeSettings({ [layer]: { allowSections: { writer: { [id]: 'block' } } } })
+    assert.equal(sectionAllowed(value, 'writer', id), false, layer)
+  }
+})
+
 test('放行：卡片放行蓋過預設；值不合法就忽略', () => {
   const { value, warnings } = mergeSettings({ card: { allowSections: { writer: { a: 'allow', b: 'yes' } } } })
   assert.equal(sectionAllowed(value, 'writer', 'a'), true)

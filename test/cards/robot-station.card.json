@@ -1,0 +1,369 @@
+{
+  "spec": "chara_card_v2",
+  "spec_version": "2.0",
+  "data": {
+    "name": "維修站",
+    "description": "海邊小鎮的機器人維修站。站長是玩家，站裡有三台機器人：阿銅（編號 RX-07，做事俐落）、小齒（編號 KM 12，好奇、話多）、老灰（編號 ZB-99，正在充電，這段期間不會醒來）。每天的工作就是照工單一件一件做完。",
+    "personality": "",
+    "scenario": "玩家是維修站的站長，每輪派一台在線的機器人去做一張工單。氣氛輕鬆日常。",
+    "first_mes": "早上的海風從鐵門縫裡鑽進來。阿銅站在工單板前，小齒正踮著腳數上面的紙條：「站長，水泵、鏡片、零件、天線，四件事都還沒做。前面還貼著幾張過期的通知。」老灰在角落安靜地充電。\n\n「今天先派誰、做哪一件？」\n<initvar>{\"$meta\":{\"strictSet\":true},\"地點\":\"維修站大廳\",\"機器人\":{\"$meta\":{\"extensible\":true},\"RX-07\":{\"名稱\":\"阿銅\",\"在線\":true,\"電量\":100,\"出勤\":0},\"KM 12\":{\"名稱\":\"小齒\",\"在線\":true,\"電量\":100,\"出勤\":0},\"ZB-99\":{\"名稱\":\"老灰\",\"在線\":false,\"電量\":0,\"出勤\":0}},\"工單\":[\"$__META_EXTENSIBLE__$\",{\"名\":\"過期通知一\",\"類型\":\"通知\",\"剩\":1},{\"名\":\"過期通知二\",\"類型\":\"通知\",\"剩\":1},{\"名\":\"過期通知三\",\"類型\":\"通知\",\"剩\":1},{\"名\":\"過期通知四\",\"類型\":\"通知\",\"剩\":1},{\"名\":\"過期通知五\",\"類型\":\"通知\",\"剩\":1},{\"名\":\"過期通知六\",\"類型\":\"通知\",\"剩\":1},{\"名\":\"修水泵\",\"類型\":\"工作\",\"剩\":2},{\"名\":\"擦鏡片\",\"類型\":\"工作\",\"剩\":2},{\"名\":\"理零件\",\"類型\":\"工作\",\"剩\":2},{\"名\":\"校天線\",\"類型\":\"工作\",\"剩\":2}],\"完工數\":0,\"自檢\":{\"正確輪數\":0,\"錯誤輪數\":0,\"最近一次\":\"還沒檢查\",\"工單存檔\":\"\"}}</initvar>",
+    "mes_example": "",
+    "creator_notes": "正文前裁定插件的測試卡（非成人、短篇）。測鍵名含 - 或空格、篩選過的清單當選項、清單項目刪除後位置往前移。每輪自己檢查有沒有寫錯對象，結果在變量「自檢」。",
+    "system_prompt": "",
+    "post_history_instructions": "",
+    "alternate_greetings": [],
+    "tags": [
+      "測試"
+    ],
+    "creator": "dsh-tavern-prejudge",
+    "character_version": "0.1",
+    "character_book": {
+      "name": "維修站",
+      "entries": [
+        {
+          "id": 1,
+          "keys": [
+            "維修站"
+          ],
+          "content": "維修站靠海，有一間大廳和一座小燈塔。工單貼在大廳的板子上，做完就撕掉；過期的通知每天會撕掉兩張。",
+          "comment": "維修站概況",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 100
+        }
+      ]
+    },
+    "extensions": {
+      "dsh.prejudge": {
+        "format": "dsh-prejudge",
+        "version": 1,
+        "const": {
+          "每次耗電": 10,
+          "故意沒用到": 1
+        },
+        "materials": {
+          "最近劇情": {
+            "from": "story",
+            "turns": 2,
+            "max": 1500
+          },
+          "工單板": {
+            "from": "mvu",
+            "paths": [
+              "mvu.工單"
+            ],
+            "label": "工單板"
+          },
+          "本輪對象": {
+            "from": "mvu",
+            "paths": [
+              "@{settle.工單路徑}",
+              "@{settle.機器人路徑}"
+            ],
+            "label": "本輪的工單和機器人"
+          },
+          "召回世界書": {
+            "from": "recalled"
+          },
+          "完整狀態": {
+            "from": "mvu",
+            "paths": [
+              "mvu.機器人",
+              "mvu.工單"
+            ]
+          }
+        },
+        "stages": [
+          {
+            "id": "prep",
+            "type": "program",
+            "steps": [
+              {
+                "collect": "在線",
+                "from": "@{mvu.機器人[*]}",
+                "as": "r",
+                "where": "@{r.在線}"
+              },
+              {
+                "collect": "可做",
+                "from": "@{mvu.工單[*]}",
+                "as": "t",
+                "where": "@{t.類型 == '工作' and t.剩 > 0}"
+              },
+              {
+                "let": "開始板",
+                "value": ""
+              },
+              {
+                "for": "@{mvu.工單[*]}",
+                "as": "t",
+                "do": [
+                  {
+                    "let": "開始板",
+                    "value": "@{開始板}@{t.名}@{t.剩}、"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "pick",
+            "type": "fuzzy",
+            "judgments": [
+              {
+                "id": "helper",
+                "ask": "玩家這輪派哪一台機器人去做事？",
+                "type": "single",
+                "options": {
+                  "key": "@{keyOf(prep.在線[*])}",
+                  "value": "@{prep.在線[*].名稱}（電量 @{prep.在線[*].電量}）"
+                },
+                "allowNone": true,
+                "context": [
+                  "最近劇情"
+                ],
+                "default": null
+              },
+              {
+                "id": "ticket",
+                "ask": "玩家這輪要做哪一張工單？",
+                "type": "single",
+                "options": {
+                  "key": "@{prep.可做[*].名}",
+                  "value": "@{prep.可做[*].名}（還要 @{prep.可做[*].剩} 次）"
+                },
+                "allowNone": true,
+                "context": [
+                  "最近劇情",
+                  "工單板"
+                ],
+                "default": null
+              }
+            ]
+          },
+          {
+            "id": "settle",
+            "type": "program",
+            "steps": [
+              {
+                "let": "工單路徑",
+                "value": "@{pick.ticket != null ? pathOf(pick.ticket) : null}"
+              },
+              {
+                "let": "機器人路徑",
+                "value": "@{pick.helper != null ? pathOf(pick.helper) : null}"
+              },
+              {
+                "collect": "過期",
+                "from": "@{mvu.工單[*]}",
+                "as": "t",
+                "where": "@{t.類型 == '通知'}",
+                "max": 1
+              },
+              {
+                "for": "@{過期}",
+                "as": "t",
+                "do": [
+                  {
+                    "event": "工單板最前面的「@{t.名}」被撕掉了",
+                    "need": "may"
+                  },
+                  {
+                    "change": "@{pathOf(t)}",
+                    "remove": true
+                  }
+                ]
+              },
+              {
+                "if": "@{pick.helper != null}",
+                "then": [
+                  {
+                    "change": "mvu.機器人.@{pick.helper}.電量",
+                    "add": "@{-const.每次耗電}"
+                  },
+                  {
+                    "change": "@{pathOf(pick.helper)}.出勤",
+                    "add": 1
+                  }
+                ]
+              },
+              {
+                "if": "@{pick.ticket != null}",
+                "then": [
+                  {
+                    "change": "@{工單路徑}.剩",
+                    "add": -1
+                  },
+                  {
+                    "event": "「@{pick.ticket}」有了進展",
+                    "tone": "good"
+                  }
+                ]
+              },
+              {
+                "collect": "再撕",
+                "from": "@{mvu.工單[*]}",
+                "as": "t",
+                "where": "@{t.類型 == '通知'}",
+                "max": 1
+              },
+              {
+                "for": "@{再撕}",
+                "as": "t",
+                "do": [
+                  {
+                    "change": "@{pathOf(t)}",
+                    "remove": true
+                  }
+                ]
+              },
+              {
+                "collect": "做完",
+                "from": "@{mvu.工單[*]}",
+                "as": "t",
+                "where": "@{t.類型 == '工作' and t.剩 <= 0}"
+              },
+              {
+                "for": "@{做完}",
+                "as": "t",
+                "do": [
+                  {
+                    "event": "「@{t.名}」全部做完，工單從板上撕下",
+                    "need": "end",
+                    "tone": "good"
+                  },
+                  {
+                    "change": "@{pathOf(t)}",
+                    "remove": true
+                  },
+                  {
+                    "change": "mvu.完工數",
+                    "add": 1
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "check",
+            "type": "program",
+            "steps": [
+              {
+                "let": "錯",
+                "value": 0
+              },
+              {
+                "if": "@{mvu.自檢.工單存檔 != '' and mvu.自檢.工單存檔 != prep.開始板}",
+                "then": [
+                  {
+                    "let": "錯",
+                    "value": "@{錯 + 1}"
+                  },
+                  {
+                    "event": "存檔核對：這一輪開始時的工單板和上一輪裁定的不一樣",
+                    "need": "may"
+                  }
+                ]
+              },
+              {
+                "for": "@{mvuStart.工單[*]}",
+                "as": "前",
+                "do": [
+                  {
+                    "let": "應剩",
+                    "value": "@{前.名 == pick.ticket ? 前.剩 - 1 : 前.剩}"
+                  },
+                  {
+                    "collect": "後",
+                    "from": "@{mvu.工單[*]}",
+                    "as": "t",
+                    "where": "@{t.名 == 前.名}"
+                  },
+                  {
+                    "if": "@{前.類型 == '工作' and (應剩 > 0 ? (len(後) != 1 or 後[0].剩 != 應剩) : len(後) != 0)}",
+                    "then": [
+                      {
+                        "let": "錯",
+                        "value": "@{錯 + 1}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "for": "@{mvuStart.機器人[*]}",
+                "as": "前",
+                "do": [
+                  {
+                    "let": "次",
+                    "value": "@{keyOf(前) == pick.helper ? 1 : 0}"
+                  },
+                  {
+                    "if": "@{mvu.機器人[keyOf(前)].出勤 != 前.出勤 + 次 or mvu.機器人[keyOf(前)].電量 != 前.電量 - 次 * const.每次耗電}",
+                    "then": [
+                      {
+                        "let": "錯",
+                        "value": "@{錯 + 1}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "let": "結束板",
+                "value": ""
+              },
+              {
+                "for": "@{mvu.工單[*]}",
+                "as": "t",
+                "do": [
+                  {
+                    "let": "結束板",
+                    "value": "@{結束板}@{t.名}@{t.剩}、"
+                  }
+                ]
+              },
+              {
+                "change": "mvu.自檢.工單存檔",
+                "set": "@{結束板}"
+              },
+              {
+                "if": "@{錯 == 0}",
+                "then": [
+                  {
+                    "change": "mvu.自檢.正確輪數",
+                    "add": 1
+                  },
+                  {
+                    "change": "mvu.自檢.最近一次",
+                    "set": "第 @{sys.turn} 輪：正確"
+                  }
+                ],
+                "else": [
+                  {
+                    "change": "mvu.自檢.錯誤輪數",
+                    "add": 1
+                  },
+                  {
+                    "change": "mvu.自檢.最近一次",
+                    "set": "第 @{sys.turn} 輪：有 @{錯} 個對象寫錯"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "frontstage": {
+          "normal": [
+            "本輪對象",
+            "召回世界書"
+          ],
+          "fallback": [
+            "召回世界書",
+            "完整狀態"
+          ]
+        }
+      }
+    }
+  }
+}

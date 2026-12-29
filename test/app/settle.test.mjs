@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { buildOps } from '../../lib/core/settle.js'
 import { createApp } from '../../lib/app/index.js'
 import { readInitvar } from '../../lib/core/declaration.js'
 import { bodyHash } from '../../lib/core/settle.js'
@@ -510,4 +511,106 @@ test('物件的鍵是數字：照鍵寫回，只管那個鍵，書記改同一�
     if (!dynamic) assert.equal(statOf(host, 2).任務[1].進度, 9)
     assert.ok(host.state.games.g.timeline[2].data.ops.some(op => op.path === 'mvu.任務.2.進度'))
   }
+})
+
+// ---- 同一輪又改清單項目、又刪前面的項目 ----
+const MARK = '$__META_EXTENSIBLE__$'
+const TEAM = { 隊: [MARK, { 名: 'a', 血: 10 }, { 名: 'b', 血: 20 }, { 名: 'c', 血: 30 }, { 名: 'd', 血: 40 }], 備註: '' }
+const teamCard = (steps, meta) => ({ name: '清單', first_mes: '<initvar>' + JSON.stringify({ ...(meta ? { $meta: meta } : {}), ...TEAM }) + '</initvar>', extensions: { 'dsh.prejudge': { format: 'dsh-prejudge', version: 1, stages: [{ id: 'go', type: 'program', steps }], frontstage: { normal: [], fallback: [] } } } })
+const team = stat => stat.隊.slice(1).map(item => item.名 + item.血).join()
+const lines = changes => changes.map(item => [item.path, item.kind, item.from, item.to ?? item.value].join(' '))
+async function playTeam(steps, { scribe = () => {}, meta } = {}) {
+  const host = makeHost(teamCard(steps, meta), answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(TEAM) } } } })
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('走。', { stat: TEAM }) })
+  await after(host, commit(host, 2, text, { base: TEAM, scribe }))
+  return { host, stat: statOf(host, 2), record: host.state.games.g.timeline[2].data }
+}
+
+test('先改清單項目、再刪前面的：存檔寫的是同一項；變化清單列出刪除，不列往前補位的', async () => {
+  const { stat, record } = await playTeam([{ change: 'mvu.隊[2].血', add: -5 }, { change: 'mvu.隊[1]', remove: true }, { change: 'mvu.隊[2].血', add: -7 }])
+  assert.equal(team(stat), 'b15,c23,d40')
+  assert.deepEqual(lines(record.settle.changes), ['隊[2].血 set 20 15', '隊[1] delete {"名":"a","血":10} ', '隊[3].血 set 30 23'])
+  const loop = await playTeam([
+    { for: '@{mvu.隊[*]}', as: 'o', do: [{ change: '@{pathOf(o)}.血', add: -15 }] },
+    { collect: '倒下', from: '@{mvu.隊[*]}', as: 'o', where: '@{o.血 <= 5}' },
+    { for: '@{倒下}', as: 'o', do: [{ change: '@{pathOf(o)}', remove: true }] },
+  ])
+  assert.equal(team(loop.stat), 'c15,d25')
+  assert.deepEqual(lines(loop.record.settle.changes), ['隊[3].血 set 30 15', '隊[4].血 set 40 25', '隊[1] delete {"名":"a","血":10} ', '隊[2] delete {"名":"b","血":20} '])
+})
+
+test('加進清單的項目：只列一行，值是最後的樣子；加了又刪列成新增又刪除', async () => {
+  const { stat, record } = await playTeam([{ change: 'mvu.隊[1]', remove: true }, { change: 'mvu.隊', push: { 名: 'e', 血: 1 } }, { change: 'mvu.隊[4].血', add: 4 }])
+  assert.equal(team(stat), 'b20,c30,d40,e5')
+  assert.deepEqual(lines(record.settle.changes), ['隊[1] delete {"名":"a","血":10} ', '隊 push  {"名":"e","血":5}'])
+  const gone = await playTeam([{ change: 'mvu.隊', push: { 名: 'e', 血: 1 } }, { change: 'mvu.隊[5]', remove: true }])
+  assert.deepEqual(gone.record.settle.changes.map(item => item.path + item.kind), ['隊transient'])
+})
+
+test('maxStep：清單刪過前面的項目，仍拿同一項的開始值比', async () => {
+  const meta = { limits: { '隊/*/血': { maxStep: 3, clamp: true } } }
+  const { stat, record } = await playTeam([{ change: 'mvu.隊[2].血', add: -9 }, { change: 'mvu.隊[3].血', add: 1 }, { change: 'mvu.隊[1]', remove: true }], { meta })
+  assert.equal(team(stat), 'b17,c31,d40')
+  assert.deepEqual(lines(record.settle.changes), ['隊[2].血 set 20 17', '隊[3].血 set 30 31', '隊[1] delete {"名":"a","血":10} '])
+})
+
+test('清單刪過項目：重新生成後存檔一樣；順延到下一輪補寫也一樣', async () => {
+  const card = teamCard([{ change: 'mvu.隊[2].血', add: -5 }, { change: 'mvu.隊[1]', remove: true }])
+  const host = makeHost(card, answerer({}), { timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(TEAM) } } } })
+  const { generate } = await boot(host)
+  await generate({ materials: materials('走。', { stat: TEAM }) })
+  const again = await generate({ materials: materials('走。', { stat: TEAM, reason: 'regenerate', history: [GREETING, { role: 'user', text: '走。', turn: 2 }] }) })
+  assert.ok(host.logs.some(log => /沿用本輪裁定/.test(log.message)))
+  commit(host, 2, again.text, { base: TEAM, scribe: () => {} }) // after 被跳過
+  const history = [GREETING, { role: 'user', text: '走。', turn: 2 }, { role: 'assistant', text: again.text, turn: 2 }]
+  const third = await generate({ materials: materials('再走。', { history, stat: TEAM }) })
+  await after(host, commit(host, 3, third.text, { base: TEAM, scribe: () => {} }))
+  assert.equal(team(statOf(host, 3)), 'c25,d40')
+  assert.deepEqual(lines(host.state.games.g.timeline[3].data.settle.changes), [
+    // 第 2 輪扣過血的 b，第 3 輪被刪掉了：看刪除那一行
+    '隊[1] delete {"名":"a","血":10} ', '隊[2].血 set 30 25', '隊[1] delete {"名":"b","血":15} ',
+  ])
+})
+
+test('宿主拒絕清單裡的一項：清單刪過項目時整個還原，不會照位置蓋到別人；其他路徑照寫', async () => {
+  let calls = 0
+  const gate = ({ stat_data: stat }) => {
+    calls += 1
+    return stat.隊.length === 5 ? [] : [2, 3].map(index => ({ path: '/stat_data/隊/' + index + '/血', rule: 'maxStep', message: '超過' }))
+  }
+  const host = makeHost(teamCard([{ change: 'mvu.隊[2].血', add: -5 }, { change: 'mvu.隊[1]', remove: true }, { change: 'mvu.備註', set: '好' }]), answerer({}), { gate, timeline: { 1: { textVersion: 'v1', variables: { stat_data: structuredClone(TEAM) } } } })
+  const { generate } = await boot(host)
+  const { text } = await generate({ materials: materials('走。', { stat: TEAM }) })
+  await after(host, commit(host, 2, text, { base: TEAM, scribe: () => {} }))
+  assert.equal(calls, 2)
+  assert.equal(team(statOf(host, 2)), 'a10,b20,c30,d40')
+  assert.equal(statOf(host, 2).備註, '好')
+  const { changes } = host.state.games.g.timeline[2].data.settle
+  assert.deepEqual(changes.map(item => [item.path, item.from === item.to, !!item.rejected].join()), ['隊[2].血,true,true', '隊[1],true,true', '備註,false,false'])
+})
+
+test('變化清單：書記也加了項目時，列的仍是程序加的那一項；整個清單被換掉時只看換掉那一行', async () => {
+  const { stat, record } = await playTeam([{ change: 'mvu.隊', push: { 名: 'e', 血: 1 } }], { scribe: value => { value.隊.push({ 名: '書', 血: 9 }) } })
+  assert.match(team(stat), /e1/)
+  assert.deepEqual(lines(record.settle.changes).filter(line => /push/.test(line)), ['隊 push  {"名":"e","血":1}'])
+  const filtered = [
+    { for: '@{mvu.隊[*]}', as: 'o', do: [{ change: '@{pathOf(o)}.血', add: -10 }] },
+    { change: 'mvu.隊', push: { 名: 'e', 血: 7 } },
+    { collect: '活', from: '@{mvu.隊[*]}', as: 'o', where: '@{o.血 > 0}' },
+    { change: 'mvu.隊', set: '@{活}' },
+  ]
+  const { stat: kept, record: view } = await playTeam(filtered, { meta: { limits: { '隊/*/血': { maxStep: 12, clamp: true } } } })
+  assert.equal(kept.隊.filter(item => item.名).map(item => item.名 + item.血).join(), 'b10,c20,d30,e7')
+  assert.deepEqual(view.settle.changes.map(item => item.path + ' ' + item.kind), ['隊 push', '隊 set'])
+})
+
+test('迴圈很多輪、中間一直加紀錄：同一個值仍只留一項，紀錄存得下', () => {
+  const changes = []
+  for (let round = 0; round < 100; round++) {
+    for (let index = 1; index <= 8; index++) changes.push({ op: 'add', path: 'mvu.敵[' + index + '].血', segments: ['敵', index, '血'], before: round, after: round + 1 })
+    changes.push({ op: 'push', path: 'mvu.戰報', segments: ['戰報', round], before: null, after: '第 ' + round })
+    changes.push({ op: 'put', path: 'mvu.狀態.x', segments: ['狀態', 'x'], before: null, after: round })
+  }
+  assert.equal(buildOps(changes).filter(op => op.op === 'set').length, 8)
 })

@@ -3,7 +3,7 @@
 // 生成中自動跳到最新一輪：已完成的階段一張張出現，進行中的那張轉圈；事件和大綱裁定完才出現。
 
 import { t, num, messageText } from './strings.js'
-import { summaryTag } from './parts.js'
+import { summaryTag, turnText } from './parts.js'
 
 /** 值的顯示文字。 */
 export function valueText(value) {
@@ -12,6 +12,9 @@ export function valueText(value) {
   if (typeof value === 'boolean') return value ? t('common.yes') : t('common.no')
   return JSON.stringify(value)
 }
+
+// 輪次選單最後一項：載入更早（不是輪號）
+const MORE = 'more'
 
 /** 輪次選擇的前後輪：items 依新到舊排列。 */
 export function neighbours(items, turn) {
@@ -28,9 +31,18 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
 
   function RecordsTab({ gameId, wantTurn, onTurnHandled }) {
     const progress = useProgress(gameId)
-    const turns = useQuery('turns', { gameId })
     const [picked, setPicked] = React.useState(null) // null＝跟著最新一輪
     const [missing, setMissing] = React.useState(null)
+    const [pages, setPages] = React.useState(1)
+    const [reach, setReach] = React.useState(null) // 跳過來的那一輪比載入的還舊：請後端一路載到那一輪
+    const [stepping, setStepping] = React.useState(null) // 在最舊的一輪按「上一輪」：載入後選到它的前一輪
+    const read = useQuery('turns', { gameId, pages, reach })
+    // 換頁數是另一次查詢：查到之前先留著原來的清單，不閃掉
+    const kept = React.useRef({ gameId: null, data: null })
+    if (read.data) kept.current = { gameId, data: read.data }
+    const turns = { ...read, data: read.data || (kept.current.gameId === gameId ? kept.current.data : null) }
+    // 重查時 store 還留著上次的錯誤，所以也看 loading
+    const waiting = !read.data && (read.loading || !read.error)
     // 從別處跳過來（A3「詳細 ›」）：選中那一輪
     React.useEffect(() => {
       if (!Number.isInteger(wantTurn)) return
@@ -40,13 +52,41 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
     }, [wantTurn])
     const items = turns.data && Array.isArray(turns.data.items) ? turns.data.items : []
     const latest = turns.data ? turns.data.latest : null
-    // 找不到要跳的那一輪（介面 §9.1）：停在這頁，頂端寫一行
+    const more = !!(turns.data && turns.data.more)
+    // 不在載入的清單裡：還有更早的就一路載到那一輪；都載完了還是沒有，停在這頁，頂端寫一行（介面 §9.1）
     React.useEffect(() => {
-      if (picked !== null && turns.data && !items.some(item => item.turn === picked)) setMissing(picked)
-    }, [picked, turns.data])
+      if (picked === null || !read.data) return
+      if (items.some(item => item.turn === picked)) { setMissing(null); return }
+      if (read.loading) return // 重查中的舊清單不下結論
+      if (more && reach !== picked) setReach(picked)
+      else setMissing(picked)
+    }, [picked, read.data, read.loading])
+    // 在最舊的一輪按「上一輪」：載入更早的之後接著選
+    React.useEffect(() => {
+      if (stepping === null || waiting) return
+      setStepping(null)
+      const before = neighbours(items, stepping).prev
+      if (before !== null && picked === stepping) setPicked(before)
+    }, [stepping, waiting, read.data])
+    const loadMore = () => {
+      if (waiting || !turns.data) return
+      // 上次載入失敗：頁數已經加過，直接重查
+      if (!read.data && read.error) { read.reload(); return }
+      setPages((turns.data.pages || pages) + 1)
+    }
     const following = picked === null
     const running = !!progress && following
     const turn = following ? (items.length ? items[0].turn : latest) : picked
+    // 跳過來的輪在清單很下面時，左欄捲到看得見；載入更早時選中的沒變，不捲
+    const listRef = React.useRef(null)
+    React.useEffect(() => {
+      const list = listRef.current
+      const item = list ? list.querySelector('.pj-selected') : null
+      if (!item) return
+      const box = list.getBoundingClientRect()
+      const row = item.getBoundingClientRect()
+      if (row.top < box.top || row.bottom > box.bottom) list.scrollTop += row.top - box.top - (box.height - row.height) / 2
+    }, [turn, items.some(item => item.turn === turn)])
 
     if (turns.loading && !turns.data) return h(Frame, { state: 'loading' })
     if (turns.error && !turns.data) return h(Frame, { state: 'error', message: t('records.loadError') + '：' + turns.error, onRetry: turns.reload })
@@ -54,35 +94,46 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
     const played = items.some(item => item.summary || item.input)
     if (!played && !progress) return h(Frame, { state: 'empty', message: t('records.empty') })
 
-    const select = value => { setPicked(value); setMissing(null) }
+    const select = value => { if (value === MORE) { loadMore(); return } setPicked(value); setMissing(null); setStepping(null) }
     const { prev, next } = neighbours(items, turn)
-    const options = items.map(item => ({ value: item.turn, label: t('records.turn', { turn: item.turn }), hint: item.summary ? summaryTag(item.summary).text : t('summary.passthrough') }))
+    // 目前這一輪是載入的最舊一輪、前面還有：「上一輪」先載入再選過去
+    const atOldest = prev === null && more && items.length > 0 && items[items.length - 1].turn === turn
+    const goPrev = () => { if (!atOldest) { select(prev); return } setPicked(turn); setStepping(turn); loadMore() }
+    const current = items.find(item => item.turn === turn) || null
+    const hostNo = item => t('turn.host', { turn: item.turn })
+    const options = items.map(item => ({ value: item.turn, label: turnText(item.floor, item.turn), hint: (item.summary ? summaryTag(item.summary).text : t('summary.passthrough')) + ' · ' + hostNo(item) }))
+    if (more) options.push({ value: MORE, label: t(waiting ? 'records.loadingMore' : 'records.more') })
     return h('div', { className: 'pj-records' },
       missing !== null ? h(ui.Notice, { tone: 'warn' }, t('panel.notFound', { turn: missing })) : null,
       h('div', { className: 'pj-records-grid' },
-        h('nav', { className: 'pj-turn-list', 'aria-label': t('panel.section.ruling') },
+        h('nav', { className: 'pj-turn-list', ref: listRef, 'aria-label': t('panel.section.ruling') },
           progress ? h('button', { type: 'button', className: 'pj-turn-item' + (running ? ' pj-selected' : ''), onClick: () => select(null) }, h(Spinner), ' ', t('records.turnRunning')) : null,
           items.map(item => h('button', {
             key: item.turn, type: 'button', 'aria-current': !running && item.turn === turn ? 'true' : undefined,
             className: 'pj-turn-item' + (!running && item.turn === turn ? ' pj-selected' : ''), onClick: () => select(item.turn),
           },
           h('span', { className: 'pj-dot pj-tone-' + (item.summary ? summaryTag(item.summary).tone : 'muted') }),
-          h('span', { className: 'pj-turn-no' }, t('records.turn', { turn: item.turn })),
-          h('span', { className: 'pj-turn-input' }, item.input)))),
+          h('span', { className: 'pj-turn-no' }, turnText(item.floor, item.turn)),
+          h('span', { className: 'pj-turn-input' }, item.input),
+          h('span', { className: 'pj-turn-host' }, hostNo(item)))),
+          more ? h(Button, { kind: 'small', disabled: waiting, onClick: loadMore }, t(waiting ? 'records.loadingMore' : 'records.more')) : null),
         h('div', { className: 'pj-records-main' },
           h('div', { className: 'pj-turn-picker' },
-            h(Button, { kind: 'small', disabled: running || prev === null, onClick: () => select(prev), 'aria-label': t('records.prev') }, '◀'),
+            h(Button, { kind: 'small', disabled: running || waiting || (prev === null && !atOldest), onClick: goPrev, 'aria-label': t('records.prev') }, '◀'),
             running ? h('span', { className: 'pj-turn-running' }, h(Spinner), ' ', t('records.turnRunning'))
               : h(Dropdown, { label: t('panel.section.ruling'), value: turn, options, onChange: select }),
             h(Button, { kind: 'small', disabled: running || next === null, onClick: () => select(next), 'aria-label': t('records.next') }, '▶'),
-            h(Button, { kind: 'small', disabled: following, onClick: () => select(null) }, t('records.latest'))),
-          running ? h(RunningRecord, { gameId }) : Number.isInteger(turn) ? h(TurnRecord, { gameId, turn, key: turn }) : h(Frame, { state: 'empty', message: t('records.empty') }))))
+            h(Button, { kind: 'small', disabled: following, onClick: () => select(null) }, t('records.latest')),
+            !running && current ? h('span', { className: 'pj-turn-host' }, hostNo(current)) : null),
+          !running && current ? h('p', { className: 'pj-turn-title' }, turnText(current.floor, current.turn), h('span', { className: 'pj-turn-host' }, hostNo(current))) : null,
+          read.error ? h(ui.Notice, { tone: 'error', action: h(Button, { kind: 'small', onClick: read.reload }, t('common.retry')) }, t('records.loadError') + '：' + read.error) : null,
+          running ? h(RunningRecord, { gameId }) : Number.isInteger(turn) ? h(TurnRecord, { gameId, turn, floor: current ? current.floor : null, key: turn }) : h(Frame, { state: 'empty', message: t('records.empty') }))))
   }
 
-  function TurnRecord({ gameId, turn }) {
+  function TurnRecord({ gameId, turn, floor }) {
     const read = useQuery('record', { gameId, turn })
     if (read.loading && !read.data) return h(Frame, { state: 'loading' })
-    if (read.error && !read.data) return h(Frame, { state: 'error', message: t('records.error', { turn }) + '：' + read.error, onRetry: read.reload })
+    if (read.error && !read.data) return h(Frame, { state: 'error', message: t('records.error', { turn: turnText(floor, turn) }) + '：' + read.error, onRetry: read.reload })
     const data = read.data
     if (data.state !== 'ok') return h('div', null, h(InputLine, { input: data.input }), h(Frame, { state: 'inactive', message: t('records.none.' + (data.reason || 'passthrough')) }))
     return h(RecordBody, { gameId, record: data.record, raw: data.raw, summary: data.summary, input: data.input, turn })
@@ -125,7 +176,7 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
       turn !== null ? h(InputLine, { input }) : null,
       h('p', { className: 'pj-record-summary' }, h(SummaryLine, { summary: summary || { kind: record.kind, events: (record.events || []).length, rejudge: record.rejudge || 0, changes: null, reused: record.reused }, full: true })),
       record.kind === 'fallback' ? h(ingame.FallbackNote, { record }) : null,
-      settle && settle.deferredTo ? h('p', { className: 'pj-muted' }, t('records.deferredTo', { turn: settle.deferredTo })) : null,
+      settle && settle.deferredTo ? h('p', { className: 'pj-muted' }, t('records.deferredTo', { turn: turnText(settle.deferredToFloor, settle.deferredTo) })) : null,
       notes.length ? h(Collapsible, { title: t('records.notes', { n: notes.length }), defaultOpen: true },
         () => h('ul', { className: 'pj-notes' }, notes.map((note, index) => h('li', { key: index }, '⚠ ' + messageText(note))))) : null,
       finished && record.kind === 'normal' ? h(Collapsible, { title: t('records.events', { n: (record.events || []).length }), defaultOpen: true }, () => h(EventList, { events: record.events })) : null,

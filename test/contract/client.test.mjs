@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { turnText, rangeText } from '../../src/client/parts.js'
 import { createStore, createHooks } from '../../src/client/store.js'
 import { createUi } from '../../src/client/ui.js'
 import { createVolumes as createVolumeViews, windowProgress, volumeEndingAt } from '../../src/client/volumes.js'
@@ -197,9 +198,9 @@ test('A3：本輪裁定收合成一行；直通輪沒有；結算中寫「變量
 
 const VOLUMES = {
   newer: false, base: { turn: 6, textVersion: 'v6' }, coveredTo: 5,
-  overview: { no: null, from: 1, to: 2, tokens: 300, text: '總覽', milestones: '- 約定', context: '脈絡', edited: false },
-  volumes: [{ no: 3, from: 3, to: 5, layers: 3, tokens: 120, text: '第三卷的摘要', edited: true, cutTurn: 8 }],
-  summaryTokens: 420, window: { from: 6, to: 8, tokens: 1800, layers: 3 },
+  overview: { no: null, from: 1, to: 2, floors: { from: 1, to: 2 }, tokens: 300, text: '總覽', milestones: '- 約定', context: '脈絡', edited: false },
+  volumes: [{ no: 3, from: 3, to: 5, floors: { from: 3, to: 4 }, layers: 3, tokens: 120, text: '第三卷的摘要', edited: true, cutTurn: 8 }],
+  summaryTokens: 420, window: { from: 6, to: 8, floors: { from: 5, to: 7 }, tokens: 1800, layers: 3 },
   history: { keep: 1500, low: 2500, high: 4000, summaryTotal: 1500, maxVolumes: 3 }, bytes: 900,
   job: { running: false, phase: null, failures: 0, stopped: false, lastError: null, dropped: null },
 }
@@ -214,17 +215,17 @@ test('紀錄 › 前情：窗口、進度、總覽兩欄與各卷（最新一卷
   render()
   await tick()
   const shown = render()
-  assert.match(shown, /原文窗口：第 6～8 輪 · 約 1,800 tokens/)
+  assert.match(shown, /原文窗口：第 5～7 輪 · 約 1,800 tokens/)
   assert.match(shown, /距下次可切卷還差約 700 tokens/)
   assert.match(shown, /建議把酒館的自動壓縮設成手動/)
   assert.match(shown, /《前情總覽》 · 300 tokens · 涵蓋第 1～2 輪/)
-  assert.match(shown, /第 3 卷 · 第 3～5 輪 · 120 tokens/)
+  assert.match(shown, /第 3 卷 · 第 3～4 輪 · 120 tokens/)
   assert.match(shown, /已手動修改/)
   assert.match(shown, /第三卷的摘要/, '最新一卷預設展開')
   assert.doesNotMatch(shown, /脈絡/, '總覽預設收合')
   assert.match(shown, /摘要總量：420 \/ 1,500 tokens · 1 \/ 3 卷/)
 
-  const { ctx: busyCtx } = makeCtx({ status: STATUS, volumes: { ...VOLUMES, job: { running: true, phase: { kind: 'merge' }, failures: 3, stopped: true, lastError: { message: '連不上' }, dropped: { from: 1, to: 2 } } } })
+  const { ctx: busyCtx } = makeCtx({ status: STATUS, volumes: { ...VOLUMES, job: { running: true, phase: { kind: 'merge' }, failures: 3, stopped: true, lastError: { message: '連不上' }, dropped: { from: 1, to: 2, floors: { from: 1, to: 2 } } } } })
   const busyStore = createStore(busyCtx.tavernUi)
   const busyViews = createVolumeViews(fakeReact, { ui: createUi(fakeReact, busyCtx.tavernUi), store: busyStore, hooks: createHooks(fakeReact, busyStore) })
   const busy = () => text(fakeReact.createElement(busyViews.VolumesTab, { gameId: 'g', anchor: null }))
@@ -280,7 +281,7 @@ test('A4：卷涵蓋的最後一輪下方畫分隔線；其他輪沒有', async 
   const view = turn => registered.turnViews[0].render({ gameId: 'g', turn, settled: true, streaming: false, greeting: false })
   text(view(5))
   await tick()
-  assert.match(text(view(5)), /── 第 3 卷結束 · 第 3～5 輪 ──/)
+  assert.match(text(view(5)), /── 第 3 卷結束 · 第 3～4 輪 ──/)
   assert.doesNotMatch(text(view(4)), /卷結束/)
   assert.ok(registered.calls.some(call => call.name === 'dsh-tavern-prejudge/volumes'))
 })
@@ -312,7 +313,7 @@ test('紀錄 › 裁定：輪次、摘要、事件、階段卡（暗骰遮住、
   }
   const { ctx, registered } = makeCtx({
     status: STATUS,
-    turns: { latest: 4, items: [{ turn: 4, input: '我打史萊姆', summary: { kind: 'normal', events: 2, changes: 0, rejudge: 0 } }, { turn: 1, input: '', summary: null }] },
+    turns: { latest: 4, pages: 1, more: true, items: [{ turn: 4, floor: 2, input: '我打史萊姆', summary: { kind: 'normal', events: 2, changes: 0, rejudge: 0 } }, { turn: 1, floor: 1, input: '', summary: null }] },
     record: { state: 'ok', turn: 4, input: '我打史萊姆', record, raw: null, summary: { kind: 'normal', events: 2, changes: 0, rejudge: 0, stages: 2, calls: 1, seconds: 8.4 } },
     'last-request': { state: 'ok', generating: false, at: Date.now(), presetBound: false, passthrough: false, notes: [], cache: '第一次送出', list: [{ id: 'writer', label: '寫作', chars: 12, tree: [{ id: 'system', label: 'system', chars: 12, cached: null, children: [{ id: 'system:writer', label: '⓪ 插件寫作規範', chars: 12, cached: null, text: '寫作規範' }] }] }] },
   })
@@ -325,6 +326,10 @@ test('紀錄 › 裁定：輪次、摘要、事件、階段卡（暗骰遮住、
   const shown = panel()
   assert.match(shown, /「我打史萊姆」/)
   assert.match(shown, /史萊姆撲了過來/)
+  assert.match(shown, /第 2 輪/, '以樓層數為主')
+  assert.match(shown, /DSH 第 4 號/, '真實輪號另外附上')
+  assert.doesNotMatch(shown, /第 4 輪/)
+  assert.match(shown, /載入更早/)
   assert.match(shown, /必須/)
   assert.match(shown, /禁止/)
   assert.match(shown, /1 判斷行動/)
@@ -437,6 +442,8 @@ test('欄位工具：來源往上找、被上層蓋掉、數字範圍、模型�
   assert.equal(allowResult(undefined, 'writer'), 'block')
   assert.equal(allowResult(undefined, 'judge'), 'allow')
   assert.equal(allowResult('allow', 'writer'), 'allow')
+  assert.equal(allowResult(undefined, 'writer', 'dsh-tavern-growth'), 'allow')
+  assert.equal(allowResult(undefined, 'polish', 'dsh-tavern-growth'), 'block')
   assert.equal(sectionFields(['x']).length, 4)
   assert.equal(checkLine(null), '沒有聲明')
   assert.equal(checkLine({ ok: false, errors: [{}, {}], warnings: [] }), '2 個錯誤')
@@ -470,9 +477,9 @@ test('B2 本局：跟著卡片、本局副本（摘要、編輯、過期）、�
   assert.match(shown, /本局設定/)
   assert.match(shown, /提示詞文字本局設了 1 項/)
 
-  views = settingsViews({ rule: GAME_RULE({ declared: true, text: '{}', check: OK, summary: SUMMARY, copy: { turn: 3, createdAt: 0, stale: true }, manual: true, draft: { at: new Date(2026, 11, 17, 14, 30).getTime(), errors: 2, warnings: 0 } }), settings: SETTINGS('game') })
+  views = settingsViews({ rule: GAME_RULE({ declared: true, text: '{}', check: OK, summary: SUMMARY, copy: { turn: 3, floor: 2, createdAt: 0, stale: true }, manual: true, draft: { at: new Date(2026, 11, 17, 14, 30).getTime(), errors: 2, warnings: 0 } }), settings: SETTINGS('game') })
   shown = await renderTwice(fakeReact.createElement(views.GameTab, { gameId: 'g' }))
-  assert.match(shown, /本局副本 · 第 3 輪建立/)
+  assert.match(shown, /本局副本 · 第 2 輪建立/)
   assert.match(shown, /建立副本後卡片規則改過了/)
   assert.match(shown, /用卡片最新版重建/)
   assert.match(shown, /有效 2 個階段 · 5 份材料/)
@@ -670,4 +677,12 @@ test('status 重新掛上時重查（M9a：敘事阻尼器開關改了，切回�
   store.subscribe('turns', { gameId: 'g' }, () => {})
   await new Promise(resolve => setTimeout(resolve, 0))
   assert.equal(registered.calls.length, before + 1)
+})
+
+test('輪號：有樓層數寫「第 N 輪」；算不出來（讀不到歷史、那一輪已回退）寫 DSH 輪號', () => {
+  assert.equal(turnText(3, 10), '第 3 輪')
+  assert.equal(turnText(null, 10), 'DSH 第 10 號')
+  assert.equal(turnText(undefined, null), 'DSH 第 — 號')
+  assert.equal(rangeText({ from: 4, to: 9, floors: { from: 3, to: 5 } }), '第 3～5 輪')
+  assert.equal(rangeText({ from: 4, to: 9, floors: null }), 'DSH 第 4～9 號')
 })
