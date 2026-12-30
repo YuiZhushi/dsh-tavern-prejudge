@@ -163,7 +163,12 @@ window.__ModuleLoader__.load({
         'detail.rawError': '失败：{error}',
         'detail.trace': '执行的步骤（{n}）',
         'detail.results': '设置的值',
-        'detail.rolls': '掷骰',
+        'detail.rolls': '掷骰和抽选',
+        'detail.pick': '🎴 {from} → {result}',
+        'detail.picked': '{name}（第 {no} 个）',
+        'detail.pickNone': '没有抽到',
+        'detail.pool': '候选 {n} 个',
+        'detail.pickSecret': '（暗抽）',
         'detail.changes': '改了哪些值',
         'detail.noChanges': '这个阶段没有改值',
         'detail.roll': '🎲 {dice} = {total}',
@@ -287,6 +292,7 @@ window.__ModuleLoader__.load({
         'set.busy': '这一轮正在生成，修改从下一轮开始生效',
         'set.readOnly': '设置数据读取有问题，暂时不能修改；用的是内置值。',
         'set.cardChanged': '卡片刚被改过',
+        'set.fieldChanged': '这一栏刚在别处改过，你填的还没存。要换成你填的内容就按「重试」。',
         'set.reload': '重新读取',
         'set.on': '开',
         'set.off': '关',
@@ -503,11 +509,12 @@ window.__ModuleLoader__.load({
         'tryrun.mode.manual': '手动作答',
         'tryrun.mode.model': '调用模型 · 花额度',
         'tryrun.polish': '也跑润色（花额度）',
-        'tryrun.dice': '指定骰子结果（{n} 颗）',
-        'tryrun.diceRandom': '空白就随机掷',
+        'tryrun.dice': '指定骰子和抽选结果（{n} 个）',
+        'tryrun.diceRandom': '空白就随机',
         'tryrun.diceLoop': '循环里每次都用这个值',
         'tryrun.dice.natural': '填天然骰点 1～{faces}，加值照算',
         'tryrun.dice.total': '填总和',
+        'tryrun.dice.pick': '填第一个要抽到第几个候选',
         'tryrun.dice.auto': '有天然骰点就填骰点，没有就填总和',
         'tryrun.start': '试跑',
         'tryrun.again': '再跑一次',
@@ -566,7 +573,7 @@ window.__ModuleLoader__.load({
       // 後端新增訊息用到表裡沒有的字時，test/core/hans.test.mjs 會列出缺哪幾個字。
 
       // 一個繁體字接一個簡體字
-      const CHAR_PAIRS = '況况灣湾籤签塊块後后於于丟丢並并佔占併并來来係系個个們们側侧偵侦備备傳传傷伤價价優优儲储兒儿內内兩两冊册別别刪删則则剛刚劇剧動动務务勝胜匯汇區区參参叢丛員员問问啟启單单嗎吗嘆叹圍围圖图執执報报場场壓压壞坏夠够夾夹寫写尋寻對对導导層层屬属帶带幣币幫帮幾几庫库廢废張张強强徑径從从復复態态慘惨慮虑憶忆應应戰战戲戏戶户採采換换揮挥搖摇擊击擋挡據据擲掷擴扩攔拦敗败敘叙敵敌數数斷断時时暫暂書书會会東东條条棄弃構构標标樣样樹树機机檔档檢检檻槛欄栏歷历歸归殺杀氣气決决沒没淨净減减測测湊凑準准潤润瀏浏灘滩為为烏乌無无熱热狀状獨独獲获現现環环產产畢毕畫画異异當当疊叠發发盡尽監监確确碼码種种稱称穫获筆笔節节範范簡简紀纪約约純纯級级細细組组結结絕绝絡络給给綁绑經经綱纲綴缀緒绪線线編编縮缩總总繞绕繼继續续義义聲声聽听脈脉脫脱與与舉举舊旧萊莱著着蓋盖薦荐藥药處处號号衝冲補补裡里製制複复見见規规視视覽览觸触訂订計计訊讯討讨記记設设診诊註注評评詞词詢询試试話话該该詳详誌志認认語语誤误說说誰谁調调談谈請请論论譯译議议讀读變变讓让負负貫贯費费貼贴資资較较載载輪轮輯辑輸输轉转辭辞迴回這这連连進进遊游運运過过達达遠远適适選选還还邊边針针鈕钮銅铜銜衔銷销錄录錢钱錯错鍵键鐘钟鑰钥鑽钻長长門门閃闪閉闭開开閒闲間间閘闸閱阅關关陣阵陳陈隊队階阶隨随險险隱隐雙双雜杂離离難难雲云靜静響响頁页項项順顺須须預预領领頭头頻频顆颗題题額额願愿類类顧顾顯显飾饰餘余館馆駐驻驟骤體体鬥斗麼么點点'
+      const CHAR_PAIRS = '權权遷迁況况灣湾籤签塊块後后於于丟丢並并佔占併并來来係系個个們们側侧偵侦備备傳传傷伤價价優优儲储兒儿內内兩两冊册別别刪删則则剛刚劇剧動动務务勝胜匯汇區区參参叢丛員员問问啟启單单嗎吗嘆叹圍围圖图執执報报場场壓压壞坏夠够夾夹寫写尋寻對对導导層层屬属帶带幣币幫帮幾几庫库廢废張张強强徑径從从復复態态慘惨慮虑憶忆應应戰战戲戏戶户採采換换揮挥搖摇擊击擋挡據据擲掷擴扩攔拦敗败敘叙敵敌數数斷断時时暫暂書书會会東东條条棄弃構构標标樣样樹树機机檔档檢检檻槛欄栏歷历歸归殺杀氣气決决沒没淨净減减測测湊凑準准潤润瀏浏灘滩為为烏乌無无熱热狀状獨独獲获現现環环產产畢毕畫画異异當当疊叠發发盡尽監监確确碼码種种稱称穫获筆笔節节範范簡简紀纪約约純纯級级細细組组結结絕绝絡络給给綁绑經经綱纲綴缀緒绪線线編编縮缩總总繞绕繼继續续義义聲声聽听脈脉脫脱與与舉举舊旧萊莱著着蓋盖薦荐藥药處处號号衝冲補补裡里製制複复見见規规視视覽览觸触訂订計计訊讯討讨記记設设診诊註注評评詞词詢询試试話话該该詳详誌志認认語语誤误說说誰谁調调談谈請请論论譯译議议讀读變变讓让負负貫贯費费貼贴資资較较載载輪轮輯辑輸输轉转辭辞迴回這这連连進进遊游運运過过達达遠远適适選选還还邊边針针鈕钮銅铜銜衔銷销錄录錢钱錯错鍵键鐘钟鑰钥鑽钻長长門门閃闪閉闭開开閒闲間间閘闸閱阅關关陣阵陳陈隊队階阶隨随險险隱隐雙双雜杂離离難难雲云靜静響响頁页項项順顺須须預预領领頭头頻频顆颗題题額额願愿類类顧顾顯显飾饰餘余館馆駐驻驟骤體体鬥斗麼么點点'
 
       // 用詞對照：[繁體說法, DSH 的說法]。預設有兩個意思：酒館預設（preset）照樣叫预设，其他的是默认
       const TERMS = [
@@ -806,7 +813,12 @@ window.__ModuleLoader__.load({
         'detail.rawError': '失敗：{error}',
         'detail.trace': '執行的步驟（{n}）',
         'detail.results': '設定的值',
-        'detail.rolls': '擲骰',
+        'detail.rolls': '擲骰和抽選',
+        'detail.pick': '🎴 {from} → {result}',
+        'detail.picked': '{name}（第 {no} 個）',
+        'detail.pickNone': '沒有抽到',
+        'detail.pool': '候選 {n} 個',
+        'detail.pickSecret': '（暗抽）',
         'detail.changes': '改了哪些值',
         'detail.noChanges': '這個階段沒有改值',
         'detail.roll': '🎲 {dice} = {total}',
@@ -930,6 +942,7 @@ window.__ModuleLoader__.load({
         'set.busy': '這一輪正在生成，修改從下一輪開始生效',
         'set.readOnly': '設定資料讀取有問題，暫時不能修改；用的是內建值。',
         'set.cardChanged': '卡片剛被改過',
+        'set.fieldChanged': '這一欄剛在別處改過，你填的還沒存。要換成你填的內容就按「重試」。',
         'set.reload': '重新讀取',
         'set.on': '開',
         'set.off': '關',
@@ -1146,11 +1159,12 @@ window.__ModuleLoader__.load({
         'tryrun.mode.manual': '手動作答',
         'tryrun.mode.model': '呼叫模型 · 花額度',
         'tryrun.polish': '也跑潤飾（花額度）',
-        'tryrun.dice': '指定骰子結果（{n} 顆）',
-        'tryrun.diceRandom': '空白就隨機擲',
+        'tryrun.dice': '指定骰子和抽選結果（{n} 個）',
+        'tryrun.diceRandom': '空白就隨機',
         'tryrun.diceLoop': '迴圈裡每次都用這個值',
         'tryrun.dice.natural': '填天然骰點 1～{faces}，加值照算',
         'tryrun.dice.total': '填總和',
+        'tryrun.dice.pick': '填第一個要抽到第幾個候選',
         'tryrun.dice.auto': '有天然骰點就填骰點，沒有就填總和',
         'tryrun.start': '試跑',
         'tryrun.again': '再跑一次',
@@ -1434,7 +1448,7 @@ window.__ModuleLoader__.load({
         events: { default: 40, min: 10, max: 100, label: '每輪事件數' },
         each: { default: 30, min: 5, max: 100, label: '單一判斷的 each 展開題數' },
         judgments: { default: 120, min: 20, max: 300, label: '每輪模糊題總數' },
-        collect: { default: 500, min: 50, max: 2000, label: 'collect 的結果筆數' },
+        collect: { default: 500, min: 50, max: 2000, label: 'collect、pick 的結果筆數' },
       }
 
       // 不可改的安全底線。
@@ -1445,6 +1459,9 @@ window.__ModuleLoader__.load({
         deepMatches: 200,     // ** 找到的筆數
         formulaLength: 2000,  // 公式長度（字元）
         formulaDepth: 40,     // 公式巢狀層數
+        pickListed: 30,       // 一次抽選在紀錄裡最多列幾個候選
+        pickListedTurn: 300,  // 整輪合計最多列幾個候選
+        formulaCalls: 200,    // 一個共用公式連同它叫到的，照寫法最多算幾次
       }
 
       // 宿主的容量上限（架構.md §4.1、§4.3）。位元組一律用 UTF-8 計。
@@ -2132,6 +2149,26 @@ window.__ModuleLoader__.load({
         return t('set.rules.ok') + (check.warnings.length ? t('set.rules.warnings', { n: check.warnings.length }) : '')
       }
 
+      /**
+       * 打到一半的內容。開始打字時記住底下的值：存之前底下已經換成別的值（卡片在別處改過），
+       * changed() 回 true 一次，提醒過後再存就照玩家的意思蓋過去。
+       */
+      function useDraft(React, value) {
+        const [draft, setState] = React.useState(null)
+        const base = React.useRef(null)
+        if (draft !== null && draft === value) base.current = value
+        const setDraft = next => {
+          if (draft === null || next === null) base.current = value
+          setState(next)
+        }
+        const changed = () => {
+          if (draft === null || base.current === value) return false
+          base.current = value
+          return true
+        }
+        return { draft, setDraft, changed }
+      }
+
       function createSettings(React, { ui, store, hooks, rulesArea }) {
         const h = React.createElement
         const { Button, Tag, Notice, Dropdown, Frame, Collapsible, confirm, MoreMenu } = ui
@@ -2203,15 +2240,16 @@ window.__ModuleLoader__.load({
 
         function NumberRow({ field, ctx }) {
           const value = shown(ctx, field)
-          const [draft, setDraft] = React.useState(null)
+          const { draft, setDraft, changed } = useDraft(React, value)
           const [problem, setProblem] = React.useState('')
           const off = ctx.disabled || (field.disabledWhen && valueAt(ctx.data.value, field.disabledWhen.path) === field.disabledWhen.value)
           const commit = text => {
             const parsed = parseNumber(text, field)
             if (!parsed.ok) { setProblem(parsed.message); return }
             setProblem('')
+            const conflict = changed()
             setDraft(null)
-            if (parsed.value !== value) ctx.onSave(field.path, parsed.value)
+            if (parsed.value !== value) ctx.onSave(field.path, parsed.value, conflict)
           }
           const step = delta => {
             const base = typeof value === 'number' ? value : field.min
@@ -2237,7 +2275,7 @@ window.__ModuleLoader__.load({
         function TextRow({ field, ctx }) {
           const value = String(shown(ctx, field) ?? '')
           const here = layerHas(ctx.data.layers[ctx.layer].values, field.path)
-          const [draft, setDraft] = React.useState(null)
+          const { draft, setDraft, changed } = useDraft(React, value)
           const [open, setOpen] = React.useState(here)
           const editing = draft !== null
           const firstLine = value.split('\n')[0]
@@ -2250,8 +2288,8 @@ window.__ModuleLoader__.load({
                   : h('input', { type: 'text', className: 'pj-input', 'aria-label': field.label, disabled: ctx.disabled, value: editing ? draft : value, onChange: event => setDraft(event.target.value) }),
                 h('p', { className: 'pj-muted pj-set-hint' }, t('set.chars', { n: num((editing ? draft : value).length) }) + (field.cache ? ' · ' + t('set.cache.' + field.cache) : '')),
                 editing ? h('div', { className: 'pj-set-actions' },
-                  h(Button, { kind: 'small', onClick: () => setDraft(null) }, t('common.cancel')),
-                  h(Button, { kind: 'primary', disabled: draft === value, onClick: async () => { if (await ctx.onSave(field.path, draft)) setDraft(null) } }, t('common.save'))) : null))
+                  h(Button, { kind: 'small', onClick: () => { setDraft(null); ctx.onDismiss(field.path) } }, t('common.cancel')),
+                  h(Button, { kind: 'primary', disabled: draft === value, onClick: async () => { if (await ctx.onSave(field.path, draft, changed())) setDraft(null) } }, t('common.save'))) : null))
         }
 
         function ModelRow({ field, ctx }) {
@@ -2395,12 +2433,18 @@ window.__ModuleLoader__.load({
           const cardBlocked = layer === 'card' && (!info.declared || !info.writable)
           const disabled = !!info.readOnly || cardBlocked
 
-          const run = async (path, body) => {
+          const dismiss = path => setErrors(previous => { const next = { ...previous }; delete next[path]; return next })
+          // changed：打字途中這一欄在別處改過；先不存，讓玩家決定要不要蓋過去
+          const run = async (path, body, changed = false) => {
             setSaved(false)
             setSectionsSaved(false)
+            if (changed) {
+              setErrors(previous => ({ ...previous, [path]: { message: t('set.fieldChanged'), retry: () => run(path, body) } }))
+              return false
+            }
             try {
               await store.action('settings/set', { layer, path, ...(gameId ? { gameId } : {}), ...(layer === 'card' ? { revision: info.revision } : {}), ...body })
-              setErrors(previous => { const next = { ...previous }; delete next[path]; return next })
+              dismiss(path)
               setSaved(true)
               if (/^(allowSections|sectionPlacement)\./.test(path)) setSectionsSaved(true)
               await store.reload('settings', args)
@@ -2411,7 +2455,7 @@ window.__ModuleLoader__.load({
               return false
             }
           }
-          const ctx = { layer, data, errors, disabled, sectionsSaved, onGoto: target => onGoto && onGoto(target), onSave: (path, value) => run(path, { value }), onClear: path => run(path, { clear: true }) }
+          const ctx = { layer, data, errors, disabled, sectionsSaved, onGoto: target => onGoto && onGoto(target), onDismiss: dismiss, onSave: (path, value, changed) => run(path, { value }, changed), onClear: path => run(path, { clear: true }) }
 
           const filter = field => fieldOnLayer(field, layer) && matches(field, query, field.cache ? [t('set.cache.' + field.cache)] : []) && (!mine || layerHas(info.values, field.path))
           const forceOpen = !!query.trim() || mine
@@ -2541,7 +2585,7 @@ window.__ModuleLoader__.load({
         return { GameTab, CardTab, PluginTab, SettingsForm }
       }
 
-      return { allowResult, checkLine, createSettings }
+      return { allowResult, checkLine, useDraft, createSettings }
     })()
     // ---- src/client/parts.js ----
     const __m_src_client_parts = (() => {
@@ -3176,15 +3220,14 @@ window.__ModuleLoader__.load({
           if (token.kind === 'id') {
             if (!isOp('(')) return { t: 'name', name: token.value }
             at++
-            if (!Object.prototype.hasOwnProperty.call(FUNCTIONS, token.value)) {
-              throw syntaxError('沒有 ' + token.value + '() 這個函數；能用的有 ' + FUNCTION_NAMES.join('、'), source)
-            }
             const args = []
             if (!isOp(')')) {
               args.push(conditional())
               while (isOp(',')) { at++; args.push(conditional()) }
             }
             expect(')')
+            // 不是內建函數：當成共用公式。有沒有這個公式由載入檢查核對，執行時找不到才丟錯（這裡看不到聲明）
+            if (!Object.prototype.hasOwnProperty.call(FUNCTIONS, token.value)) return { t: 'call', fn: token.value, args, shared: true }
             const spec = FUNCTIONS[token.value]
             if (args.length < spec.min || args.length > spec.max) {
               throw syntaxError(token.value + '() 要 ' + (spec.min === spec.max ? spec.min : spec.min + '～' + (spec.max === Infinity ? '多' : spec.max)) + ' 個參數', source)
@@ -3192,6 +3235,8 @@ window.__ModuleLoader__.load({
             if (token.value === 'find' || token.value === 'findAll') {
               if (args[1].t !== 'lit' || typeof args[1].v !== 'string') throw syntaxError(token.value + '() 的第二個參數要直接寫路徑文字，例如 \'**.效果\'', source)
               args[1] = { t: 'lit', v: args[1].v, segs: parseFragments(args[1].v) }
+              // 這段文字不在 walkFormula 走訪的範圍，叫了共用公式載入檢查看不到，所以直接不准
+              for (const seg of args[1].segs) if (seg.k === 'index') walkFormula(seg.expr, node => { if (node.shared) throw syntaxError('沒有 ' + node.fn + '() 這個內建函數；' + token.value + '() 的路徑文字裡不能叫共用公式', source) })
             }
             if (token.value === 'why' || token.value === 'usedDefault') checkJudgmentRef(token.value, args[0], source)
             return { t: 'call', fn: token.value, args }
@@ -3352,12 +3397,20 @@ window.__ModuleLoader__.load({
         if (Array.isArray(holder)) value = typeof key === 'number' && key >= 0 && key < holder.length ? holder[key] : null
         else if (isObject(holder)) value = Object.prototype.hasOwnProperty.call(holder, key) ? holder[key] : null
         const ref = makeRef(value, parent.path ? [...parent.path, key] : null, holder, key, parent)
+        if (parent.gone) ref.gone = true // 那一項已經被刪掉，裡面的也沒有位置
         // 前面階段 collect 出的清單：項目本來就是 MVU 裡的那一項，出處照原本的（規格 §3.5），不是清單裡的位置
         if (!fromMvu(ref.path) && value !== null && typeof value === 'object' && scope.provenance) {
           const origin = scope.provenance.get(value)
           if (origin && fromMvu(origin.path)) return origin
         }
         return remember(scope, ref)
+      }
+
+      /** $n、$* 走到最後：值是鍵名，位置是那個鍵。 */
+      function keyRef(parent, key) {
+        const ref = makeRef(key, parent.path ? [...parent.path, key] : null, parent.value, key, parent)
+        if (parent.gone) ref.gone = true
+        return ref
       }
 
       function visibleKeys(value) {
@@ -3424,14 +3477,14 @@ window.__ModuleLoader__.load({
                 const keys = isObject(value) ? visibleKeys(value) : []
                 const key = keys[seg.n]
                 if (key === undefined) next.push(makeRef(null, null))
-                else if (last) next.push(makeRef(key, ref.path ? [...ref.path, key] : null, value, key, ref))
+                else if (last) next.push(keyRef(ref, key))
                 else next.push(child(scope, ref, key))
                 break
               }
               case 'keys':
                 if (isObject(value)) {
                   for (const key of visibleKeys(value)) {
-                    next.push(last ? makeRef(key, ref.path ? [...ref.path, key] : null, value, key, ref) : child(scope, ref, key))
+                    next.push(last ? keyRef(ref, key) : child(scope, ref, key))
                   }
                 }
                 break
@@ -3466,9 +3519,81 @@ window.__ModuleLoader__.load({
           if (tree.fn === 'find') return { refs: [found.refs.find(ref => ref.value !== null) || makeRef(null, null)], multi: false }
           return { refs: found.refs.filter(ref => ref.value !== null), multi: true }
         }
-        const value = evaluate(tree, scope)
+        if (tree.t === 'call' && tree.shared) return callShared(tree, scope)
+        return { refs: [valueRef(evaluate(tree, scope), scope)], multi: false }
+      }
+
+      function valueRef(value, scope, tracked = null) {
         const known = value !== null && typeof value === 'object' && scope.provenance ? scope.provenance.get(value) : null
-        return { refs: [known || makeRef(value, null)], multi: false }
+        const ref = known || makeRef(value, null)
+        return tracked ? { ...ref, tracked } : ref
+      }
+
+      const asOne = result => (result.multi ? makeRef(refsValue(result), null) : result.refs[0])
+
+      /**
+       * 叫共用公式（規格 §1.7）：參數綁的是「那一項」（Ref），所以公式裡對參數用 pathOf、keyOf 和在外面一樣；
+       * 多個值（[*]、$*、**）傳進去和回傳都是一份清單。公式裡只看得到參數和保留根名。
+       */
+      function callShared(tree, scope) {
+        const spec = scope.formulas && scope.formulas.get(tree.fn)
+        if (!spec) throw new PjError('PJ_RULE_PATH_MISSING', '沒有 ' + tree.fn + '() 這個函數或共用公式')
+        if (tree.args.length !== spec.params.length) throw new PjError('PJ_RULE_TYPE', tree.fn + '() 要 ' + spec.params.length + ' 個參數，這裡寫了 ' + tree.args.length + ' 個')
+        const locals = Object.create(null)
+        spec.params.forEach((param, index) => {
+          locals[param] = asOne(evaluateTracked(tree.args[index], scope))
+        })
+        try {
+          return { refs: [asOne(evaluateTracked(spec.tree, scope.formulaScope(locals)))], multi: false }
+        } catch (error) {
+          // 訊息寫出是哪個公式；一層層叫的寫成 公式「甲」→「乙」
+          if (error instanceof PjError) {
+            const { formulas = [], plain = error.message } = error.detail || {}
+            error.detail = { ...(error.detail || {}), formulas: [tree.fn, ...formulas], plain }
+            error.message = '公式' + error.detail.formulas.map(name => '「' + name + '」').join('→') + '：' + plain
+          }
+          throw error
+        }
+      }
+
+      /**
+       * 求值並同時找出結果指的是哪一項（Ref 和 pathOf 的記號）。每個節點只算一次：
+       * 先 evaluate 再 trackerOf 會讓共用公式每叫一層就多算一倍。
+       */
+      function evaluateTracked(tree, scope) {
+        if (tree.t === 'cond') return evaluateTracked(evaluate(tree.c, scope) ? tree.a : tree.b, scope)
+        if (tree.t === 'bin' && ['??', '||', '&&'].includes(tree.op)) {
+          const left = evaluateTracked(tree.a, scope)
+          const value = refsValue(left)
+          if (tree.op === '&&') return value ? evaluateTracked(tree.b, scope) : { refs: [makeRef(false, null)], multi: false }
+          return (tree.op === '??' ? value !== null && value !== undefined : value) ? left : evaluateTracked(tree.b, scope)
+        }
+        if (tree.t === 'call' && !tree.shared) {
+          const one = (value, tracked) => ({ refs: [valueRef(value, scope, tracked)], multi: false })
+          if (tree.fn === 'pathOf') {
+            const result = evaluateRefs(tree.args[0], scope)
+            const targets = result.refs.map(ref => pathTarget(scope, ref))
+            const paths = targets.map(ref => formatPath(currentPath(ref)))
+            if (!result.multi) return one(paths[0], { ref: targets[0], suffix: '' })
+            targets.forEach((ref, index) => bindTracker(paths, index, { ref, suffix: '' }))
+            return one(paths, null)
+          }
+          if (tree.fn === 'join' || tree.fn === 'text') {
+            const first = evaluateTracked(tree.args[0], scope)
+            const value = FUNCTIONS[tree.fn].call([refsValue(first), ...tree.args.slice(1).map(arg => evaluate(arg, scope))])
+            const tracked = first.multi ? null : first.refs[0].tracked
+            // 那一項已經刪掉時 pathOf 是 null（文字是空的），記號還在
+            return one(value, tracked && { ref: tracked.ref, suffix: tracked.suffix + value.slice(FUNCTIONS.text.call([refsValue(first)]).length) })
+          }
+          if (tree.fn === 'get') {
+            const map = evaluate(tree.args[0], scope)
+            const key = evaluate(tree.args[1], scope)
+            const fallback = evaluateTracked(tree.args[2], scope)
+            rememberItems(scope, map)
+            return isObject(map) && Object.prototype.hasOwnProperty.call(map, key) ? one(map[key], trackedAt(map, key)) : fallback
+          }
+        }
+        return evaluateRefs(tree, scope)
       }
 
       function refsValue({ refs, multi }) {
@@ -3598,6 +3723,9 @@ window.__ModuleLoader__.load({
         usedDefault: { min: 1, max: 1, special: true },
       }
       const FUNCTION_NAMES = Object.keys(FUNCTIONS)
+      // 共用公式不能取的名字。固定寫死 1.5.0 的名單：以後新增內建函數時不要加進來，
+      // 不然已經取了那個名字的舊卡會整份規則不執行（同名時要讓卡片自己的公式優先，只給警告）。
+      const RESERVED_FUNCTIONS = ['count', 'sum', 'len', 'max', 'min', 'abs', 'floor', 'ceil', 'round', 'clamp', 'has', 'hasAny', 'hasAll', 'get', 'join', 'union', 'keys', 'range', 'slice', 'sortBy', 'num', 'text', 'cur', 'cap', 'find', 'findAll', 'pathOf', 'keyOf', 'why', 'usedDefault']
 
       // 這些函數把容器裡的項目原樣交出來：先記住每一項的出處，結果才找得回原本的路徑
       const KEEPS_ITEMS = new Set(['sortBy', 'slice', 'union', 'get'])
@@ -3617,8 +3745,9 @@ window.__ModuleLoader__.load({
         switch (tree.t) {
           case 'lit': return tree.v
           case 'list': {
-            const values = tree.items.map(item => evaluate(item, scope))
-            tree.items.forEach((item, index) => { if (maybePath(values[index])) bindTracker(values, index, trackerOf(item, scope)) })
+            const results = tree.items.map(item => evaluateTracked(item, scope))
+            const values = results.map(refsValue)
+            results.forEach((result, index) => { if (!result.multi && maybePath(values[index])) bindTracker(values, index, result.refs[0].tracked) })
             return values
           }
           case 'name':
@@ -3651,6 +3780,7 @@ window.__ModuleLoader__.load({
             break
           }
           case 'call': {
+            if (tree.shared) return refsValue(callShared(tree, scope))
             const spec = FUNCTIONS[tree.fn]
             if (!spec.special) {
               const args = tree.args.map(arg => evaluate(arg, scope))
@@ -3768,6 +3898,9 @@ window.__ModuleLoader__.load({
             return tree.op === '&&' && !left ? null : trackerOf(useLeft ? tree.a : tree.b, scope)
           }
           case 'call': {
+            if (tree.shared) {
+              return callShared(tree, scope).refs[0].tracked || null
+            }
             if (tree.fn === 'pathOf') {
               const { refs, multi } = evaluateRefs(tree.args[0], scope)
               return multi ? null : { ref: pathTarget(scope, refs[0]), suffix: '' }
@@ -3819,12 +3952,16 @@ window.__ModuleLoader__.load({
       }
 
       /**
-       * 階段結果裡哪些清單項目來自 MVU：{ 結果名: [savedPath | null（不是 MVU 的）, …] }，沒有就是 null。
+       * 階段結果裡哪些項目來自 MVU：清單是 { 結果名: [savedPath | null（不是 MVU 的）, …] }，
+       * 結果本身就是一項（pick 抽一個）時是 { 結果名: { item: savedPath } }；沒有就是 null。
        * 結果存成紀錄後物件會換成副本，沿用裁定、試跑預覽時靠它找回出處（restoreOrigins）。
        */
       function collectOrigins(results, provenance) {
         const out = {}
         for (const [name, list] of Object.entries(isObject(results) ? results : {})) {
+          // 抽選只抽一個：結果本身就是 MVU 裡的那一項
+          const self = list !== null && typeof list === 'object' ? provenance.get(list) : null
+          if (self && fromMvu(self.path)) { out[name] = { item: savedPath(self) }; continue }
           if (!Array.isArray(list)) continue
           const paths = list.map(item => {
             const origin = item !== null && typeof item === 'object' ? provenance.get(item) : null
@@ -3842,6 +3979,11 @@ window.__ModuleLoader__.load({
 
       function restoreOrigins(results, origins, provenance) {
         for (const [name, paths] of Object.entries(origins || {})) {
+          if (isObject(paths) && paths.item) {
+            const value = isObject(results) ? results[name] : null
+            if (value !== null && typeof value === 'object') provenance.set(value, restoredRef(value, paths.item))
+            continue
+          }
           const list = isObject(results) && Array.isArray(results[name]) ? results[name] : []
           list.forEach((item, index) => {
             const path = Array.isArray(paths) ? paths[index] : null
@@ -3867,7 +4009,7 @@ window.__ModuleLoader__.load({
         throw typeError('需要清單或物件，拿到 ' + JSON.stringify(value))
       }
 
-      return { RESERVED_ROOTS, META_KEY, META_EXTENSIBLE, tokenize, parseFormula, parseFragments, walkFormula, formulaRoots, staticPath, noteRemoval, carryRemovals, makeRef, keyFor, formatPath, evaluateRefs, FUNCTIONS, FUNCTION_NAMES, evaluate, currentPath, bindTracker, copyTrackers, trackerOf, trackedText, savedPath, collectTrackers, restoreTrackers, collectOrigins, restoredRef, restoreOrigins, evaluateItems }
+      return { RESERVED_ROOTS, META_KEY, META_EXTENSIBLE, tokenize, parseFormula, parseFragments, walkFormula, formulaRoots, staticPath, noteRemoval, carryRemovals, makeRef, keyFor, formatPath, evaluateRefs, FUNCTIONS, FUNCTION_NAMES, RESERVED_FUNCTIONS, evaluate, currentPath, bindTracker, copyTrackers, trackerOf, trackedText, savedPath, collectTrackers, restoreTrackers, collectOrigins, restoredRef, restoreOrigins, evaluateItems }
     })()
     // ---- lib/core/template.js ----
     const __m_lib_core_template = (() => {
@@ -4175,20 +4317,25 @@ window.__ModuleLoader__.load({
         const sources = [] // 每個值的公式和作用域
         const source = renderTemplate(compiled, scope, { ...ctx, expr: (value, formula, localScope) => { sources.push([formula, localScope]); return MARK + (values.push(value) - 1) + MARK } }).trimStart()
         const shown = () => source.replace(MARKS, '@{…}')
-        const keyText = value => {
-          if (value !== null && typeof value === 'object') throw new PjError('PJ_RULE_TYPE', '路徑「' + shown() + '」代入的鍵名要是文字或數字，算出來是 ' + JSON.stringify(value).slice(0, 80))
+        // 只有一項的清單當成那一項：多選題只選一個時，1.2.0 以前就能直接當鍵名用
+        const one = value => (Array.isArray(value) && value.length === 1 ? value[0] : value)
+        const keyText = raw => {
+          const value = Array.isArray(raw) && !raw.length ? '' : one(raw)
+          if (value !== null && typeof value === 'object') throw new PjError('PJ_RULE_TYPE', '路徑「' + shown() + '」代入的鍵名要是文字或數字，算出來是' + (Array.isArray(value) ? '有 ' + value.length + ' 項的清單' : '物件'), { detail: { noTarget: true } })
           return toText(value)
         }
         const emptyName = () => new PjError('PJ_RULE_PATH_MISSING', '路徑「' + shown() + '」代入的鍵名是空的', { detail: { noTarget: true } })
         const segment = run => {
           const only = /^\s*\u0000(\d+)\u0000\s*$/.exec(run)
           if (only) {
-            const value = values[Number(only[1])]
+            const value = one(values[Number(only[1])])
             if (Number.isSafeInteger(value) && value >= 0) return '[' + value + ']'
           }
           // $@{n}：第 n 個鍵
           const nth = /^\s*\$\u0000(\d+)\u0000\s*$/.exec(run)
-          if (nth && Number.isSafeInteger(values[Number(nth[1])]) && values[Number(nth[1])] >= 0) return '.$' + values[Number(nth[1])]
+          let nthValue = nth && one(values[Number(nth[1])])
+          if (typeof nthValue === 'string' && /^\d+$/.test(nthValue)) nthValue = Number(nthValue) // 選項 id 是文字的 "0"
+          if (nth && Number.isSafeInteger(nthValue) && nthValue >= 0) return '.$' + nthValue
           const text = run.trim().replace(MARKS, (_, index) => keyText(values[Number(index)]))
           if (!text) throw emptyName()
           return "['" + quoteBody(text) + "']"
@@ -4290,31 +4437,33 @@ window.__ModuleLoader__.load({
         return renderTemplate(compiledValue, scope, ctx) // 一般欄位的編譯結果（literal／single／template）也接受
       }
 
-      return { compileTemplate, templateParts, toText, hasWildcard, renderTemplate, renderPath, checkType, checkFieldShape, isLocalName, compileValue, trackerOfField, renderValue }
+      return { scanClose, compileTemplate, templateParts, toText, hasWildcard, renderTemplate, renderPath, checkType, checkFieldShape, isLocalName, compileValue, trackerOfField, renderValue }
     })()
     // ---- lib/core/scope.js ----
     const __m_lib_core_scope = (() => {
       // 作用域（聲明規格.md §3.4）：根名、階段結果、局部名字。局部名字用 child() 疊上去，用完就丟。
       // 局部名字綁的是 Ref（值＋原始路徑），所以 pathOf(p) 找得回 p 在 MVU 裡的位置。
 
-      const { makeRef } = __m_lib_core_formula
+      const { makeRef, RESERVED_ROOTS } = __m_lib_core_formula
 
       /**
        * roots：{ mvu, mvuStart, prev, sys, const, events, 階段id: 結果, … }，值是一般的值。
        * options.judgment(root, segs) → { reason, usedDefault } | null：why()／usedDefault() 用。
        *   （聲明規格 §3.5「pathOf 記的是那一項而不是數字位置」）。
        * options.optionPath(path, value) → 那個選項的 Ref | null：判斷答案是生成選項的 ID 時，pathOf 回傳選項原本的路徑。
+       * options.formulas：共用公式表（formulas.js），沒有就不能叫共用公式。
        */
       function createScope(roots, options = {}) {
         const rootRefs = new Map()
         for (const [name, value] of Object.entries(roots)) rootRefs.set(name, makeRef(value, [name]))
         const provenance = options.provenance || new WeakMap()
-        return build(rootRefs, null, provenance, options.judgment || null, options.optionPath || null)
+        return build(rootRefs, null, provenance, options.judgment || null, options.optionPath || null, options.formulas || null)
       }
 
-      function build(bindings, parent, provenance, judgment, optionPath) {
+      function build(bindings, parent, provenance, judgment, optionPath, formulas) {
         const scope = {
           provenance,
+          formulas,
           judgment,
           optionPath,
           resolve(name) {
@@ -4330,7 +4479,12 @@ window.__ModuleLoader__.load({
             for (const [name, value] of Object.entries(locals)) {
               map.set(name, isRef(value) ? value : makeRef(value, null))
             }
-            return build(map, scope, provenance, judgment, optionPath)
+            return build(map, scope, provenance, judgment, optionPath, formulas)
+          },
+          /** 共用公式裡的作用域：參數（Ref）＋保留根名；看不到階段結果和局部名字。 */
+          formulaScope(locals) {
+            const roots = { resolve: name => (RESERVED_ROOTS.includes(name) ? scope.resolve(name) : undefined) }
+            return build(new Map(Object.entries(locals)), roots, provenance, judgment, optionPath, formulas)
           },
           /** 在目前這一層設一個名字（程序階段的 let／roll…）。 */
           set(name, value) {
@@ -4631,7 +4785,7 @@ window.__ModuleLoader__.load({
               target.push(clone(op.value))
               placed.push({ ...op, segments: found.path, ...(item.path ? { at: target.length - 1 } : {}) })
             } else skip(found.problem || '清單不在了，沒加上', { lost: !found.path })
-            if (item.path) items.push(item)
+            items.push(item) // 沒有位置（1.2.0 以前的日誌）也要登記，後面的輪才認得它
             return
           }
           const removal = listRemoval(op)
@@ -4794,7 +4948,7 @@ window.__ModuleLoader__.load({
        * end 是寫回後的值，applied 是套完寫回清單、還沒守住程序路徑時的值，沒給就看 end；
        * ruled：程序守住的路徑最後就是裁定時的樣子，所以照裁定時的位置看 end：{ covers(路徑), placed, later }；
        * scribe 是書記結算後、插件寫回前的值；
-       * reverted 是 enforceGuard 回傳的路徑，rejected 是宿主拒絕的片段。
+       * reverted 是 enforceGuard 改回的路徑，給一段一段的（鍵名可能含「.」），rejected 是宿主拒絕的片段。
        */
       function variableChanges({ ops, placed = ops, end, applied = end, ruled = null, later = [], scribe, reverted = [], rejected = [], deferredFrom = null }) {
         const list = []
@@ -4840,13 +4994,15 @@ window.__ModuleLoader__.load({
           if (last && isRefused(last.path)) item.rejected = true
           if (last) byEnd.set(last.path.join('.'), item)
         })
-        for (const path of Array.isArray(reverted) ? reverted : []) {
-          const segments = path.split('.')
+        for (const entryPath of Array.isArray(reverted) ? reverted : []) {
+          const path = Array.isArray(entryPath) ? entryPath.join('.') : entryPath
+          const segments = Array.isArray(entryPath) ? entryPath : path.split('.')
           const scribeText = previewValue(valueAt(scribe, segments))
           const entry = byEnd.get(path)
           if (entry) { entry.reverted = true; entry.scribe = scribeText; continue }
           const kept = previewValue(valueAt(end, segments))
-          list.push({ path, kind: 'reverted', from: kept, to: kept, reverted: true, scribe: scribeText })
+          // 路徑和其他行同一種寫法（['Lv.1'].好），隱藏數值才認得出來
+          list.push({ path: Array.isArray(entryPath) ? plainPath(formatPath(['mvu', ...entryPath])) : path, kind: 'reverted', from: kept, to: kept, reverted: true, scribe: scribeText })
         }
         return list
       }
@@ -5331,6 +5487,171 @@ window.__ModuleLoader__.load({
 
       return { parseRangeKey }
     })()
+    // ---- lib/core/formulas.js ----
+    const __m_lib_core_formulas = (() => {
+      // 共用公式 formulas（聲明規格.md §1.7）：把 { "傷害(攻, 防)": "@{…}" } 編成公式表，載入檢查和執行共用。
+      // 表是 Map：名字 → { name, params, tree, key }；key 是聲明裡的原文（錯誤位置用）。執行在 formula.js 的 evaluateTracked。
+
+      const { walkFormula, staticPath, RESERVED_ROOTS, RESERVED_FUNCTIONS } = __m_lib_core_formula
+      const { FIXED_LIMITS } = __m_lib_core_limits
+
+      const NAME = /^[\p{L}_][\p{L}\p{N}_]*$/u
+      const KEYWORDS = ['and', 'or', 'not', 'true', 'false', 'null']
+
+      /** 拆左邊的寫法：'傷害(攻, 防)' → { name, params }；不對回傳 { problem }。 */
+      function parseSignature(key) {
+        if (/[（），、]/.test(key)) return { problem: '括號和逗號要用半形，例如 "傷害(攻, 防)"' }
+        const match = /^\s*([^()]*?)\s*\(([^()]*)\)\s*$/.exec(key)
+        if (!match) return { problem: '左邊要寫成 名字(參數, 參數)，沒有參數也要寫 ()，例如 "傷害(攻, 防)"、"熟客()"' }
+        const name = match[1]
+        const params = match[2].trim() ? match[2].split(',').map(item => item.trim()) : []
+        for (const [what, word] of [['公式名', name], ...params.map(item => ['參數名', item])]) {
+          if (!NAME.test(word)) return { problem: what + '「' + word + '」只能用中文、英文、數字和底線，不能用數字開頭' }
+          if (KEYWORDS.includes(word)) return { problem: what + '不能用「' + word + '」，那是公式的保留字' }
+        }
+        if (RESERVED_FUNCTIONS.includes(name)) return { problem: '「' + name + '」是內建函數，請換一個名字' }
+        for (const param of params) if (RESERVED_ROOTS.includes(param)) return { problem: '參數名「' + param + '」和保留根名重複' }
+        const twice = params.find((param, index) => params.indexOf(param) !== index)
+        if (twice) return { problem: '參數名「' + twice + '」重複了' }
+        return { name, params }
+      }
+
+      /** 公式裡叫到的共用公式：[呼叫節點]。 */
+      function sharedCalls(tree) {
+        const out = []
+        walkFormula(tree, node => { if (node.t === 'call' && node.shared) out.push(node) })
+        return out
+      }
+
+      /** 一個呼叫寫得對不對：公式存在、參數個數。沒問題回傳 null。 */
+      function callProblem(node, table) {
+        const spec = table && table.get(node.fn)
+        if (!spec) {
+          const names = table ? [...table.keys()] : []
+          return '沒有 ' + node.fn + '() 這個函數或共用公式；' + (names.length ? '這張卡的共用公式有 ' + names.join('、') + '；' : '') + '內建函數有 ' + RESERVED_FUNCTIONS.join('、')
+        }
+        if (node.args.length !== spec.params.length) return node.fn + '() 要 ' + spec.params.length + ' 個參數（' + spec.key.trim() + '），這裡寫了 ' + node.args.length + ' 個'
+        return null
+      }
+
+      /** 這些公式連同它們叫到的共用公式（公式再叫的也算），每個公式本體只列一次。 */
+      function withCalled(formulas, table) {
+        const out = [...formulas]
+        const seen = new Set()
+        for (let index = 0; index < out.length; index++) {
+          for (const { fn } of sharedCalls(out[index])) {
+            if (seen.has(fn) || !table.has(fn)) continue
+            seen.add(fn)
+            out.push(table.get(fn).tree)
+          }
+        }
+        return { formulas: out, names: seen }
+      }
+
+      /**
+       * 公式讀到的固定路徑（staticPath），連叫到的共用公式一起看，參數換成傳進去的路徑：
+       * h(x) 是 x.好感、寫 h(mvu.老周) 時，會走到 ['mvu','老周','好感']。公式表有錯（繞回自己、算太多次）時不能用。
+       */
+      function readPaths(tree, table, visit, bound = new Map()) {
+        const resolve = node => {
+          const parts = staticPath(node)
+          if (!parts || !bound.has(parts[0])) return parts
+          const base = bound.get(parts[0])
+          return base && [...base, ...parts.slice(1)]
+        }
+        walkFormula(tree, node => {
+          const parts = resolve(node)
+          if (parts) visit(parts)
+          if (node.t !== 'call' || !node.shared || !table.has(node.fn)) return
+          const { params, tree: body } = table.get(node.fn)
+          const whole = arg => arg && (arg.t === 'name' || (arg.t === 'path' && arg.segs.every(seg => seg.k === 'key')))
+          readPaths(body, table, visit, new Map(params.map((param, index) => [param, whole(node.args[index]) ? resolve(node.args[index]) : null])))
+        })
+      }
+
+      /**
+       * 繞回自己、算太多次：[{ name, message }]。次數照寫法數：1 加上裡面每個呼叫的次數，每個公式只算一次，不展開。
+       * 沒有這個上限的話，公式互相叫幾層就會爆量，而求值中途停不下來。
+       */
+      function costProblems(table) {
+        const problems = []
+        const cost = new Map() // 名字 → 次數；'doing' 是正在算
+        const visit = (name, trail) => {
+          if (cost.get(name) === 'doing') {
+            problems.push({ name, message: '共用公式繞回自己：' + [...trail.slice(trail.indexOf(name)), name].join(' → ') })
+            return 0
+          }
+          if (cost.has(name)) return cost.get(name)
+          if (trail.length > FIXED_LIMITS.formulaCalls) return 1 // 最上面那個一定超過了，不再往下（幾千層會爆掉呼叫堆疊）
+          cost.set(name, 'doing')
+          let total = 1
+          for (const { fn } of sharedCalls(table.get(name).tree)) if (table.has(fn)) total += visit(fn, [...trail, name])
+          if (total > FIXED_LIMITS.formulaCalls) {
+            problems.push({ name, message: '「' + name + '()」連同它叫到的公式，一次要算超過 ' + FIXED_LIMITS.formulaCalls + ' 次，請拆小' })
+            total = 0 // 只在超過的那個公式報，不讓叫它的公式也跟著報
+          }
+          cost.set(name, total)
+          return total
+        }
+        for (const name of table.keys()) visit(name, [])
+        return problems
+      }
+
+      return { parseSignature, sharedCalls, callProblem, withCalled, readPaths, costProblems }
+    })()
+    // ---- lib/core/pick.js ----
+    const __m_lib_core_pick = (() => {
+      // 抽選（聲明規格.md §5.2 pick）的純邏輯：從候選裡照權重抽，以及候選在紀錄裡的短名稱。
+
+      /** const 的表怎麼抽：weights（值全是數字，數字就是權重）、keys（抽鍵名）、mixed（數字和別的混用，載入時就報錯）。 */
+      function tableKind(table) {
+        const values = Object.values(table)
+        const numbers = values.filter(value => typeof value === 'number').length
+        return !numbers ? 'keys' : numbers === values.length ? 'weights' : 'mixed'
+      }
+
+      /**
+       * 照權重抽。weights 都要大於 0；rng() 回傳 [0, 1)。回傳抽到的位置（從 0 起算），順序就是抽到的順序。
+       * - allowRepeat 是 false 時抽過的拿掉；不夠抽就有幾個抽幾個。
+       * - first：第一個指定抽到第幾個（試跑用），其餘照常隨機。
+       */
+      function drawIndexes({ weights, count, allowRepeat = false, rng, first = null }) {
+        const left = weights.map((weight, index) => ({ weight, index }))
+        const out = []
+        while (out.length < count && left.length) {
+          let at
+          if (first !== null && !out.length) at = first
+          else {
+            // 先除以剩下最大的，加總才不會超出數字範圍
+            const top = left.reduce((max, item) => Math.max(max, item.weight), 0)
+            const total = left.reduce((sum, item) => sum + item.weight / top, 0)
+            let point = rng() * total
+            at = left.findIndex(item => (point -= item.weight / top) < 0)
+            if (at < 0) at = left.length - 1 // 小數加總的誤差
+          }
+          out.push(left[at].index)
+          if (!allowRepeat) left.splice(at, 1)
+        }
+        return out
+      }
+
+      const NAME_KEYS = ['名稱', '名字', '姓名', '名', 'name', 'title', 'id']
+      const NAME_MAX = 30
+
+      /** 候選在紀錄裡的短名稱：物件的鍵名、內容裡的名稱欄位，都沒有就取內容開頭。 */
+      function candidateName(value, key = null) {
+        const cut = text => (text.length > NAME_MAX ? text.slice(0, NAME_MAX) + '…' : text)
+        if (value === null || typeof value !== 'object') return cut(String(value))
+        if (typeof key === 'string') return cut(key)
+        if (!Array.isArray(value)) {
+          const field = NAME_KEYS.find(name => Object.prototype.hasOwnProperty.call(value, name) && ['string', 'number'].includes(typeof value[name]) && value[name] !== '')
+          if (field) return cut(String(value[field]))
+        }
+        return cut(JSON.stringify(value))
+      }
+
+      return { tableKind, drawIndexes, candidateName }
+    })()
     // ---- lib/core/dice.js ----
     const __m_lib_core_dice = (() => {
       // 骰式（聲明規格.md §5.2 roll）：先代入 @{…}，再當骰式解析。
@@ -5559,13 +5880,15 @@ window.__ModuleLoader__.load({
       const { resolveOwnership, covers, ownerOf } = __m_lib_core_owner
       const { parseYaml } = __m_lib_core_yaml
       const { parseRangeKey } = __m_lib_core_ranges
+      const { parseSignature, sharedCalls, callProblem, withCalled, readPaths, costProblems } = __m_lib_core_formulas
+      const { tableKind } = __m_lib_core_pick
       const { CHECK_FIELDS, bandProblems, parseCrit, naturalOfTemplate } = __m_lib_core_check
 
       const FORMAT = 'dsh-prejudge'
       const SUPPORTED_VERSION = 1
 
       const ID_PATTERN = /^[\p{L}\p{N}_]+$/u
-      const TOP_KEYS = ['format', 'version', 'const', 'materials', 'stages', 'outline', 'polish', 'frontstage', 'allowSections', 'sectionPlacement', 'texts', 'volumes', 'settle']
+      const TOP_KEYS = ['format', 'version', 'const', 'formulas', 'materials', 'stages', 'outline', 'polish', 'frontstage', 'allowSections', 'sectionPlacement', 'texts', 'volumes', 'settle']
       const SOURCES = {
         input: { params: {} },
         story: { params: { turns: 'number' } },
@@ -5602,6 +5925,7 @@ window.__ModuleLoader__.load({
         check: { req: ['check', 'dice', 'dc'], opt: ['under', 'bands', 'crit', 'secret'] },
         table: { req: ['table', 'from', 'key'], opt: ['default'] },
         collect: { req: ['collect', 'from', 'as'], opt: ['where', 'max'] },
+        pick: { req: ['pick', 'from'], opt: ['count', 'as', 'where', 'weight', 'allowRepeat', 'secret'] },
         if: { req: ['if', 'then'], opt: ['else'] },
         switch: { req: ['switch', 'cases'], opt: ['default'] },
         repeat: { req: ['repeat', 'do'], opt: ['as'] },
@@ -5613,7 +5937,7 @@ window.__ModuleLoader__.load({
         event: { req: ['event'], opt: ['need', 'tone', 'group'] },
         change: { req: ['change'], opt: ['set', 'add', 'push', 'put', 'value', 'remove', 'clamp'] },
       }
-      const RESULT_STEPS = ['let', 'flag', 'roll', 'check', 'table', 'collect']
+      const RESULT_STEPS = ['let', 'flag', 'roll', 'check', 'table', 'collect', 'pick']
       const CHANGE_OPS = ['set', 'add', 'push', 'put', 'remove']
 
       function isObject(value) {
@@ -5639,7 +5963,8 @@ window.__ModuleLoader__.load({
         const autoOwned = []
         const changeTargets = [] // 固定的 change 目標（含動態目標的固定開頭），試算時核對存不存在
         let ownership = { program: [], except: [], shared: [] }
-        const result = () => ({ ok: errors.length === 0, errors, warnings, notices, compiled, declaration: raw, ownership })
+        const formulaTable = new Map() // 共用公式（formulas.js）
+        const result = () => ({ ok: errors.length === 0, errors, warnings, notices, compiled, formulas: formulaTable, declaration: raw, ownership })
 
         if (!isObject(raw)) { error('', '聲明必須是物件'); return result() }
 
@@ -5702,7 +6027,7 @@ window.__ModuleLoader__.load({
           if (shape) error(path, shape)
           const parts = templateParts(compiledField)
           if (parts.usesIndex && !ctx.allowIndex) error(path, '@[\\d] 只能用在 options 的 key／value 和 each.key')
-          if (parts.materials.length && !ctx.allowMaterial) error(path, '這個欄位不能嵌入材料（@[材料:…] 只能用在文字欄位）')
+          if (parts.materials.length && !ctx.allowMaterial) error(path, '這個欄位不能嵌入材料（@[材料:…] 只能用在 note、[裁定] 世界書條目、大綱模板、潤飾指引）')
           for (const name of parts.locals) {
             if (!isLocalName(name)) error(path, '@each 的名字「' + name + '」只能用中文、英文、數字和底線')
             if (RESERVED_ROOTS.includes(name)) error(path, '@each 的名字「' + name + '」和保留根名重複')
@@ -5710,6 +6035,32 @@ window.__ModuleLoader__.load({
           compiled.set(path, compiledField)
           fieldRecords.push({ path, parts, ctx })
           return { path, compiled: compiledField, parts }
+        }
+
+        // ---- 共用公式：先編成表；裡面讀到的名字要等階段都認得了才核對 ----
+        const formulaRecords = []
+        let formulasSound = true // 沒有繞回自己、沒有算太多次，才能照呼叫一層層走進去
+        if (has(raw, 'formulas')) {
+          if (!isObject(raw.formulas)) error('formulas', 'formulas 必須是物件，例如 { "傷害(攻, 防)": "@{max(攻 - 防, 1)}" }')
+          else {
+            for (const [key, value] of Object.entries(raw.formulas)) {
+              const path = join('formulas', key)
+              const { name, params, problem } = parseSignature(key)
+              if (problem) { error(path, problem); continue }
+              if (formulaTable.has(name)) { error(path, '共用公式「' + name + '」定義了兩次；參數個數不同也不能同名'); continue }
+              const record = field(path, value, 'any')
+              if (record && record.compiled.kind === 'single') {
+                formulaRecords.push({ path, params, record })
+                formulaTable.set(name, { name, params, tree: record.compiled.formula, key })
+                continue
+              }
+              if (record) error(path, '共用公式的右邊只能是單獨一個 @{…}')
+              formulaTable.set(name, { name, params, tree: { t: 'lit', v: null }, key }) // 叫它的地方不用再報一次
+            }
+            const problems = costProblems(formulaTable)
+            formulasSound = !problems.length
+            for (const { name, message } of problems) error(join('formulas', formulaTable.get(name).key), message)
+          }
         }
 
         // ---- 材料 ----
@@ -5732,6 +6083,12 @@ window.__ModuleLoader__.load({
             if (has(material, 'label') && typeof material.label !== 'string') error(join(path, 'label'), 'label 要是文字')
             if (has(material, 'priority') && typeof material.priority !== 'number') error(join(path, 'priority'), 'priority 要是數字')
             const mark = record => { if (record) info.records.push(record) }
+            // 不加 @ 的方括號裡的公式：舊寫法仍會計算，只核對名字存不存在和 const 用量，其他檢查不做（舊卡原本能跑）
+            const markPlain = (at, trees) => {
+              const record = { path: at, plain: true, parts: { formulas: trees, formulaLocals: trees.map(() => []), materials: [], usesIndex: false, locals: [] } }
+              fieldRecords.push(record)
+              info.records.push(record)
+            }
             if (has(material, 'max')) mark(field(join(path, 'max'), material.max, 'number', { material: name }))
             switch (material.from) {
               case 'story':
@@ -5749,7 +6106,7 @@ window.__ModuleLoader__.load({
                 }
                 break
               case 'mvu':
-                if (has(material, 'paths')) checkMvuPaths(join(path, 'paths'), material.paths, { error, warn, field, mark, name, env })
+                if (has(material, 'paths')) checkMvuPaths(join(path, 'paths'), material.paths, { error, warn, field, mark, markPlain, name, formulas: formulaTable })
                 break
               case 'card':
                 if (has(material, 'fields') && (!Array.isArray(material.fields) || !material.fields.every(item => CARD_FIELDS.includes(item)))) {
@@ -5855,6 +6212,8 @@ window.__ModuleLoader__.load({
             if (!wholeOk || node !== formula) error(path, '「' + name + '」是檢定結果，不能整個拿來算、當條件或放進文字；總和寫 ' + name + '.total，有沒有過寫 ' + name + '.ok')
           })
         }
+        // 名字其實是共用公式：忘了寫 ()
+        const forgotCall = name => (formulaTable.has(name) ? '「' + name + '」是共用公式，要寫成 ' + formulaTable.get(name).key.trim() : null)
         function checkFormulaNames(path, formula, allowed, scoped = []) {
           const locals = new Set(allowed.locals || [])
           for (const name of formulaRoots(formula)) {
@@ -5864,11 +6223,16 @@ window.__ModuleLoader__.load({
               continue
             }
             if (name === 'events' && allowed.events) continue
+            if (allowed.shared) {
+              error(path, stageResults.has(name) ? '共用公式裡讀不到階段結果「' + name + '」，要用就當參數傳進來' : forgotCall(name) || '共用公式裡沒有「' + name + '」這個名字；步驟算出的名字、迴圈的名字、events 要當參數傳進來')
+              continue
+            }
             if (stageResults.has(name)) {
               const target = stageResults.get(name)
               if (target.index >= allowed.beforeStage) error(path, '「' + name + '」是後面（或同一個）階段，這裡還讀不到')
               continue
             }
+            if (forgotCall(name)) { error(path, forgotCall(name)); continue }
             if (allowed.freeLocals) { allowed.freeLocals.add(name); continue }
             error(path, '沒有「' + name + '」這個名字（不是保留根名、前面的階段或局部名字）')
           }
@@ -5890,6 +6254,7 @@ window.__ModuleLoader__.load({
             }
             if (node.t === 'call' && (node.fn === 'why' || node.fn === 'usedDefault')) {
               const parts = staticPath(node.args[0])
+              if (allowed.shared && parts[0] !== 'prev') { error(path, '共用公式裡不能用本輪的 ' + node.fn + '()，把它的結果當參數傳進來'); return }
               const [root, judgment] = parts[0] === 'prev' ? parts.slice(1) : parts
               const target = stageResults.get(root)
               if (!target || target.type !== 'fuzzy') error(path, node.fn + '() 的參數要是模糊階段的判斷')
@@ -5909,11 +6274,21 @@ window.__ModuleLoader__.load({
           })
         }
 
+        for (const { path, params, record } of formulaRecords) {
+          for (const param of params) if (stageResults.has(param)) error(path, '參數名「' + param + '」和階段 ID 重複')
+          checkRoots(path, record.parts, { shared: true, locals: params, beforeStage: Infinity })
+        }
+
         // 材料的名字核對：先找出材料公式裡的自由名字（只能由 each 的局部名字提供）。
         for (const [name, info] of materialInfo) {
           info.freeRoots = new Set()
+          info.plainRoots = new Set() // 出現在不加 @ 的方括號裡的：只警告（1.x 的舊卡可能根本不會算到那裡）
           info.stageDeps = new Set()
           for (const record of info.records) {
+            if (record.plain) {
+              for (const root of record.parts.formulas.flatMap(formula => [...formulaRoots(formula)])) if (!RESERVED_ROOTS.includes(root) && !stageResults.has(root)) info.plainRoots.add(root)
+              continue // 讀到還沒跑的階段不擋：1.4.0 沒檢查過，舊卡可能根本不會算到那裡
+            }
             checkRoots(record.path, record.parts, { beforeStage: Infinity, freeLocals: info.freeRoots, locals: record.parts.locals })
             for (const formula of record.parts.formulas) for (const root of formulaRoots(formula)) if (stageResults.has(root)) info.stageDeps.add(root)
           }
@@ -5932,17 +6307,26 @@ window.__ModuleLoader__.load({
         // 材料的相依（含嵌入的）：用在第 k 個階段時，依賴的階段必須在 k 之前；自由名字必須由 each 提供。
         function materialDeps(name, seen = new Set()) {
           const info = materialInfo.get(name)
-          const out = { stages: new Set(), free: new Set() }
+          const out = { stages: new Set(), free: new Set(), plain: new Set() }
           if (!info || seen.has(name)) return out
           seen.add(name)
           for (const stage of info.stageDeps || []) out.stages.add(stage)
           for (const free of info.freeRoots || []) out.free.add(free)
+          for (const name of info.plainRoots || []) out.plain.add(name)
           for (const embedded of info.embeds) {
             const child = materialDeps(embedded, seen)
             for (const stage of child.stages) out.stages.add(stage)
             for (const free of child.free) out.free.add(free)
+            for (const plain of child.plain) out.plain.add(plain)
           }
           return out
+        }
+        // 名字出現在不加 @ 的方括號裡（mvu.隊[阿青]）：多半是想寫固定的鍵。算到時那一輪會出錯；2.0 再改成載入錯誤
+        function warnPlain(at, name, deps, known) {
+          for (const free of deps.plain) {
+            if (known.includes(free) || deps.free.has(free)) continue
+            warn(at, '材料「' + name + "」的路徑方括號裡有「" + free + "」，這裡沒有這個名字，讀到這條路徑的那一輪會改成自然續寫；是固定的鍵就寫 ['" + free + "'] 或 ." + free)
+          }
         }
         function checkMaterialUse(path, names, { beforeStage = Infinity, locals = [], forFrontstage = false } = {}) {
           if (!Array.isArray(names) || !names.every(item => typeof item === 'string')) { error(path, '要寫材料名字清單'); return }
@@ -5959,6 +6343,7 @@ window.__ModuleLoader__.load({
             for (const free of deps.free) {
               if (!locals.includes(free)) error(at, '材料「' + name + '」用到「' + free + '」，這裡沒有這個名字（只有 each 的局部名字能這樣用）')
             }
+            warnPlain(at, name, deps, locals)
             if (forFrontstage && !FRONTSTAGE_SOURCES.includes(materialInfo.get(name).from)) {
               error(at, '參考資料不能放 ' + materialInfo.get(name).from + ' 材料（能放：' + FRONTSTAGE_SOURCES.join('、') + '）')
             }
@@ -6222,6 +6607,25 @@ window.__ModuleLoader__.load({
                 if (name(step.collect, 'collect')) defined.add(step.collect)
                 break
               }
+              case 'pick': {
+                const source = has(step, 'from') ? checkPickFrom(join(path, 'from'), step, ctx) : null
+                const local = has(step, 'as') && name(step.as, 'as') ? [step.as] : []
+                for (const key of ['where', 'weight']) {
+                  if (!has(step, key)) continue
+                  if (!has(step, 'as')) error(path, 'pick 寫了 ' + key + ' 就要寫 as，才讀得到每一項')
+                  use(join(path, key), step[key], key === 'where' ? 'bool' : 'number', { ...ctx, locals: [...ctx.locals, ...local] })
+                }
+                if (source === 'weights' && has(step, 'weight')) error(join(path, 'weight'), '「' + step.from + '」的值已經是權重，不能再寫 weight')
+                if (has(step, 'count')) {
+                  use(join(path, 'count'), step.count, 'number', ctx)
+                  if (typeof step.count === 'number' && !(Number.isInteger(step.count) && step.count >= 0)) error(join(path, 'count'), 'count 要是 0 以上的整數')
+                  else if (typeof step.count === 'number' && step.count > limits.collect) warn(join(path, 'count'), 'count ' + step.count + ' 超過目前的上限 ' + limits.collect + '，執行時取 ' + limits.collect)
+                }
+                for (const key of ['allowRepeat', 'secret']) if (has(step, key) && typeof step[key] !== 'boolean') error(join(path, key), key + ' 要寫 true 或 false')
+                if (step.allowRepeat === true && !has(step, 'count')) error(join(path, 'allowRepeat'), 'allowRepeat 要和 count 一起用')
+                if (name(step.pick, 'pick')) defined.add(step.pick)
+                break
+              }
               case 'if':
                 use(join(path, 'if'), step.if, 'bool', ctx)
                 walk(step.then, join(path, 'then'), { ...ctx, depth: ctx.depth + 1 })
@@ -6291,6 +6695,41 @@ window.__ModuleLoader__.load({
               }
             }
           }
+          /** pick 的 from：const 的名字，或單獨一個 @{…}。回傳 const 的表怎麼抽（weights／keys），其他是 null。 */
+          function checkPickFrom(path, step, ctx) {
+            const { from } = step
+            if (typeof from !== 'string') { error(path, 'from 要寫 const 裡的名字，或單獨一個 @{…}；直接寫的清單、物件請放進 const'); return null }
+            const known = value => value !== null && typeof value === 'object'
+            if (!from.includes('@')) {
+              const source = isObject(constants) && has(constants, from) ? constants[from] : undefined
+              if (!known(source)) { error(path, source === undefined ? 'const 裡沒有「' + from + '」；變量和前面的結果要寫 @{…}' : 'const 的「' + from + '」不是清單或表，不能抽'); return null }
+              if (!Object.keys(source).length) warn(path, '「' + from + '」是空的，永遠抽不到')
+              if (Array.isArray(source)) return null
+              const kind = tableKind(source)
+              if (kind === 'mixed') error(path, '「' + from + '」有的值是數字、有的不是；當權重表用時每個值都要是數字')
+              if (kind === 'weights') {
+                const wrong = Object.keys(source).filter(key => !(source[key] >= 0))
+                if (wrong.length) error(path, '「' + from + '」的權重不能是負數：' + wrong.join('、'))
+                else if (!Object.values(source).some(value => value > 0)) warn(path, '「' + from + '」的權重都是 0，永遠抽不到')
+              }
+              return kind
+            }
+            const record = use(path, from, 'any', ctx)
+            if (!record) return null
+            if (record.compiled.kind !== 'single') { error(path, 'from 要寫 const 裡的名字，或單獨一個 @{…}'); return null }
+            // 寫死的 const 路徑指到權重表：最上層的算錯；更裡面的沒有名字可寫，只警告
+            const node = record.compiled.formula
+            const segments = node.t === 'path' && node.base.t === 'name' && node.base.name === 'const' ? fixedSegments(node) : []
+            if (!segments.length) return null
+            const table = segments.reduce((value, key) => (value !== null && typeof value === 'object' && has(value, key) ? value[key] : null), constants)
+            const weights = value => isObject(value) && Object.keys(value).length > 0 && tableKind(value) === 'weights'
+            // 最後一段是變量（const.季節[mvu.季]）：裡面每一張都是權重表才警告
+            const inner = segments.length === node.segs.length - 1 && node.segs[segments.length].k === 'index' && isObject(table) && Object.keys(table).length > 0 && Object.values(table).every(weights)
+            if (!inner && (segments.length !== node.segs.length || !weights(table))) return null
+            if (!inner && segments.length === 1) error(path, '這樣會抽到數字，不是名字；權重表請直接寫 "from": "' + segments[0] + '"')
+            else warn(path, '這樣會抽到數字，不是名字；要照權重抽，from 寫 @{keys(這張表)}，再用 weight 讀每個名字的數字')
+            return null
+          }
           function checkEnumField(path, value, allowed, ctx) {
             if (typeof value === 'string' && !value.includes('@')) {
               if (!allowed.includes(value)) error(path, '只能是 ' + allowed.join('、'))
@@ -6306,6 +6745,7 @@ window.__ModuleLoader__.load({
               try { tree = parseFormula(target) } catch (caught) { error(path, caught.message); return }
               const parts = staticPath(tree)
               if (!parts || (tree.t !== 'name' && tree.t !== 'path')) { error(path, 'change 的目標要是路徑；鍵名有空格或符號時寫成 mvu.背包[\'舊 鑰匙\'].數量'); return }
+              if (sharedCalls(tree).length) error(path, '不加 @ 的路徑照字面，不能叫共用公式；要計算請寫 [@{…}]')
               if (parts[0] !== 'mvu') error(path, parts[0] === 'mvuStart' ? 'mvuStart 是唯讀的，change 不能寫' : 'change 的目標一律從 mvu 開始')
               if (tree.t === 'path' && tree.segs.some(seg => seg.k === 'all' || seg.k === 'keys' || seg.k === 'deep')) error(path, 'change 的目標不能有 [*]、$*、**（一次只改一個位置）')
               else if (parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); changeTargets.push({ path, tree }) }
@@ -6321,9 +6761,13 @@ window.__ModuleLoader__.load({
             let parts = null
             let tree = null
             try { tree = parseFormula(prefix); parts = staticPath(tree) } catch (ignored) {}
-            if (parts && parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); changeTargets.push({ path, tree }) }
+            // 固定部分寫錯只警告：1.2.0 以前收下過，改到那一步的那一輪才會出錯（2.0 再改成載入錯誤）
+            const wrong = message => { warn(path, message + '；改到這裡的那一輪會改成自然續寫'); ownTarget(path, []) }
+            if (tree && sharedCalls(tree).some(node => formulaTable.has(node.fn))) error(path, '不加 @ 的路徑照字面，不能叫共用公式；要計算請寫 [@{…}]')
+            else if (tree && sharedCalls(tree).length) wrong('change 的目標裡沒有 ' + sharedCalls(tree)[0].fn + '() 這個函數')
+            else if (parts && parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); changeTargets.push({ path, tree }) }
             else if (!prefix.trim()) ownTarget(path, [])
-            else if (!parts || parts[0] !== 'mvuStart') error(path, parts && tree.t !== 'bin' && (tree.t === 'name' || tree.t === 'path') ? 'change 的目標一律從 mvu 開始' : 'change 的目標「' + prefix.trim() + '」不是路徑；鍵名有空格或符號時寫成 mvu.背包[\'舊 鑰匙\'].數量')
+            else if (!parts || parts[0] !== 'mvuStart') wrong(parts && tree.t !== 'bin' && (tree.t === 'name' || tree.t === 'path') ? 'change 的目標一律從 mvu 開始' : 'change 的目標「' + prefix.trim() + '」不是路徑；鍵名有空格或符號時寫成 mvu.背包[\'舊 鑰匙\'].數量')
           }
           // 歸屬取到清單那一層為止。[2] 是鍵還是清單位置要看初始變量；看不到時當成清單位置，停在上一層
           function ownedSegments(tree) {
@@ -6344,6 +6788,12 @@ window.__ModuleLoader__.load({
         }
 
         // ---- 大綱、潤飾、參考資料、分卷 ----
+        // 這些公式讀到的固定路徑，連叫到的共用公式一起看
+        const pathsIn = formulas => {
+          const out = []
+          if (formulasSound) for (const formula of formulas) readPaths(formula, formulaTable, parts => out.push(parts))
+          return out
+        }
         const afterAll = { beforeStage: Infinity }
         if (has(raw, 'outline')) {
           if (!isObject(raw.outline)) error('outline', 'outline 必須是物件')
@@ -6353,12 +6803,8 @@ window.__ModuleLoader__.load({
               const record = field('outline.template', raw.outline.template, 'text', { allowMaterial: true })
               if (record) {
                 checkRoots('outline.template', record.parts, { ...afterAll, events: true, locals: record.parts.locals })
-                checkEmbeds('outline.template', record.parts.materials)
-                const mentionsInput = record.parts.formulas.some(formula => {
-                  let found = false
-                  walkFormula(formula, node => { const parts = staticPath(node); if (parts && parts[0] === 'sys' && parts[1] === 'input') found = true })
-                  return found
-                })
+                checkEmbeds('outline.template', record.parts.materials, ['events'])
+                const mentionsInput = !formulasSound || pathsIn(record.parts.formulas).some(parts => parts[0] === 'sys' && parts[1] === 'input')
                 if (!mentionsInput) warn('outline.template', '自訂大綱模板沒有引用 sys.input：有大綱時寫作請求不另放玩家輸入，寫作模型會不知道玩家做了什麼')
               }
             }
@@ -6401,11 +6847,13 @@ window.__ModuleLoader__.load({
           }
         }
 
-        function checkEmbeds(path, names) {
+        // provided：這個位置本來就有的名字（大綱模板的 events）
+        function checkEmbeds(path, names, provided = []) {
           for (const name of names) {
             if (!materialInfo.has(name)) { error(path, '嵌入了不存在的材料「' + name + '」'); continue }
             const deps = materialDeps(name)
-            for (const free of deps.free) error(path, '材料「' + name + '」用到「' + free + '」，這裡沒有這個名字')
+            for (const free of deps.free) if (!provided.includes(free)) error(path, '材料「' + name + '」用到「' + free + '」，這裡沒有這個名字')
+            warnPlain(path, name, deps, provided)
           }
         }
 
@@ -6414,17 +6862,46 @@ window.__ModuleLoader__.load({
           for (const [name, info] of materialInfo) {
             if (info.from !== 'note') continue
             for (const record of info.records) {
-              for (const formula of record.parts.formulas) {
-                walkFormula(formula, node => {
-                  const parts = staticPath(node)
-                  if (!parts || parts[0] !== 'mvu') return
-                  const joined = parts.slice(1).join('.')
-                  const hit = env.hiddenPaths.find(hidden => joined === hidden || joined.startsWith(hidden + '.'))
-                  if (hit) warn(record.path, 'note「' + name + '」引用了隱藏數值 ' + hit + '，若它會交給寫作模型，請自己避免寫出數字')
-                })
+              const read = pathsIn(record.parts.formulas).filter(parts => parts[0] === 'mvu').map(parts => parts.slice(1).join('.'))
+              for (const joined of new Set(read)) {
+                const hit = env.hiddenPaths.find(hidden => joined === hidden || joined.startsWith(hidden + '.'))
+                if (hit) warn(record.path, 'note「' + name + '」引用了隱藏數值 ' + hit + '，若它會交給寫作模型，請自己避免寫出數字')
               }
             }
           }
+        }
+
+        // ---- 叫共用公式的地方：公式存在、參數個數、沒有整個階段當參數 ----
+        for (const { path, parts, plain } of fieldRecords) {
+          if (plain) continue // checkMvuPaths 看過了
+          parts.formulas.forEach((formula, index) => {
+            const eachNames = parts.formulaLocals[index] || [] // @each 的名字可以和階段同名，指的是那一項
+            const wholeStage = arg => {
+              if (arg.t === 'cond') return wholeStage(arg.a) || wholeStage(arg.b)
+              if (arg.t === 'bin' && ['??', '||', '&&'].includes(arg.op)) return (arg.op !== '&&' && wholeStage(arg.a)) || wholeStage(arg.b)
+              const keys = arg.t === 'name' || (arg.t === 'path' && arg.segs.every(seg => seg.k === 'key')) ? staticPath(arg) : null
+              if (!keys || eachNames.includes(keys[0])) return null
+              return stageResults.has(keys[0] === 'prev' ? keys[1] : keys[0]) && keys.length === (keys[0] === 'prev' ? 2 : 1) ? keys.join('.') : null
+            }
+            for (const node of sharedCalls(formula)) {
+              const problem = callProblem(node, formulaTable)
+              if (problem) error(path, problem)
+              for (const stage of node.args.map(wholeStage)) if (stage) error(path, '整個階段「' + stage + '」不能當參數，請傳裡面的結果，例如 ' + node.fn + '(' + stage + '.名字)')
+            }
+          })
+        }
+        // 這段文字是設定（玩家也能改），不屬於這張卡，讀不到共用公式
+        const header = isObject(raw.texts) && isObject(raw.texts.judge) ? raw.texts.judge.questionsHeader : null
+        if (typeof header === 'string') {
+          const at = 'texts.judge.questionsHeader'
+          try {
+            const parts = templateParts(compileTemplate(header))
+            const calls = parts.formulas.flatMap(sharedCalls)
+            const unreadable = parts.formulas.some((formula, index) => [...formulaRoots(formula)].some(name => name !== 'sys' && !parts.formulaLocals[index].includes(name)))
+            if (calls.some(node => formulaTable.has(node.fn))) error(at, 'texts 的文字不能叫共用公式')
+            else if (calls.length) warn(at, '沒有 ' + calls[0].fn + '() 這個函數，會改用內建的標題')
+            else if (unreadable || parts.materials.length) warn(at, '題目區標題只讀得到 sys（例如 @{sys.count}），會改用內建的標題')
+          } catch (caught) { warn(at, caught.message + '；會改用內建的標題') }
         }
 
         // ---- settle：路徑歸屬（規格 §1.6）----
@@ -6512,9 +6989,15 @@ window.__ModuleLoader__.load({
           if (hits.length) warn('', '世界書「' + entry.title + '」寫了 ' + hits.join('、') + ' 的更新規則，但這些變量由程序的 change 管，書記改了也會被改回：請刪掉那幾條（要兩邊都能改就列進 settle.shared；只是寫明不要更新的可以不管）')
         }
 
-        // ---- 沒用到的 const（有錯誤時公式可能沒讀完，不查）----
-        if (!errors.length && isObject(constants)) {
-          const used = usedConstants({ formulas: fieldRecords.flatMap(record => record.parts.formulas), stages, materials, entries, partial: env.entriesPartial === true })
+        // ---- 沒用到的 const、共用公式（有錯誤時公式可能沒讀完，不查）----
+        const bookFormulas = errors.length ? null : judgeEntryFormulas({ materials, entries, partial: env.entriesPartial === true })
+        if (bookFormulas && formulaTable.size) {
+          const own = new Set(formulaRecords.map(item => item.record.parts))
+          const { names } = withCalled([...fieldRecords.filter(record => !own.has(record.parts)).flatMap(record => record.parts.formulas), ...bookFormulas], formulaTable)
+          for (const { name, key } of formulaTable.values()) if (!names.has(name)) warn(join('formulas', key), '沒有任何地方用到「' + name + '()」')
+        }
+        if (bookFormulas && isObject(constants)) {
+          const used = usedConstants({ formulas: [...fieldRecords.flatMap(record => record.parts.formulas), ...bookFormulas], stages })
           if (used) for (const name of Object.keys(constants)) if (!used.has(name)) warn('const.' + name, '沒有任何地方用到「' + name + '」')
         }
 
@@ -6625,8 +7108,8 @@ window.__ModuleLoader__.load({
         return new RegExp(forms.join('|'), 'u').test(text)
       }
 
-      /** 用到的 const 名字；有地方看不出用了哪個（const[…]、[裁定] 條目讀不到）就回傳 null，不查。 */
-      function usedConstants({ formulas, stages, materials, entries, partial }) {
+      /** 用到的 const 名字；有地方看不出用了哪個（const[…]）就回傳 null，不查。 */
+      function usedConstants({ formulas, stages }) {
         const used = new Set()
         let unknown = false
         const read = formula => walkFormula(formula, node => {
@@ -6651,14 +7134,19 @@ window.__ModuleLoader__.load({
         const walk = steps => {
           for (const step of Array.isArray(steps) ? steps : []) {
             if (!isObject(step)) continue
-            if (has(step, 'table') && typeof step.from === 'string') used.add(step.from)
+            if ((has(step, 'table') || has(step, 'pick')) && typeof step.from === 'string') used.add(step.from)
             if (has(step, 'check') && typeof step.bands === 'string') used.add(step.bands)
             for (const key of ['then', 'else', 'do', 'default']) walk(step[key])
             if (isObject(step.cases)) Object.values(step.cases).forEach(walk)
           }
         }
         for (const stage of stages) if (isObject(stage)) walk(stage.steps)
-        // [裁定] 世界書條目裡也能寫 @{const.…}
+        return unknown ? null : used
+      }
+
+      /** [裁定] 世界書條目裡的公式（也能寫 @{const.…}、叫共用公式）；有條目看不到或寫錯就回傳 null。 */
+      function judgeEntryFormulas({ materials, entries, partial }) {
+        const out = []
         const books = Object.values(isObject(materials) ? materials : {}).filter(item => isObject(item) && item.from === 'worldbook')
         if (books.length && !entries) return null
         // 遊戲中只看得到卡內世界書：照關鍵詞或動態標題找的材料，可能用到外掛世界書的條目
@@ -6668,10 +7156,10 @@ window.__ModuleLoader__.load({
           if (books.some(item => Array.isArray(item.titles) && item.titles.some(title => typeof title === 'string' && !title.includes('@') && !titles.has(title)))) return null
           for (const entry of entries) {
             if (!entry.title.startsWith('[裁定]')) continue
-            try { templateParts(compileTemplate(entry.content)).formulas.forEach(scan) } catch (ignored) { return null }
+            try { out.push(...templateParts(compileTemplate(entry.content)).formulas) } catch (ignored) { return null }
           }
         }
-        return unknown ? null : used
+        return out
       }
 
       /** 路徑節點根名之後寫死的片段：.鍵、['鍵']、[0]；遇到要計算的部分就停。 */
@@ -6718,7 +7206,57 @@ window.__ModuleLoader__.load({
         })
       }
 
-      function checkMvuPaths(path, paths, { error, field, mark, name }) {
+      /**
+       * 不加 @ 的方括號裡要計算的公式（規格 §3.5「不加 @ 就照字面」）：mvu.隊[阿青]、mvu.a[const.k]。
+       * 固定寫法 [0]、['名字']、[*] 不算；沒有 @ 的路徑直接看解析好的樹。
+       */
+      function plainIndexes(tree) {
+        return tree.t === 'path' ? tree.segs.filter(seg => seg.k === 'index' && seg.expr.t !== 'lit').map(seg => seg.expr) : []
+      }
+
+      /** 有 @ 的路徑：自己掃方括號。引號裡的 [ ] 是鍵名；引號外夾了 @ 的括號（[@{n}]、[第@{n}章]）不算。
+       * 括號開到一半遇到 @if、@each 的分界就不再往下看：各分支接起來不是真的文字，寧可少提醒也不誤報。 */
+      function plainBrackets(nodes) {
+        const HOLE = '\u0000'
+        const EDGE = '\u0001'
+        const flat = list => (list || []).map(node => {
+          if (node.type === 'text') return node.value
+          if (node.type === 'nl') return '\n'
+          if (node.type === 'if') return EDGE + [...node.branches.map(branch => flat(branch.body)), flat(node.otherwise)].join(EDGE) + EDGE
+          if (node.type === 'each') return EDGE + flat(node.body) + EDGE
+          return HOLE
+        }).join('')
+        const text = flat(nodes)
+        const out = []
+        let depth = 0
+        let start = 0
+        let quoted = false
+        let mixed = false
+        for (let index = 0; index < text.length; index++) {
+          const char = text[index]
+          if (char === EDGE) {
+            if (depth) return out
+          } else if (quoted) {
+            if (char === '\\') index++
+            else if (char === "'") quoted = false
+          } else if (char === '[') {
+            if (!depth++) { start = index + 1; mixed = false }
+          } else if (!depth) continue
+          else if (char === "'") quoted = true
+          else if (char === HOLE) mixed = true
+          else if (char === ']' && !--depth && !mixed) {
+            const inner = text.slice(start, index)
+            if (inner.trim() === '*') continue
+            try {
+              const tree = parseFormula(inner)
+              if (tree.t !== 'lit') out.push(tree)
+            } catch (ignored) {}
+          }
+        }
+        return out
+      }
+
+      function checkMvuPaths(path, paths, { error, warn, field, mark, markPlain, name, formulas }) {
         if (typeof paths === 'string') {
           mark(field(path, paths, 'list', { material: name }))
           return
@@ -6727,12 +7265,27 @@ window.__ModuleLoader__.load({
         paths.forEach((text, index) => {
           const at = join(path, index)
           if (typeof text !== 'string') { error(at, '路徑要是文字'); return }
-          if (text.includes('@')) { mark(field(at, text, 'text', { material: name })); return }
+          const plain = trees => {
+            if (!trees.length) return
+            // 這張卡自己的共用公式才報錯；其他沒有的函數名，舊版收下過（有 @ 的路徑），只警告
+            const calls = trees.flatMap(sharedCalls)
+            if (calls.some(node => formulas.has(node.fn)) || (calls.length && !text.includes('@'))) { error(at, '不加 @ 的方括號照字面，不能叫共用公式；要計算請寫 [@{…}]'); return }
+            for (const node of calls) warn(at, '沒有 ' + node.fn + '() 這個函數，讀到這條路徑的那一輪會改成自然續寫')
+            warn(at, '方括號裡沒有加 @：固定的鍵請寫 [\'名字\'] 或 .名字，要計算請寫 [@{…}]')
+            markPlain(at, trees)
+          }
+          if (text.includes('@')) {
+            const record = field(at, text, 'text', { material: name })
+            mark(record)
+            if (record) plain(plainBrackets(record.compiled.nodes))
+            return
+          }
           try {
             const tree = parseFormula(text)
             const parts = staticPath(tree)
             if (!parts || (tree.t !== 'name' && tree.t !== 'path')) error(at, '要寫路徑，例如 mvu.阿青.好感')
             else if (parts[0] !== 'mvu') error(at, 'mvu 材料的路徑一律從 mvu 開始')
+            else plain(plainIndexes(tree))
           } catch (caught) {
             error(at, caught.message)
           }
@@ -6839,7 +7392,7 @@ window.__ModuleLoader__.load({
         return new PjError('PJ_RULE_LOAD_FAILED', '裁定聲明有錯：' + (first ? (first.path ? first.path + '：' : '') + first.message : ''), { detail: { errors: result.errors.slice(0, 20) } })
       }
 
-      return { FORMAT, SUPPORTED_VERSION, STEP_TYPES, loadDeclaration, cardEntries, programPathsIn, collectResultNames, activeJudgeEntries, readInitvar, declarationError }
+      return { FORMAT, SUPPORTED_VERSION, TOP_KEYS, SOURCES, COMMON_MATERIAL_KEYS, JUDGMENT_TYPES, JUDGMENT_KEYS, NEEDS, TONES, STEP_TYPES, loadDeclaration, cardEntries, programPathsIn, collectResultNames, activeJudgeEntries, readInitvar, declarationError }
     })()
     // ---- lib/core/json-locate.js ----
     const __m_lib_core_json_locate = (() => {
@@ -7016,7 +7569,7 @@ window.__ModuleLoader__.load({
       const { hashText } = __m_lib_core_hash
 
       /** 聲明裡屬於規則的最上層鍵。polish 另外處理：只有 enabled 以外的欄位是規則。 */
-      const RULE_KEYS = ['format', 'version', 'const', 'materials', 'stages', 'outline', 'frontstage', 'volumes', 'settle']
+      const RULE_KEYS = ['format', 'version', 'const', 'formulas', 'materials', 'stages', 'outline', 'frontstage', 'volumes', 'settle']
       /** polish 裡屬於規則的欄位（enabled 是設定）。 */
       const POLISH_RULE_KEYS = ['context', 'guide', 'max', 'runWhenEmpty']
 
@@ -7994,8 +8547,8 @@ window.__ModuleLoader__.load({
     // ---- lib/core/tryrun.js ----
     const __m_lib_core_tryrun = (() => {
       // 試跑與模板預覽的純邏輯（設計.md §10.2 第 3、4 點，介面.md §8.4.2、§8.4.3）。
-      // - diceSteps：從聲明找出所有擲骰步驟，試跑前就能指定結果；迴圈裡的步驟標 loop（指定的值套到每一次）。
-      //   檢定（check）標 target：natural 填天然骰點（faces 是面數）、total 填總和、auto 要代入後才知道。
+      // - diceSteps：從聲明找出所有擲骰、抽選步驟，試跑前就能指定結果；迴圈裡的步驟標 loop（指定的值套到每一次）。
+      //   檢定（check）標 target：natural 填天然骰點（faces 是面數）、total 填總和、auto 要代入後才知道。抽選（pick）的 target 是 pick：填第幾個候選，dice 是來源。
       // - pendingQuestion：手動作答時送到瀏覽器的題目（拿掉作用域這種送不過去的東西）。
       // - previewTargets：預覽下拉能選的東西：每份材料、每個 note、大綱模板、frontstage 的 normal 和 fallback。
       // - placeholderStage：還沒試跑過的階段，讀它的結果時顯示「‹路徑：試跑後才有›」。
@@ -8015,7 +8568,7 @@ window.__ModuleLoader__.load({
       }
 
       /**
-       * 聲明裡的擲骰步驟：[{ key, type, stage, at, dice, label, name, loop, target, faces }]。
+       * 聲明裡的擲骰、抽選步驟：[{ key, type, stage, at, dice, label, name, loop, target, faces }]。
        * key 是 程序執行時用的 階段id:步驟路徑（app/ruling.js 的 rngFor），at 例如 stages[1].steps[2]。
        */
       function diceSteps(declaration) {
@@ -8028,10 +8581,10 @@ window.__ModuleLoader__.load({
             steps.forEach((step, stepIndex) => {
               if (!isObject(step)) return
               const at = join(path, stepIndex)
-              const type = ['roll', 'check'].find(key => Object.prototype.hasOwnProperty.call(step, key))
+              const type = ['roll', 'check', 'pick'].find(key => Object.prototype.hasOwnProperty.call(step, key))
               if (type) {
                 const { natural, faces } = type === 'check' ? naturalOfTemplate(step.dice) : { natural: 'no', faces: null }
-                out.push({ key: stage.id + ':' + at, type, stage: stage.id, at, dice: typeof step.dice === 'number' ? String(step.dice) : String(step.dice ?? ''), label: typeof step.label === 'string' ? step.label : null, name: String(step[type]), loop, target: { yes: 'natural', no: 'total', unknown: 'auto' }[natural], faces })
+                out.push({ key: stage.id + ':' + at, type, stage: stage.id, at, dice: String((type === 'pick' ? step.from : step.dice) ?? ''), label: typeof step.label === 'string' ? step.label : null, name: String(step[type]), loop, target: type === 'pick' ? 'pick' : { yes: 'natural', no: 'total', unknown: 'auto' }[natural], faces })
               }
               const inLoop = loop || LOOP_KEYS.some(key => Object.prototype.hasOwnProperty.call(step, key))
               if (Array.isArray(step.then)) walk(step.then, join(at, 'then'), loop)
@@ -8370,8 +8923,8 @@ window.__ModuleLoader__.load({
               h('button', { type: 'button', className: 'pj-btn-link', 'aria-expanded': showDice, onClick: () => setShowDice(!showDice) }, (showDice ? '▾ ' : '▸ ') + t('tryrun.dice', { n: steps.length })),
               showDice ? steps.map(step => h('div', { key: step.key, className: 'pj-tryrun-dicerow' },
                 h('code', null, step.at), h('span', null, step.label ? step.label + ' · ' : '', step.name + ' ', h('code', null, step.dice)),
-                h('input', { className: 'pj-input pj-tryrun-num', type: 'number', inputMode: 'numeric', value: setup.dice[step.key] ?? '', min: step.target === 'natural' ? 1 : undefined, max: step.target === 'natural' ? step.faces : undefined, placeholder: t('tryrun.diceRandom'), 'aria-label': step.name, onChange: event => setSetup({ ...setup, dice: { ...setup.dice, [step.key]: event.target.value } }) }),
-                step.type === 'check' ? h('span', { className: 'pj-muted' }, t('tryrun.dice.' + step.target, { faces: step.faces })) : null,
+                h('input', { className: 'pj-input pj-tryrun-num', type: 'number', inputMode: 'numeric', value: setup.dice[step.key] ?? '', min: step.target === 'natural' || step.target === 'pick' ? 1 : undefined, max: step.target === 'natural' ? step.faces : undefined, placeholder: t('tryrun.diceRandom'), 'aria-label': step.name, onChange: event => setSetup({ ...setup, dice: { ...setup.dice, [step.key]: event.target.value } }) }),
+                step.type !== 'roll' ? h('span', { className: 'pj-muted' }, t('tryrun.dice.' + step.target, { faces: step.faces })) : null,
                 step.loop ? h('span', { className: 'pj-muted' }, t('tryrun.diceLoop')) : null)) : null) : null,
             h('p', { className: 'pj-muted' }, context ? (context.variablesTurn ? t('tryrun.state.turn', { turn: turnText(context.variablesFloor, context.variablesTurn) }) : t('tryrun.state.noTurn')) + ' · ' + t('tryrun.state.limits') : t('tryrun.state.loading')),
             h('div', { className: 'pj-actions pj-tryrun-actions' },
@@ -9087,6 +9640,11 @@ window.__ModuleLoader__.load({
        * 畫面重新掛上（例如從別的面板、別張卡切回來）和視窗回到前景時重查，已有的資料先照舊顯示。
        */
       const REFRESH_ON_SHOW = ['status']
+      /**
+       * 會跟著卡片變的查詢：平常靠 onCardChanged 推 pj-rev，畫面重新掛上時再重查一次，免得漏接。
+       * 視窗回到前景時不重查，免得打斷正在改的設定。
+       */
+      const REFRESH_ON_MOUNT = [...REFRESH_ON_SHOW, 'rule', 'settings', 'template']
       // 同一項 2 秒內不重查（同時掛上好幾個畫面時只查一次）
       const REFRESH_GAP_MS = 2000
 
@@ -9210,7 +9768,7 @@ window.__ModuleLoader__.load({
             entry.listeners.add(listener)
             if (entry.args.gameId) gameOf(entry.args.gameId)
             if ((entry.data === null && entry.error === null && !entry.loading) || entry.stale) fetchEntry(entry)
-            else if (REFRESH_ON_SHOW.includes(name) && !entry.loading && Date.now() - (entry.fetchedAt || 0) > REFRESH_GAP_MS) fetchEntry(entry)
+            else if (REFRESH_ON_MOUNT.includes(name) && !entry.loading && Date.now() - (entry.fetchedAt || 0) > REFRESH_GAP_MS) fetchEntry(entry)
             return () => { entry.listeners.delete(listener) }
           },
           /** 讀目前的快取（不觸發查詢）。 */
@@ -9761,6 +10319,11 @@ window.__ModuleLoader__.load({
         return t('detail.check', { tone: t('grade.' + check.tone), margin: (margin > 0 ? '+' : '') + margin }) + (check.crit ? t('detail.crit', { face: check.natural }) : '')
       }
 
+      /** 抽選的權重：整數照寫，小數取到看得出差別（最多 4 位有效數字，整數部分不動）。 */
+      function weightText(weight) {
+        return String(Number.isInteger(weight) ? weight : Number(weight.toPrecision(Math.max(4, String(Math.trunc(Math.abs(weight))).length + 2))))
+      }
+
       function valueText(value) {
         if (value === null || value === undefined) return t('change.empty')
         if (typeof value === 'string') return value
@@ -9981,8 +10544,20 @@ window.__ModuleLoader__.load({
               h(Button, { kind: 'link', onClick: () => openDetail({ gameId, title: t('detail.stage', { index: index + 1, name: stageName(item), type: typeText }), render: () => h(StageDetail, { record, raw, item }) }) }, t('turn.detail'))) : null)
         }
 
+        /** 一次抽選：來源、抽到什麼（第幾個）；候選和權重放在後面，沒列完的寫總數。 */
+        function PickLine({ roll }) {
+          if (roll.masked) return h('p', { className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.pick', { from: roll.from, result: '●●' }), h('span', { className: 'pj-muted' }, t('detail.pickSecret')))
+          const picked = Array.isArray(roll.picked) ? roll.picked : []
+          const candidates = Array.isArray(roll.candidates) ? roll.candidates : []
+          const names = picked.map(item => t('detail.picked', { name: item.name, no: item.no })).join('、') + (roll.count > picked.length ? '…' : '')
+          return h('p', { className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.pick', { from: roll.from, result: names || t('detail.pickNone') }),
+            h('span', { className: 'pj-muted' }, '［', t('detail.pool', { n: roll.pool }), candidates.length ? '：' + candidates.map(item => item.name + (item.weight === undefined ? '' : ' ' + weightText(item.weight))).join('、') + (roll.pool > candidates.length ? '…' : '') : '', '］'),
+            roll.secret ? h('span', { className: 'pj-muted' }, t('detail.pickSecret')) : null)
+        }
+
         /** 一次擲骰：骰式、總和、檢定結果；超過一顆或有沒採用的，後面列出每一顆。 */
         function RollLine({ roll }) {
+          if (roll.type === 'pick') return h(PickLine, { roll })
           const faces = Array.isArray(roll.faces) ? roll.faces : []
           const dropped = new Set(Array.isArray(roll.dropped) ? roll.dropped : [])
           return h('p', { className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.roll', { dice: roll.dice, total: valueText(roll.total) }),
@@ -10042,7 +10617,7 @@ window.__ModuleLoader__.load({
         return { RecordsTab, RecordBody }
       }
 
-      return { checkText, valueText, neighbours, createRecords }
+      return { checkText, weightText, valueText, neighbours, createRecords }
     })()
     // ---- src/client/panel.js ----
     const __m_src_client_panel = (() => {

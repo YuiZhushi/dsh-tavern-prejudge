@@ -1,0 +1,157 @@
+{
+  "spec": "chara_card_v2",
+  "spec_version": "2.0",
+  "data": {
+    "name": "渡口茶棚（共用公式測試）",
+    "description": "渡口邊的茶棚。老闆娘阿蘭手腳俐落，熟客買東西打八折，但不會主動說門檻是多少。",
+    "personality": "",
+    "scenario": "",
+    "first_mes": "阿蘭擦著桌子抬頭：「熱茶 10 枚，燒餅 20 枚，坐吧。」你摸了摸錢袋，裡面有 100 枚銅板。\n\n<initvar>\n{\n  \"$meta\": {\n    \"strictSet\": true\n  },\n  \"主角\": {\n    \"銅板\": 100\n  },\n  \"阿蘭\": {\n    \"好感\": 50,\n    \"心情\": \"平靜\"\n  }\n}\n</initvar>",
+    "mes_example": "",
+    "creator_notes": "測試卡：共用公式。每輪判定 1 次。玩家要裝正文前裁定 1.5.0 以上。",
+    "system_prompt": "",
+    "post_history_instructions": "",
+    "alternate_greetings": [],
+    "tags": [
+      "測試"
+    ],
+    "creator": "",
+    "character_version": "1.0",
+    "character_book": {
+      "name": "渡口茶棚",
+      "entries": [
+        {
+          "id": 1,
+          "keys": [
+            "渡口茶棚"
+          ],
+          "content": "渡口從早到晚都有船。茶棚只賣熱茶和燒餅，熱茶 10 枚銅板，燒餅 20 枚。",
+          "comment": "渡口茶棚概況",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 100
+        },
+        {
+          "id": 2,
+          "keys": [
+            "[mvu_update]"
+          ],
+          "content": "阿蘭.心情：照正文改成一個短詞。",
+          "comment": "[mvu_update]渡口茶棚",
+          "enabled": true,
+          "constant": true,
+          "insertion_order": 101
+        }
+      ]
+    },
+    "extensions": {
+      "dsh.prejudge": {
+        "format": "dsh-prejudge",
+        "version": 1,
+        "const": {
+          "熟客門檻": 60,
+          "價目": {
+            "熱茶": 10,
+            "燒餅": 20
+          }
+        },
+        "formulas": {
+          "熟客()": "@{mvu.阿蘭.好感 >= const.熟客門檻}",
+          "打折(原價)": "@{熟客() ? ceil(原價 * 0.8) : 原價}",
+          "總價(品名, 數量)": "@{打折(const.價目[品名]) * 數量}"
+        },
+        "materials": {
+          "最近劇情": {
+            "from": "story",
+            "turns": 2
+          }
+        },
+        "stages": [
+          {
+            "id": "talk",
+            "type": "fuzzy",
+            "judgments": [
+              {
+                "id": "act",
+                "ask": "玩家這輪主要在做什麼？",
+                "type": "single",
+                "options": {
+                  "茶": "買熱茶",
+                  "餅": "買燒餅",
+                  "聊": "和阿蘭聊天、幫她的忙",
+                  "其他": "以上都不是"
+                },
+                "context": [
+                  "最近劇情"
+                ],
+                "default": "其他"
+              }
+            ]
+          },
+          {
+            "id": "deal",
+            "type": "program",
+            "steps": [
+              {
+                "if": "@{talk.act == '聊'}",
+                "then": [
+                  {
+                    "change": "mvu.阿蘭.好感",
+                    "add": 10
+                  },
+                  {
+                    "event": "阿蘭和主角聊得投機@if(熟客())，把主角當成熟客@end",
+                    "tone": "good"
+                  },
+                  {
+                    "stop": "聊天"
+                  }
+                ]
+              },
+              {
+                "if": "@{talk.act == '其他'}",
+                "then": [
+                  {
+                    "stop": "沒有買東西"
+                  }
+                ]
+              },
+              {
+                "let": "品名",
+                "value": "@{talk.act == '茶' ? '熱茶' : '燒餅'}"
+              },
+              {
+                "let": "價錢",
+                "value": "@{總價(品名, 1)}"
+              },
+              {
+                "if": "@{價錢 > mvu.主角.銅板}",
+                "then": [
+                  {
+                    "event": "主角的銅板不夠買@{品名}",
+                    "tone": "bad"
+                  },
+                  {
+                    "stop": "錢不夠"
+                  }
+                ]
+              },
+              {
+                "change": "mvu.主角.銅板",
+                "add": "@{-價錢}"
+              },
+              {
+                "event": "阿蘭收下 @{價錢} 枚銅板，端上@{品名}@if(熟客())，說熟客打八折@end",
+                "tone": "good"
+              }
+            ]
+          }
+        ],
+        "frontstage": {
+          "normal": [],
+          "fallback": []
+        }
+      }
+    }
+  }
+}

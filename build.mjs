@@ -145,15 +145,18 @@ export function build(readSource = file => readFileSync(join(ROOT, file), 'utf8'
 }
 
 // ---- 卡片工作台 Skill 的參考檔（M9a，設計 §10.3）----
-// 從規格和起點產生，不手改：spec.md 來自 docs/聲明規格.md，starters.md 來自 lib/core/starters.js。
+// 從規格、速查表和起點產生，不手改：spec.md 來自 docs/聲明規格.md，cheatsheet.md 來自 docs/速查表.md（連結改成 Skill 裡的檔名），starters.md 來自 lib/core/starters.js。
 const SKILL_REFS = 'skills/prejudge-card/references'
 const SPEC_SOURCE = 'docs/聲明規格.md'
+const CHEATSHEET_SOURCE = 'docs/速查表.md'
 const STARTER_TITLES = { blank: '空白', simple: '簡單：市集討價還價', complex: '複雜：森林採集' }
 const GENERATED = '<!-- 這個檔案由 build.mjs 產生，不要直接改。 -->\n\n'
 
 export async function skillReferences() {
   const out = {}
-  out[SKILL_REFS + '/spec.md'] = GENERATED + readFileSync(join(ROOT, SPEC_SOURCE), 'utf8').replace(/\r\n/g, '\n')
+  out[SKILL_REFS + '/spec.md'] = GENERATED + readFileSync(join(ROOT, SPEC_SOURCE), 'utf8').replace(/\r\n/g, '\n').replace('[速查表](速查表.md)', '`cheatsheet.md`')
+  out[SKILL_REFS + '/cheatsheet.md'] = GENERATED + readFileSync(join(ROOT, CHEATSHEET_SOURCE), 'utf8').replace(/\r\n/g, '\n')
+    .replace('[卡片作者指南](卡片作者指南.md)', '卡片作者指南（在 GitHub 倉庫的 `docs/`）').replace('[聲明規格](聲明規格.md)', '`spec.md`')
   const { STARTER_IDS, starterText } = await import('./lib/core/starters.js')
   out[SKILL_REFS + '/starters.md'] = GENERATED + '# 聲明的三種起點\n\n和遊戲中規則編輯器「建立規則」的起點一樣，三份都通過載入檢查。複製最接近的一份再改。\n\n'
     + STARTER_IDS.map(id => '## ' + (STARTER_TITLES[id] || id) + '\n\n```json\n' + starterText(id) + '\n```\n').join('\n')
@@ -176,7 +179,7 @@ async function main() {
     if (current !== output) { console.error('client.js 不是用目前的原始碼建出來的，請執行 node build.mjs'); process.exit(1) }
     for (const [file, text] of Object.entries(refs)) {
       const path = join(ROOT, file)
-      if (!existsSync(path) || readFileSync(path, 'utf8') !== text) { console.error(file + ' 不是用目前的規格和起點產生的，請執行 node build.mjs'); process.exit(1) }
+      if (!existsSync(path) || readFileSync(path, 'utf8') !== text) { console.error(file + ' 不是用目前的規格、速查表和起點產生的，請執行 node build.mjs'); process.exit(1) }
     }
     console.log('client.js 和 Skill 參考檔是最新的')
     return

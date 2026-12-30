@@ -97,7 +97,7 @@
 
 不想自己写 JSON：在 DSH 的**卡片工作台**请 Agent 帮你写。插件附了 Skill `prejudge-card` 和检查工具，它写完会自己检查。
 
-要做成卡片发布，请看 [docs/卡片作者指南.md](docs/卡片作者指南.md)：怎么设计规则、控制花费、试跑，以及要告诉玩家什么。完整字段说明见 [docs/聲明規格.md](docs/聲明規格.md)（安装后在插件文件夹的 `skills/prejudge-card/references/spec.md`）。docs 里的文件目前只有繁体。
+要做成卡片发布，请看 [docs/卡片作者指南.md](docs/卡片作者指南.md)：怎么设计规则、控制花费、试跑，以及要告诉玩家什么。查写法看 [docs/速查表.md](docs/速查表.md)，完整字段说明见 [docs/聲明規格.md](docs/聲明規格.md)（安装后在插件文件夹的 `skills/prejudge-card/references/`，文件名是 `cheatsheet.md` 和 `spec.md`）。docs 里的文件目前只有繁体。
 
 ## 面板五页
 
@@ -140,8 +140,9 @@
 | 指令 | 用途 |
 | --- | --- |
 | `npm test` | 跑全部测试，并确认产生的文件是最新的 |
-| `node build.mjs` | 改了 `src/client`、`lib/core` 或 `docs/聲明規格.md` 后，重建 `client.js` 和 Skill 参考文件 |
+| `node build.mjs` | 改了 `src/client`、`lib/core`、`docs/聲明規格.md` 或 `docs/速查表.md` 后，重建 `client.js` 和 Skill 参考文件 |
 | `node check-card.mjs <卡片.json>` | 检查整张卡：规则、变量路径、`[裁定]` 世界书；不用开 DSH，也不调用模型 |
+| `node check-card.mjs <卡片.json> --migrate <新档.json>` | 把 1.2.0 以前的路径写法改成新写法，另存新卡，不动原档 |
 | `node pack.mjs` | 打包成 `dist/dsh-tavern-prejudge-<版本>.zip` |
 | `node install.mjs` | 直接装进本机的 DSH，用环境变量 `DSH_HOME` 指定 DSH 根目录 |
 

@@ -75,6 +75,11 @@ export function changedKeys(previous, next) {
  * 畫面重新掛上（例如從別的面板、別張卡切回來）和視窗回到前景時重查，已有的資料先照舊顯示。
  */
 const REFRESH_ON_SHOW = ['status']
+/**
+ * 會跟著卡片變的查詢：平常靠 onCardChanged 推 pj-rev，畫面重新掛上時再重查一次，免得漏接。
+ * 視窗回到前景時不重查，免得打斷正在改的設定。
+ */
+const REFRESH_ON_MOUNT = [...REFRESH_ON_SHOW, 'rule', 'settings', 'template']
 // 同一項 2 秒內不重查（同時掛上好幾個畫面時只查一次）
 const REFRESH_GAP_MS = 2000
 
@@ -198,7 +203,7 @@ export function createStore(ui) {
       entry.listeners.add(listener)
       if (entry.args.gameId) gameOf(entry.args.gameId)
       if ((entry.data === null && entry.error === null && !entry.loading) || entry.stale) fetchEntry(entry)
-      else if (REFRESH_ON_SHOW.includes(name) && !entry.loading && Date.now() - (entry.fetchedAt || 0) > REFRESH_GAP_MS) fetchEntry(entry)
+      else if (REFRESH_ON_MOUNT.includes(name) && !entry.loading && Date.now() - (entry.fetchedAt || 0) > REFRESH_GAP_MS) fetchEntry(entry)
       return () => { entry.listeners.delete(listener) }
     },
     /** 讀目前的快取（不觸發查詢）。 */

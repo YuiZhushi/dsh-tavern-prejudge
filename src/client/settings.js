@@ -18,6 +18,26 @@ export function checkLine(check) {
   return t('set.rules.ok') + (check.warnings.length ? t('set.rules.warnings', { n: check.warnings.length }) : '')
 }
 
+/**
+ * 打到一半的內容。開始打字時記住底下的值：存之前底下已經換成別的值（卡片在別處改過），
+ * changed() 回 true 一次，提醒過後再存就照玩家的意思蓋過去。
+ */
+export function useDraft(React, value) {
+  const [draft, setState] = React.useState(null)
+  const base = React.useRef(null)
+  if (draft !== null && draft === value) base.current = value
+  const setDraft = next => {
+    if (draft === null || next === null) base.current = value
+    setState(next)
+  }
+  const changed = () => {
+    if (draft === null || base.current === value) return false
+    base.current = value
+    return true
+  }
+  return { draft, setDraft, changed }
+}
+
 export function createSettings(React, { ui, store, hooks, rulesArea }) {
   const h = React.createElement
   const { Button, Tag, Notice, Dropdown, Frame, Collapsible, confirm, MoreMenu } = ui
@@ -89,15 +109,16 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
 
   function NumberRow({ field, ctx }) {
     const value = shown(ctx, field)
-    const [draft, setDraft] = React.useState(null)
+    const { draft, setDraft, changed } = useDraft(React, value)
     const [problem, setProblem] = React.useState('')
     const off = ctx.disabled || (field.disabledWhen && valueAt(ctx.data.value, field.disabledWhen.path) === field.disabledWhen.value)
     const commit = text => {
       const parsed = parseNumber(text, field)
       if (!parsed.ok) { setProblem(parsed.message); return }
       setProblem('')
+      const conflict = changed()
       setDraft(null)
-      if (parsed.value !== value) ctx.onSave(field.path, parsed.value)
+      if (parsed.value !== value) ctx.onSave(field.path, parsed.value, conflict)
     }
     const step = delta => {
       const base = typeof value === 'number' ? value : field.min
@@ -123,7 +144,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
   function TextRow({ field, ctx }) {
     const value = String(shown(ctx, field) ?? '')
     const here = layerHas(ctx.data.layers[ctx.layer].values, field.path)
-    const [draft, setDraft] = React.useState(null)
+    const { draft, setDraft, changed } = useDraft(React, value)
     const [open, setOpen] = React.useState(here)
     const editing = draft !== null
     const firstLine = value.split('\n')[0]
@@ -136,8 +157,8 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
             : h('input', { type: 'text', className: 'pj-input', 'aria-label': field.label, disabled: ctx.disabled, value: editing ? draft : value, onChange: event => setDraft(event.target.value) }),
           h('p', { className: 'pj-muted pj-set-hint' }, t('set.chars', { n: num((editing ? draft : value).length) }) + (field.cache ? ' · ' + t('set.cache.' + field.cache) : '')),
           editing ? h('div', { className: 'pj-set-actions' },
-            h(Button, { kind: 'small', onClick: () => setDraft(null) }, t('common.cancel')),
-            h(Button, { kind: 'primary', disabled: draft === value, onClick: async () => { if (await ctx.onSave(field.path, draft)) setDraft(null) } }, t('common.save'))) : null))
+            h(Button, { kind: 'small', onClick: () => { setDraft(null); ctx.onDismiss(field.path) } }, t('common.cancel')),
+            h(Button, { kind: 'primary', disabled: draft === value, onClick: async () => { if (await ctx.onSave(field.path, draft, changed())) setDraft(null) } }, t('common.save'))) : null))
   }
 
   function ModelRow({ field, ctx }) {
@@ -281,12 +302,18 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
     const cardBlocked = layer === 'card' && (!info.declared || !info.writable)
     const disabled = !!info.readOnly || cardBlocked
 
-    const run = async (path, body) => {
+    const dismiss = path => setErrors(previous => { const next = { ...previous }; delete next[path]; return next })
+    // changed：打字途中這一欄在別處改過；先不存，讓玩家決定要不要蓋過去
+    const run = async (path, body, changed = false) => {
       setSaved(false)
       setSectionsSaved(false)
+      if (changed) {
+        setErrors(previous => ({ ...previous, [path]: { message: t('set.fieldChanged'), retry: () => run(path, body) } }))
+        return false
+      }
       try {
         await store.action('settings/set', { layer, path, ...(gameId ? { gameId } : {}), ...(layer === 'card' ? { revision: info.revision } : {}), ...body })
-        setErrors(previous => { const next = { ...previous }; delete next[path]; return next })
+        dismiss(path)
         setSaved(true)
         if (/^(allowSections|sectionPlacement)\./.test(path)) setSectionsSaved(true)
         await store.reload('settings', args)
@@ -297,7 +324,7 @@ export function createSettings(React, { ui, store, hooks, rulesArea }) {
         return false
       }
     }
-    const ctx = { layer, data, errors, disabled, sectionsSaved, onGoto: target => onGoto && onGoto(target), onSave: (path, value) => run(path, { value }), onClear: path => run(path, { clear: true }) }
+    const ctx = { layer, data, errors, disabled, sectionsSaved, onGoto: target => onGoto && onGoto(target), onDismiss: dismiss, onSave: (path, value, changed) => run(path, { value }, changed), onClear: path => run(path, { clear: true }) }
 
     const filter = field => fieldOnLayer(field, layer) && matches(field, query, field.cache ? [t('set.cache.' + field.cache)] : []) && (!mine || layerHas(info.values, field.path))
     const forceOpen = !!query.trim() || mine

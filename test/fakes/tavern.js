@@ -52,7 +52,7 @@ const STATE_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/
  * 另模擬：bodyGenerator 註冊（state.generators）、bodyGenerationDefaults（state.defaults）、handle（state.handlers）、publishState（state.published）。
  */
 export function createFakeTavern({ games = {}, pluginData = null, apiVersion = 8, capabilities = DEFAULT_CAPABILITIES, damper = null } = {}) {
-  const state = { games: cloneGames(games), pluginData: structuredClone(pluginData), generators: new Map(), defaults: new Map(), handlers: new Map(), published: [], turnSections: [], settlementSections: [], settlementTasks: [], timelineHandlers: [], settledHandlers: [], removedHandlers: [], versionSignals: [], tools: new Map(), skillSources: [] }
+  const state = { games: cloneGames(games), pluginData: structuredClone(pluginData), generators: new Map(), defaults: new Map(), handlers: new Map(), published: [], turnSections: [], settlementSections: [], settlementTasks: [], timelineHandlers: [], settledHandlers: [], removedHandlers: [], cardHandlers: [], versionSignals: [], tools: new Map(), skillSources: [] }
   const calls = []
   const failNext = new Map()
 
@@ -275,6 +275,11 @@ export function createFakeTavern({ games = {}, pluginData = null, apiVersion = 8
       record('onGameRemoved', {})
       if (typeof handler !== 'function') throw new TypeError('handler 必须是函数')
       state.removedHandlers.push(handler)
+    },
+    onCardChanged(handler) {
+      record('onCardChanged', {})
+      if (typeof handler !== 'function') throw new TypeError('handler 必须是函数')
+      state.cardHandlers.push(handler)
     },
     onTurnSettled(handler) {
       record('onTurnSettled', {})

@@ -55,7 +55,8 @@ test('名字寫錯是錯誤；某一項剛好沒有欄位是空值', () => {
 })
 
 test('語法錯誤與上限', () => {
-  for (const bad of ['1 +', 'foo(1)', "'abc", 'a..b', 'len()', 'find(mvu, x)', 'mvu.**', '$0']) {
+  assert.throws(() => run('foo(1)'), /沒有 foo\(\) 這個函數或共用公式/) // 可能是共用公式，執行時才知道
+  for (const bad of ['1 +', "'abc", 'a..b', 'len()', 'find(mvu, x)', 'mvu.**', '$0']) {
     assert.throws(() => parseFormula(bad), error => error.code === 'PJ_RULE_LOAD_FAILED', bad)
   }
   assert.throws(() => parseFormula('1+'.repeat(1001) + '1'), error => /2000/.test(error.message))

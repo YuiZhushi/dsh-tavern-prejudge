@@ -15,7 +15,7 @@ const DECLARATION_KEY = 'dsh.prejudge'
  */
 export function createFakeHost({ games = {}, pluginData = null, llm = [], reasoning = {}, capabilities = { bodyGeneration: true, bodyGenerationDefaults: true, regenerateTurn: true }, damper = null } = {}) {
   const state = { games: cloneGames(games), pluginData: structuredClone(pluginData), generators: new Map(), defaults: new Map(), handlers: new Map(), published: [], modelCalls: [], turnObservers: [],
-    settlementSections: [], settlementTasks: [], timelineHandlers: [], variableWrites: [], regenerations: [], settledHandlers: [], removedHandlers: [], versionSignals: [], reasoning: reasoning === null ? null : structuredClone(reasoning), damper: damper ? structuredClone(damper) : null, tools: new Map(), skillSources: [] }
+    settlementSections: [], settlementTasks: [], timelineHandlers: [], variableWrites: [], regenerations: [], settledHandlers: [], removedHandlers: [], cardHandlers: [], versionSignals: [], reasoning: reasoning === null ? null : structuredClone(reasoning), damper: damper ? structuredClone(damper) : null, tools: new Map(), skillSources: [] }
   const logs = []
   let llmIndex = 0
 
@@ -83,6 +83,13 @@ export function createFakeHost({ games = {}, pluginData = null, llm = [], reason
     onGameRemoved(handler) {
       state.removedHandlers.push(async event => {
         try { await handler(event || {}) } catch (error) { logs.push({ level: 'warn', message: '刪局後清理出錯：' + (error.code ? error.code + ' ' : '') + error.message }) }
+      })
+      return true
+    },
+
+    onCardChanged(handler) {
+      state.cardHandlers.push(async event => {
+        try { await handler({ cardId: (event && event.card) || null, revision: event && Number.isSafeInteger(event.revision) ? event.revision : null }) } catch (error) { logs.push({ level: 'warn', message: '卡片改動通知處理出錯：' + error.message }) }
       })
       return true
     },

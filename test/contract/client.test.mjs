@@ -8,7 +8,7 @@ import { turnText, rangeText } from '../../src/client/parts.js'
 import { createStore, createHooks } from '../../src/client/store.js'
 import { createUi } from '../../src/client/ui.js'
 import { createVolumes as createVolumeViews, windowProgress, volumeEndingAt } from '../../src/client/volumes.js'
-import { createSettings, allowResult, checkLine } from '../../src/client/settings.js'
+import { createSettings, allowResult, checkLine, useDraft } from '../../src/client/settings.js'
 import { createRulesArea, summaryLines, draftTime } from '../../src/client/rules-area.js'
 import { createRuleEditor, lineStarts, cursorOf, lineMarks, treeLabel, treeMatches } from '../../src/client/rule-editor.js'
 import { locateJson } from '../../lib/core/json-locate.js'
@@ -677,6 +677,24 @@ test('status 重新掛上時重查（M9a：敘事阻尼器開關改了，切回�
   store.subscribe('turns', { gameId: 'g' }, () => {})
   await new Promise(resolve => setTimeout(resolve, 0))
   assert.equal(registered.calls.length, before + 1)
+})
+
+test('打字途中底下的值在別處改過：提醒一次，再存就蓋過去；沒改過、自己存好的不提醒', () => {
+  let state = null
+  const ref = { current: null }
+  const React = { useState: () => [state, next => { state = next }], useRef: () => ref }
+  const at = value => useDraft(React, value)
+  assert.equal(at('原本').changed(), false, '沒在打字')
+  at('原本').setDraft('我')
+  at('原本').setDraft('我打的')
+  assert.equal(at('原本').changed(), false)
+  assert.equal(at('別處改的').changed(), true)
+  assert.equal(at('別處改的').changed(), false, '提醒過了')
+  at('我打的').setDraft('我打的字')
+  assert.equal(at('我打的').changed(), false, '底下是自己剛存的')
+  at('我打的').setDraft(null)
+  at('新的').setDraft('又打')
+  assert.equal(at('新的').changed(), false, '重新開始打字')
 })
 
 test('輪號：有樓層數寫「第 N 輪」；算不出來（讀不到歷史、那一輪已回退）寫 DSH 輪號', () => {

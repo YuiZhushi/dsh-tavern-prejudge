@@ -13,6 +13,11 @@ export function checkText(check) {
   return t('detail.check', { tone: t('grade.' + check.tone), margin: (margin > 0 ? '+' : '') + margin }) + (check.crit ? t('detail.crit', { face: check.natural }) : '')
 }
 
+/** 抽選的權重：整數照寫，小數取到看得出差別（最多 4 位有效數字，整數部分不動）。 */
+export function weightText(weight) {
+  return String(Number.isInteger(weight) ? weight : Number(weight.toPrecision(Math.max(4, String(Math.trunc(Math.abs(weight))).length + 2))))
+}
+
 export function valueText(value) {
   if (value === null || value === undefined) return t('change.empty')
   if (typeof value === 'string') return value
@@ -233,8 +238,20 @@ export function createRecords(React, { ui, parts, store, hooks, ingame }) {
         h(Button, { kind: 'link', onClick: () => openDetail({ gameId, title: t('detail.stage', { index: index + 1, name: stageName(item), type: typeText }), render: () => h(StageDetail, { record, raw, item }) }) }, t('turn.detail'))) : null)
   }
 
+  /** 一次抽選：來源、抽到什麼（第幾個）；候選和權重放在後面，沒列完的寫總數。 */
+  function PickLine({ roll }) {
+    if (roll.masked) return h('p', { className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.pick', { from: roll.from, result: '●●' }), h('span', { className: 'pj-muted' }, t('detail.pickSecret')))
+    const picked = Array.isArray(roll.picked) ? roll.picked : []
+    const candidates = Array.isArray(roll.candidates) ? roll.candidates : []
+    const names = picked.map(item => t('detail.picked', { name: item.name, no: item.no })).join('、') + (roll.count > picked.length ? '…' : '')
+    return h('p', { className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.pick', { from: roll.from, result: names || t('detail.pickNone') }),
+      h('span', { className: 'pj-muted' }, '［', t('detail.pool', { n: roll.pool }), candidates.length ? '：' + candidates.map(item => item.name + (item.weight === undefined ? '' : ' ' + weightText(item.weight))).join('、') + (roll.pool > candidates.length ? '…' : '') : '', '］'),
+      roll.secret ? h('span', { className: 'pj-muted' }, t('detail.pickSecret')) : null)
+  }
+
   /** 一次擲骰：骰式、總和、檢定結果；超過一顆或有沒採用的，後面列出每一顆。 */
   function RollLine({ roll }) {
+    if (roll.type === 'pick') return h(PickLine, { roll })
     const faces = Array.isArray(roll.faces) ? roll.faces : []
     const dropped = new Set(Array.isArray(roll.dropped) ? roll.dropped : [])
     return h('p', { className: 'pj-kv' }, (roll.label ? roll.label + '：' : ''), t('detail.roll', { dice: roll.dice, total: valueText(roll.total) }),

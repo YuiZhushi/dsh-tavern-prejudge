@@ -19,10 +19,10 @@ function games() {
 
 function variants() {
   return [
-    ['假 host', () => { const host = createFakeHost({ games: games() }); return { host, removed: () => host.state.removedHandlers } }],
+    ['假 host', () => { const host = createFakeHost({ games: games() }); return { host, removed: () => host.state.removedHandlers, cardChanged: () => host.state.cardHandlers } }],
     ['真 host＋假 ctx.tavern', () => {
       const tavern = createFakeTavern({ games: games() })
-      return { host: createHost(tavern, { logger: { info() {}, warn() {}, error() {} } }), removed: () => tavern.state.removedHandlers }
+      return { host: createHost(tavern, { logger: { info() {}, warn() {}, error() {} } }), removed: () => tavern.state.removedHandlers, cardChanged: () => tavern.state.cardHandlers }
     }],
   ]
 }
@@ -54,6 +54,14 @@ for (const [label, make] of variants()) {
     await assert.rejects(host.writeCardDeclaration({ gameId: 'plain', declaration: { stages: [] } }), error => error.code === 'PJ_STALE')
   })
 
+  test(label + '：onCardChanged 收到卡片和版本；handler 出錯不往外丟', async () => {
+    const { host, cardChanged } = make()
+    const seen = []
+    assert.equal(host.onCardChanged(async event => { seen.push(event); throw new Error('壞了') }), true)
+    for (const handler of cardChanged()) { await handler({ card: 'cards/a.json', revision: 3 }); await handler(undefined) }
+    assert.deepEqual(seen, [{ cardId: 'cards/a.json', revision: 3 }, { cardId: null, revision: null }])
+  })
+
   test(label + '：onGameRemoved 收到 gameId；handler 出錯不往外丟', async () => {
     const { host, removed } = make()
     const seen = []
@@ -62,3 +70,9 @@ for (const [label, make] of variants()) {
     assert.deepEqual(seen, ['g'])
   })
 }
+
+test('真 host：宿主沒有 onCardChanged 時回 false', () => {
+  const tavern = createFakeTavern({ games: games() })
+  delete tavern.onCardChanged
+  assert.equal(createHost(tavern, { logger: { info() {}, warn() {}, error() {} } }).onCardChanged(() => {}), false)
+})

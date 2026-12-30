@@ -368,12 +368,12 @@ test('settle：動態鍵名的三種寫法都推得出歸屬；鍵名只寫了�
   assert.deepEqual(owned('mvu.a.b@if(true)c.v@else.w@end'), ['a'])
 })
 
-test('change 的動態目標：@ 前面寫錯時載入就報錯，不等到遊玩', () => {
-  const errorsOf = change => loadDeclaration(base({ stages: [changeStage([{ let: 'k', value: 'x' }, { change, add: 1 }])] }), { hasMvu: true }).errors.map(item => item.message).join()
+test('change 的動態目標：@ 前面寫錯時載入就警告（1.x 相容，不擋整張卡）', () => {
+  const errorsOf = change => expectOk(base({ stages: [changeStage([{ let: 'k', value: 'x' }, { change, add: 1 }])] }), { hasMvu: true }).warnings.map(item => item.message).join()
   assert.match(errorsOf('mvu.敵人.OP-012.@{k}'), /不是路徑；鍵名有空格或符號時/)
   assert.match(errorsOf('mvu.敵人.舊 鑰匙.@{k}'), /不是路徑；鍵名有空格或符號時/)
   assert.match(errorsOf('敵人.@{k}.x'), /一律從 mvu 開始/)
-  for (const change of ['mvu.敵人.OP-0@{k}.x', "mvu.敵人['OP-012'].@{k}", '@{k}', 'mvu.@{k}']) assert.equal(errorsOf(change), '', change)
+  for (const change of ['mvu.敵人.OP-0@{k}.x', "mvu.敵人['OP-012'].@{k}", '@{k}', 'mvu.@{k}']) assert.doesNotMatch(errorsOf(change), /改到這裡的那一輪/, change)
   for (const pick of [true, { x: 1 }, 3]) assert.match(loadDeclaration(base({ materials: { m: { from: 'stage', stage: 'go', pick } }, stages: [changeStage([{ let: 'k', value: 'x' }])] })).errors.map(item => item.message).join(), /pick 要是名字清單/)
 })
 

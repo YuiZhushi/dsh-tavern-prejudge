@@ -198,6 +198,10 @@ test('模板預覽：有試跑結果時變量用試跑裁定後的值；大綱�
   assert.match(stage.text, /offer：六十/)
   const outline = await call('tryrun/preview', { gameId: 'g', scope: 'card', text, target: { kind: 'outline', name: 'outline' }, id })
   assert.match(outline.text, /老周嘆口氣/)
+  // 試跑後才在編輯器裡加的階段：還是佔位，不是空的
+  const added = { ...declaration, stages: [...declaration.stages, { id: '新', type: 'program', steps: [{ let: 'x', value: 1 }] }], materials: { ...declaration.materials, 新: { from: 'stage', stage: '新' } } }
+  const later = await call('tryrun/preview', { gameId: 'g', scope: 'card', text: JSON.stringify(added), target: { kind: 'material', name: '新' }, id })
+  assert.equal(later.text, placeholderText('新'))
   // 本局的變量沒被動到
   const game = await call('tryrun/preview', { gameId: 'g', scope: 'card', text, target: { kind: 'material', name: '目前狀態' } })
   assert.match(game.text, /老周對主角的好感：40/)
