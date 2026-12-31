@@ -66,7 +66,7 @@ test('草稿：有錯誤也能存；rule 帶草稿資訊；draft 讀回原文；
   const saved = await call('rule/save-draft', { gameId: 'g', scope: 'card', text: '{ "format": ' })
   assert.equal(saved.at, 1000)
   const rule = await call('rule', { gameId: 'g', scope: 'card' })
-  assert.deepEqual(rule.draft, { at: 1000, errors: 1, warnings: 0, syntax: true })
+  assert.deepEqual(rule.draft, { at: 1000, errors: 1, warnings: 0, syntax: true, stale: false })
   assert.deepEqual(await call('draft', { gameId: 'g', scope: 'card' }), { text: '{ "format": ', at: 1000 })
   // 草稿存在插件資料，以卡片 ID 區分，用戶層設定不受影響
   assert.deepEqual(Object.keys(host.state.pluginData.drafts.card), ['c'])
@@ -161,6 +161,15 @@ test('從卡片建立的副本：之後在編輯器改卡片規則，本局頁�
   assert.equal(card.usesCopy, true)
 })
 
+test('撤銷回退用的日誌不佔本局副本的空間：放不下時先丟掉它', async () => {
+  const host = makeHost({ library: plain })
+  const { call } = await boot(host)
+  host.state.games.g.data = { v: 1, journal: { entries: [] }, journalUndone: { entries: [{ turn: 2, state: 'written', ops: [], pad: 'x'.repeat(205 * 1024) }] } }
+  const result = await call('rule/apply', { gameId: 'g', scope: 'game', text: starterText('blank') })
+  assert.equal(result.ok, true)
+  assert.equal(host.state.games.g.data.journalUndone, undefined)
+})
+
 test('本局資料會超過 200 KB：拒絕套用並說明', async () => {
   const { call } = await boot(makeHost({ library: plain }))
   const big = { format: 'dsh-prejudge', version: 1, const: { 長文: 'x'.repeat(210 * 1024) }, stages: [] }
@@ -186,4 +195,24 @@ test('editor-context：給瀏覽器端的載入檢查環境', async () => {
   assert.equal(env.hasMvu, true)
   assert.ok(env.limits)
   assert.equal(env.initvar.kind, 'json')
+})
+
+test('草稿記著從哪一版規則改來的：規則又改過就標 stale；舊草稿沒有記就不標（待修 18）', async () => {
+  const host = makeHost({ library: plain })
+  const { call } = await boot(host)
+  const read = async () => (await call('rule', { gameId: 'g', scope: 'card' }))
+  const before = await read()
+  assert.equal(before.hash, '')
+  await call('rule/save-draft', { gameId: 'g', scope: 'card', text: '{}', base: before.hash })
+  assert.equal((await read()).draft.stale, false)
+  assert.equal((await call('draft', { gameId: 'g', scope: 'card' })).base, '')
+  // 套用別的內容（草稿會刪掉），再放回舊草稿
+  const applied = await call('rule/apply', { gameId: 'g', scope: 'card', text: starterText('simple') })
+  assert.equal(applied.hash, (await read()).hash)
+  await call('rule/save-draft', { gameId: 'g', scope: 'card', text: '{}', base: before.hash })
+  assert.equal((await read()).draft.stale, true)
+  await call('rule/save-draft', { gameId: 'g', scope: 'card', text: '{}', base: applied.hash })
+  assert.equal((await read()).draft.stale, false)
+  await call('rule/save-draft', { gameId: 'g', scope: 'card', text: '{}' })
+  assert.equal((await read()).draft.stale, false)
 })

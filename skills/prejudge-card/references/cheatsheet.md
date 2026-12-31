@@ -193,7 +193,7 @@
 | `{ "if": "act.kind == 'buy'", "then": [] }` | 擋下 | `{ "if": "@{act.kind == 'buy'}", "then": [] }` |
 | `{ "let": "x", "value": "@{act.kind == \"buy\"}" }` | 擋下 | `{ "let": "x", "value": "@{act.kind == 'buy'}" }` |
 | `{ "change": "老周.好感", "add": 5 }` | 擋下 | `{ "change": "mvu.老周.好感", "add": 5 }` |
-| `{ "change": "mvu.老周", "put": "信任", "value": 1 }` | 中斷 | `{ "change": "mvu.背包", "put": "繩子", "value": { "數量": 1 } }`（只有標了可擴展的能加；檢查不會提醒） |
+| `{ "change": "mvu.老周", "put": "信任", "value": 1 }` | 中斷 | `{ "change": "mvu.背包", "put": "繩子", "value": { "數量": 1 } }`（只有標了可擴展的能加；路徑寫死的，規則編輯器和 `check-card.mjs` 會提醒，工作台的檢查工具不會） |
 | `{ "for": "@{mvu.背包.$*}", "as": "k", "do": [{ "change": "mvu.背包[k].數量", "add": 1 }] }` | 中斷 | `{ "for": "@{mvu.背包.$*}", "as": "k", "do": [{ "change": "mvu.背包.@{k}.數量", "add": 1 }] }` |
 | `{ "let": "x", "value": "@{mvu.老周.信任 + 1}" }` | 中斷 | `{ "let": "x", "value": "@{(mvu.老周.信任 ?? 0) + 1}" }` |
 | `{ "let": "x", "value": "@{mvu.主角.體力 - 10}" }` | 中斷 | `{ "let": "x", "value": "@{cur(mvu.主角.體力) - 10}" }` |

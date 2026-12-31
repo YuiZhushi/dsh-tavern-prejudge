@@ -419,6 +419,7 @@ window.__ModuleLoader__.load({
         'rules.notLibrary': '读不到卡库里这张卡（可能已删除），卡片规则暂时不能修改。',
         'rules.draft': '有未生效的草稿：{state} · {at} 存',
         'rules.draftOk': '没有错误',
+        'rules.draftStale': '（存了之后，规则又改过）',
         'rules.draftErrors': '{n} 个错误',
         'rules.draftContinue': '继续编辑',
         'rules.draftDiscard': '丢弃草稿',
@@ -454,6 +455,8 @@ window.__ModuleLoader__.load({
         'editor.tooLongApply': '规则原文太长（超过 240 K 字符），不能应用',
         'editor.applied': '已应用，从下一轮开始生效。',
         'editor.draftSaved': '已存成草稿。',
+        'editor.draftStale': '存这份草稿之后，规则又改过了。现在应用会盖掉那次的修改，请先对照生效中的规则。',
+        'editor.draftStaleOk': '对照过了',
         'editor.expand': '放大',
         'editor.shrink': '还原',
         'editor.tab.source': '原文',
@@ -1069,6 +1072,7 @@ window.__ModuleLoader__.load({
         'rules.notLibrary': '讀不到卡庫裡這張卡（可能已刪除），卡片規則暫時不能修改。',
         'rules.draft': '有未生效的草稿：{state} · {at} 存',
         'rules.draftOk': '沒有錯誤',
+        'rules.draftStale': '（存了之後，規則又改過）',
         'rules.draftErrors': '{n} 個錯誤',
         'rules.draftContinue': '繼續編輯',
         'rules.draftDiscard': '丟棄草稿',
@@ -1104,6 +1108,8 @@ window.__ModuleLoader__.load({
         'editor.tooLongApply': '規則原文太長（超過 240 K 字元），不能套用',
         'editor.applied': '已套用，從下一輪開始生效。',
         'editor.draftSaved': '已存成草稿。',
+        'editor.draftStale': '存這份草稿之後，規則又改過了。現在套用會蓋掉那次的修改，請先對照生效中的規則。',
+        'editor.draftStaleOk': '對照過了',
         'editor.expand': '放大',
         'editor.shrink': '還原',
         'editor.tab.source': '原文',
@@ -2797,6 +2803,7 @@ window.__ModuleLoader__.load({
         function DraftLine({ gameId, rule, onOpen }) {
           if (!rule.draft) return null
           const state = rule.draft.errors ? t('rules.draftErrors', { n: rule.draft.errors }) : t('rules.draftOk')
+          const stale = rule.draft.stale ? t('rules.draftStale') : ''
           const discard = async () => {
             const { value } = await confirm({ gameId, title: t('rules.draftDiscardTitle'), body: t('rules.draftDiscardBody'), actions: [{ value: 'cancel', label: t('common.cancel') }, { value: 'ok', label: t('rules.draftDiscard'), danger: true }] })
             if (value === 'ok') await store.action('rule/discard-draft', { gameId, scope: rule.scope })
@@ -2804,7 +2811,7 @@ window.__ModuleLoader__.load({
           return h(Notice, { tone: 'info', action: h('span', { className: 'pj-actions' },
             h(Button, { kind: 'small', onClick: () => onOpen('draft') }, t('rules.draftContinue')),
             h(Button, { kind: 'small', onClick: discard }, t('rules.draftDiscard'))) },
-          t('rules.draft', { state, at: draftTime(rule.draft.at) }))
+          t('rules.draft', { state, at: draftTime(rule.draft.at) }) + stale)
         }
 
         /** 起點選擇（§8.3.2）：回傳 Promise<起點 id 或 null>。 */
@@ -5470,6 +5477,182 @@ window.__ModuleLoader__.load({
 
       return { parseYaml }
     })()
+    // ---- lib/core/mvu-rules.js ----
+    const __m_lib_core_mvu_rules = (() => {
+      // change 對齊 MVU 規則（聲明規格.md §5.4）：書記不能做的，插件也不能做。
+      // 規則從卡片初值（<initvar>）讀：可擴展標記、$meta.limits。開局後變量裡的標記會被移除，所以不讀工作副本的。
+      // 寫法比照宿主 mvu-limits.js（只讀，不 import）：limits 的鍵相對該層物件，多層用 /，* 表示每一項，名稱裡的 / 寫 ~1。
+
+      const { PjError } = __m_lib_core_errors
+      const { META_KEY, META_EXTENSIBLE } = __m_lib_core_formula
+
+      const METER = /^\s*(-?\d+(?:\.\d+)?)\s*\/\s*(-?\d+(?:\.\d+)?)\s*$/
+
+      function isObject(value) {
+        return value !== null && typeof value === 'object' && !Array.isArray(value)
+      }
+      function decode(segment) {
+        return segment.replace(/~1/g, '/').replace(/~0/g, '~')
+      }
+      function changeError(message, path) {
+        return new PjError('PJ_RULE_CHANGE_INVALID', message, { detail: { path: path || '' } })
+      }
+
+      /** "62/100" → { cur, cap }；不是這種文字回傳 null。 */
+      function parseMeterText(value) {
+        const match = typeof value === 'string' ? METER.exec(value) : null
+        return match ? { cur: Number(match[1]), cap: Number(match[2]) } : null
+      }
+
+      /** 清單位置一律當成 *（可擴展和範圍對整個清單的每一項都一樣）。 */
+      function pattern(segments) {
+        return segments.map(segment => typeof segment === 'number' ? '*' : String(segment))
+      }
+      function matches(rule, segments) {
+        if (rule.length !== segments.length) return false
+        return rule.every((segment, index) => segment === '*' || segment === String(segments[index]) || (typeof segments[index] === 'number' && segment === '*'))
+      }
+
+      function normalizeLimit(rule) {
+        if (!isObject(rule)) return null
+        const out = {}
+        for (const key of ['min', 'max', 'cap', 'maxStep']) if (typeof rule[key] === 'number' && Number.isFinite(rule[key])) out[key] = rule[key]
+        for (const key of ['integer', 'meter', 'clamp']) if (rule[key] === true) out[key] = true
+        if (Array.isArray(rule.values) && rule.values.length) out.values = rule.values.filter(value => value === null || typeof value !== 'object')
+        return Object.keys(out).length ? out : null
+      }
+
+      /**
+       * 從初值建立規則表。initvar 是 readInitvar 的結果：{ kind: 'json', value } | { kind: 'unparsed', value } | null。
+       * 回傳 { known, extensible: [片段樣式], limits: [{ segments, rule }] }；known = false 時表示讀不到全部初值（不檢查可擴展）；
+       * 讀得懂的那部分仍然取出範圍（limits），因為宿主寫回時也會照它檢查。
+       */
+      function buildMvuRules(initvar) {
+        const rules = { known: false, extensible: [], limits: [] }
+        if (!initvar || !isObject(initvar.value)) return rules
+        rules.known = initvar.kind === 'json'
+        const root = isObject(initvar.value.stat_data) ? initvar.value.stat_data : initvar.value
+        const walk = (node, segments) => {
+          if (Array.isArray(node)) {
+            if (node.includes(META_EXTENSIBLE)) rules.extensible.push(pattern(segments))
+            node.forEach((item, index) => { if (item !== META_EXTENSIBLE) walk(item, [...segments, index]) })
+            return
+          }
+          if (!isObject(node)) return
+          const meta = isObject(node[META_KEY]) ? node[META_KEY] : null
+          if (meta && meta.extensible === true) rules.extensible.push(pattern(segments))
+          if (meta && isObject(meta.limits)) {
+            for (const [key, raw] of Object.entries(meta.limits)) {
+              const rule = normalizeLimit(raw)
+              if (!rule) continue
+              const relative = key.split('/').map(decode)
+              if (relative.some(segment => !segment || segment === META_KEY)) continue
+              rules.limits.push({ segments: [...pattern(segments), ...relative], rule })
+            }
+          }
+          for (const [key, child] of Object.entries(node)) if (key !== META_KEY) walk(child, [...segments, key])
+        }
+        walk(root, [])
+        return rules
+      }
+
+      /** 這一層可不可以新增或刪除（初值有標可擴展，或工作副本本身還帶著標記）。 */
+      function isExtensible(rules, segments, container) {
+        if (Array.isArray(container) && container.includes(META_EXTENSIBLE)) return true
+        if (isObject(container) && isObject(container[META_KEY]) && container[META_KEY].extensible === true) return true
+        if (!rules || !rules.known) return true
+        return rules.extensible.some(rule => matches(rule, segments))
+      }
+
+      /** 這個位置的取值範圍；有多條符合時取最後寫的那條（較內層的覆蓋較外層的）。 */
+      function limitFor(rules, segments) {
+        if (!rules) return null
+        let found = null
+        for (const item of rules.limits) if (matches(item.segments, segments)) found = item.rule
+        return found
+      }
+
+      function describe(rule) {
+        const parts = []
+        if (rule.values) parts.push('只能是 ' + rule.values.map(value => JSON.stringify(value)).join('、'))
+        if (rule.integer) parts.push('要是整數')
+        if (rule.min !== undefined) parts.push('不小於 ' + rule.min)
+        if (rule.max !== undefined) parts.push('不大於 ' + rule.max)
+        if (rule.cap !== undefined) parts.push('上限固定 ' + rule.cap)
+        return parts.join('，')
+      }
+
+      /**
+       * 依範圍檢查一個新值（每次 change 當下，§5.4 第 2 條）。回傳 { value, note }：
+       * 有 clamp 就夾回並附說明；沒有 clamp、或違反 values／integer（不夾），丟 PJ_RULE_CHANGE_INVALID。
+       */
+      function enforceLimit(rule, value, pathText) {
+        if (!rule) return { value, note: null }
+        if (rule.meter) {
+          const meter = parseMeterText(value)
+          if (!meter) throw changeError(pathText + ' 要寫成「目前/上限」，例如 "62/100"，算出來是 ' + JSON.stringify(value), pathText)
+          let { cur, cap } = meter
+          if (!Number.isInteger(cur) || !Number.isInteger(cap)) throw changeError(pathText + ' 的目前值和上限要是整數', pathText)
+          const notes = []
+          const low = rule.min !== undefined ? rule.min : 0
+          if (rule.cap !== undefined && cap !== rule.cap) {
+            if (!rule.clamp) throw changeError(pathText + ' 的上限固定是 ' + rule.cap, pathText)
+            notes.push('上限 ' + cap + ' → ' + rule.cap); cap = rule.cap
+          }
+          if (rule.max !== undefined && cap > rule.max) {
+            if (!rule.clamp) throw changeError(pathText + ' 的上限不能超過 ' + rule.max, pathText)
+            notes.push('上限 ' + cap + ' → ' + rule.max); cap = rule.max
+          }
+          if (cur > cap || cur < low) {
+            if (!rule.clamp) throw changeError(pathText + ' 的目前值要在 ' + low + '～' + cap + ' 之間，算出來是 ' + cur, pathText)
+            const next = Math.min(cap, Math.max(low, cur))
+            notes.push(cur + ' → 夾到 ' + next); cur = next
+          }
+          return { value: cur + '/' + cap, note: notes.length ? pathText + '：' + notes.join('，') : null }
+        }
+        if (rule.values && !rule.values.some(item => item === value)) throw changeError(pathText + ' ' + describe({ values: rule.values }) + '，算出來是 ' + JSON.stringify(value), pathText)
+        if (typeof value === 'number') {
+          if (rule.integer && !Number.isInteger(value)) throw changeError(pathText + ' 要是整數，算出來是 ' + value, pathText)
+          const low = rule.min, high = rule.max
+          if ((low !== undefined && value < low) || (high !== undefined && value > high)) {
+            if (!rule.clamp) throw changeError(pathText + ' 超出範圍（' + describe(rule) + '），算出來是 ' + value, pathText)
+            const next = Math.min(high !== undefined ? high : Infinity, Math.max(low !== undefined ? low : -Infinity, value))
+            return { value: next, note: pathText + '：' + value + ' → 夾到 ' + next }
+          }
+        } else if ((rule.min !== undefined || rule.max !== undefined || rule.integer) && value !== null) {
+          throw changeError(pathText + ' 要是數字（' + describe(rule) + '），算出來是 ' + JSON.stringify(value), pathText)
+        }
+        return { value, note: null }
+      }
+
+      /**
+       * 裁定跑完時的 maxStep 檢查（§5.4 第 2 條）：拿最後的值和 mvuStart 比。
+       * touched 是本輪改過的值 [{ start, end }]：同一個值在本輪開始時、裁定跑完時的路徑（清單刪過項目時兩個不一樣）。
+       * read(root, segments)／write(root, segments, value) 由呼叫端提供。
+       * 回傳夾回的說明清單；沒有 clamp 而超過時丟錯。
+       */
+      function enforceMaxStep(rules, { working, start, touched, read, write }) {
+        const notes = []
+        if (!rules) return notes
+        for (const { start: from, end: segments } of touched) {
+          const rule = limitFor(rules, segments)
+          if (!rule || rule.maxStep === undefined || rule.meter) continue
+          const after = read(working, segments)
+          const before = read(start, from)
+          if (typeof after !== 'number' || typeof before !== 'number') continue
+          const delta = after - before
+          if (Math.abs(delta) <= rule.maxStep) continue
+          const pathText = 'mvu.' + segments.join('.')
+          if (!rule.clamp) throw changeError(pathText + ' 本輪淨變化 ' + delta + ' 超過上限 ' + rule.maxStep, pathText)
+          const next = before + Math.sign(delta) * rule.maxStep
+          write(working, segments, next)
+          notes.push(pathText + '：本輪淨變化 ' + delta + ' → 夾到 ' + (next - before))
+        }
+        return notes
+      }
+
+      return { parseMeterText, buildMvuRules, isExtensible, limitFor, enforceLimit, enforceMaxStep }
+    })()
     // ---- lib/core/ranges.js ----
     const __m_lib_core_ranges = (() => {
       // 範圍鍵（聲明規格.md §1.2）：const 的表和檢定的 crit 共用。
@@ -5879,6 +6062,7 @@ window.__ModuleLoader__.load({
       const { createScope } = __m_lib_core_scope
       const { resolveOwnership, covers, ownerOf } = __m_lib_core_owner
       const { parseYaml } = __m_lib_core_yaml
+      const { buildMvuRules, isExtensible } = __m_lib_core_mvu_rules
       const { parseRangeKey } = __m_lib_core_ranges
       const { parseSignature, sharedCalls, callProblem, withCalled, readPaths, costProblems } = __m_lib_core_formulas
       const { tableKind } = __m_lib_core_pick
@@ -6676,7 +6860,7 @@ window.__ModuleLoader__.load({
                 const ops = CHANGE_OPS.filter(op => has(step, op))
                 if (ops.length !== 1) error(path, ops.length ? '一個 change 只能有一種操作，這裡有 ' + ops.join('、') : 'change 要寫 set、add、push、put、remove 其中一個')
                 const op = ops[0]
-                checkChangeTarget(join(path, 'change'), step.change, ctx)
+                checkChangeTarget(join(path, 'change'), step.change, ctx, { op, step })
                 if (op === 'put' && !has(step, 'value')) error(path, 'put 必須寫 value')
                 if (op !== 'put' && has(step, 'value')) error(join(path, 'value'), 'value 只用在 put')
                 if (has(step, 'clamp')) {
@@ -6738,7 +6922,12 @@ window.__ModuleLoader__.load({
             const record = use(path, value, 'text', ctx)
             if (record && record.compiled.kind !== 'single') error(path, '只能寫字面值或單獨一個 @{…}')
           }
-          function checkChangeTarget(path, target, ctx) {
+          function checkChangeTarget(path, target, ctx, how) {
+            // whole：整條路徑都寫死；fixed 是開頭寫死的片段
+            const note = (tree, plain) => {
+              const fixed = fixedSegments(tree)
+              changeTargets.push({ path, tree, fixed, whole: plain && fixed.length === (tree && tree.t === 'path' ? tree.segs.length : 0), ...how })
+            }
             if (typeof target !== 'string' || !target.trim()) { error(path, 'change 要寫 MVU 路徑'); return }
             if (!target.includes('@')) {
               let tree
@@ -6748,7 +6937,7 @@ window.__ModuleLoader__.load({
               if (sharedCalls(tree).length) error(path, '不加 @ 的路徑照字面，不能叫共用公式；要計算請寫 [@{…}]')
               if (parts[0] !== 'mvu') error(path, parts[0] === 'mvuStart' ? 'mvuStart 是唯讀的，change 不能寫' : 'change 的目標一律從 mvu 開始')
               if (tree.t === 'path' && tree.segs.some(seg => seg.k === 'all' || seg.k === 'keys' || seg.k === 'deep')) error(path, 'change 的目標不能有 [*]、$*、**（一次只改一個位置）')
-              else if (parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); changeTargets.push({ path, tree }) }
+              else if (parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); note(tree, true) }
               return
             }
             if (/^\s*mvuStart\b/.test(target)) error(path, 'mvuStart 是唯讀的，change 不能寫')
@@ -6763,9 +6952,10 @@ window.__ModuleLoader__.load({
             try { tree = parseFormula(prefix); parts = staticPath(tree) } catch (ignored) {}
             // 固定部分寫錯只警告：1.2.0 以前收下過，改到那一步的那一輪才會出錯（2.0 再改成載入錯誤）
             const wrong = message => { warn(path, message + '；改到這裡的那一輪會改成自然續寫'); ownTarget(path, []) }
+            if (!parts || parts[0] !== 'mvu') note(null, false)
             if (tree && sharedCalls(tree).some(node => formulaTable.has(node.fn))) error(path, '不加 @ 的路徑照字面，不能叫共用公式；要計算請寫 [@{…}]')
             else if (tree && sharedCalls(tree).length) wrong('change 的目標裡沒有 ' + sharedCalls(tree)[0].fn + '() 這個函數')
-            else if (parts && parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); changeTargets.push({ path, tree }) }
+            else if (parts && parts[0] === 'mvu') { ownTarget(path, ownedSegments(tree)); note(tree, false) }
             else if (!prefix.trim()) ownTarget(path, [])
             else if (!parts || parts[0] !== 'mvuStart') wrong(parts && tree.t !== 'bin' && (tree.t === 'name' || tree.t === 'path') ? 'change 的目標一律從 mvu 開始' : 'change 的目標「' + prefix.trim() + '」不是路徑；鍵名有空格或符號時寫成 mvu.背包[\'舊 鑰匙\'].數量')
           }
@@ -6977,7 +7167,35 @@ window.__ModuleLoader__.load({
             reported.add(path + '\n' + text)
             warn(path, '初始變量裡找不到「' + text + '」')
           }
-          for (const item of changeTargets) probe(item.path, item.tree)
+          for (const item of changeTargets) if (item.tree) probe(item.path, item.tree)
+          // push、put、remove 只能用在標了可擴展的地方（規格 §5.4）；不標的話玩到那一步才出錯。只查寫死、初始變量裡已經有的位置，看不準的不提醒
+          const mvuRules = buildMvuRules(env.initvar)
+          const literalKey = step => (typeof step.put === 'number' || typeof step.put === 'boolean' ? String(step.put) : typeof step.put === 'string' && !step.put.includes('@') ? step.put : null)
+          const own = (node, key) => node !== null && typeof node === 'object' && Object.prototype.hasOwnProperty.call(node, key)
+          const starts = (long, short) => short.length <= long.length && short.every((key, index) => String(key) === String(long[index]))
+          // set、put 會把整個位置換掉，連同可擴展標記：可能換掉這個容器的，就看不準
+          const replaces = changeTargets.filter(item => item.op === 'set' || item.op === 'put').map(({ fixed, whole, op, step }) => {
+            const key = whole && op === 'put' ? literalKey(step) : null
+            // @if、@each 開頭的動態部分可能是空的，目標就剛好是寫死的那一段
+            return { at: key === null ? fixed : [...fixed, key], exact: op === 'set' ? whole || /@(if|each)\b/.test(String(step.change)) : key !== null }
+          })
+          for (const { path, fixed, whole, op, step } of changeTargets) {
+            if (!whole || !['push', 'put', 'remove'].includes(op) || (op === 'remove' && !fixed.length)) continue
+            const at = op === 'remove' ? fixed.slice(0, -1) : fixed
+            let container = env.initvar.value
+            let sure = true
+            at.forEach((key, index) => {
+              // 可擴展清單的位置會變（標記開局時拿掉、項目會增減）
+              if (Array.isArray(container) && isExtensible(mvuRules, at.slice(0, index), container)) sure = false
+              container = own(container, key) ? container[key] : undefined
+            })
+            if (!sure || replaces.some(item => (item.exact ? item.at.length <= at.length : item.at.length < at.length) && starts(at, item.at))) continue
+            if (op === 'push' ? !Array.isArray(container) : op === 'put' ? !isObject(container) : !Array.isArray(container) && !isObject(container)) continue
+            if (op === 'put' && (literalKey(step) === null || own(container, literalKey(step)))) continue
+            if (isExtensible(mvuRules, at, container)) continue
+            warn(path, '「' + formatPath(['mvu', ...at]) + '」在初始變量裡沒有標可擴展，玩到這一步會出錯，那一輪改成自然續寫。'
+              + (Array.isArray(container) ? '請在這個清單裡加一項 "$__META_EXTENSIBLE__$"' : '請在這個物件裡加 "$meta": { "extensible": true }'))
+          }
           for (const { path, parts } of fieldRecords) for (const formula of parts.formulas) walkFormula(formula, node => { if (node.t === 'path') probe(path, node) })
         }
 
@@ -8503,7 +8721,8 @@ window.__ModuleLoader__.load({
       // 規則草稿（架構.md §4.2、介面.md §8.4.4）：存在插件資料的 drafts 底下，不跟著卡片或本局走。
       // - 卡片規則的草稿以卡片 ID 區分：drafts.card[卡片 ID]
       // - 本局規則的草稿以本局 ID 區分：drafts.game[本局 ID]；刪局時一起清掉
-      // - 每份草稿 { text, at }：text 是原文（有錯誤也能存），at 是存的時間（毫秒）
+      // - 每份草稿 { text, at, base }：text 是原文（有錯誤也能存），at 是存的時間（毫秒）；
+      //   base 是這份草稿從哪一版規則改來的（規則雜湊，當時沒有規則是空字串），和現在的規則不同時編輯器提醒。1.5.0 以前的草稿沒有 base，不提醒
       // - 規則原文（草稿和套用都一樣）轉成 JSON 字串後最多 240 K 字元：瀏覽器呼叫宿主（callHost）的參數上限是 256 K（JSON 的字元數），留一點給其他參數
 
       const DRAFT_SCOPES = ['card', 'game']
@@ -8524,7 +8743,7 @@ window.__ModuleLoader__.load({
         const bucket = drafts && isPlainObject(drafts[scope]) ? drafts[scope] : null
         const draft = bucket && typeof key === 'string' ? bucket[key] : null
         if (!isPlainObject(draft) || typeof draft.text !== 'string') return null
-        return { text: draft.text, at: typeof draft.at === 'number' ? draft.at : null }
+        return { text: draft.text, at: typeof draft.at === 'number' ? draft.at : null, ...(typeof draft.base === 'string' ? { base: draft.base } : {}) }
       }
 
       /** 放一份草稿（draft 是 null 時刪掉）；回傳新的資料，沒變時回傳 null。 */
@@ -8532,7 +8751,7 @@ window.__ModuleLoader__.load({
         const base = isPlainObject(data) ? { ...data } : {}
         const drafts = isPlainObject(base.drafts) ? { ...base.drafts } : {}
         const bucket = isPlainObject(drafts[scope]) ? { ...drafts[scope] } : {}
-        if (draft) bucket[key] = { text: draft.text, at: draft.at }
+        if (draft) bucket[key] = { text: draft.text, at: draft.at, ...(typeof draft.base === 'string' ? { base: draft.base } : {}) }
         else if (Object.prototype.hasOwnProperty.call(bucket, key)) delete bucket[key]
         else return null
         if (Object.keys(bucket).length) drafts[scope] = bucket
@@ -9128,6 +9347,7 @@ window.__ModuleLoader__.load({
           const [lastAction, setLastAction] = React.useState('same')
           const [fromDraft, setFromDraft] = React.useState(start === 'draft')
           const [revision, setRevision] = React.useState(null)
+          const [base, setBase] = React.useState(null) // 這份內容從哪一版規則改來的（規則雜湊）；null = 舊草稿沒有記
           const [check, setCheck] = React.useState(null)
           const [checking, setChecking] = React.useState(true)
           const [good, setGood] = React.useState(null) // 最後一次解析成功的 { root, text, nodes }
@@ -9172,6 +9392,7 @@ window.__ModuleLoader__.load({
               setLastAction(start === 'draft' && draft ? 'draft' : 'same')
               setFromDraft(start === 'draft' && !!draft)
               setRevision(rule.revision ?? null)
+              setBase(start === 'draft' && draft ? draft.base ?? null : rule.hash ?? null)
               setLoad({ state: 'ready', rule, env: context.env })
             } catch (error) {
               setLoad({ state: 'error', message: errorText(error) })
@@ -9249,7 +9470,7 @@ window.__ModuleLoader__.load({
             if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: t('editor.tooLongDraft') }); return false }
             setBusy(true)
             try {
-              await store.action('rule/save-draft', { gameId, scope, text })
+              await store.action('rule/save-draft', { gameId, scope, text, ...(base === null ? {} : { base }) })
               setBaseline(text)
               setLastAction('draft')
               setFromDraft(true)
@@ -9268,6 +9489,7 @@ window.__ModuleLoader__.load({
             try {
               const result = await store.action('rule/apply', { gameId, scope, text, revision })
               if (result && Number.isSafeInteger(result.revision)) setRevision(result.revision)
+              if (result && typeof result.hash === 'string') { setBase(result.hash); setLoad(current => ({ ...current, rule: { ...current.rule, hash: result.hash } })) }
               setBaseline(text)
               setLastAction('applied')
               setFromDraft(false)
@@ -9294,6 +9516,7 @@ window.__ModuleLoader__.load({
               setLastAction('same')
               setFromDraft(false)
               setRevision(fresh.revision ?? null)
+              setBase(fresh.hash ?? null)
               setLoad(current => ({ ...current, rule: fresh }))
               setMessage(null)
             } catch (error) { setMessage({ tone: 'error', text: errorText(error) }) }
@@ -9420,6 +9643,7 @@ window.__ModuleLoader__.load({
           const notices = h(React.Fragment, null,
             scope === 'card' && rule.usesCopy ? h(Notice, { tone: 'info' }, t('editor.copyNote')) : null,
             rule.busy ? h(Notice, { tone: 'info' }, t('editor.busy')) : null,
+            base !== null && typeof rule.hash === 'string' && base !== rule.hash ? h(Notice, { tone: 'warn', action: h(Button, { kind: 'small', onClick: () => setBase(rule.hash) }, t('editor.draftStaleOk')) }, t('editor.draftStale')) : null,
             message ? h(Notice, { tone: message.tone === 'error' ? 'error' : 'info' }, message.text) : null)
           const counts = t('editor.status.counts', { errors, warnings })
           const status = h('div', { className: 'pj-editor-status' },

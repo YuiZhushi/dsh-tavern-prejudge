@@ -76,6 +76,7 @@ export function createRulesArea(React, { ui, store, hooks, editor }) {
   function DraftLine({ gameId, rule, onOpen }) {
     if (!rule.draft) return null
     const state = rule.draft.errors ? t('rules.draftErrors', { n: rule.draft.errors }) : t('rules.draftOk')
+    const stale = rule.draft.stale ? t('rules.draftStale') : ''
     const discard = async () => {
       const { value } = await confirm({ gameId, title: t('rules.draftDiscardTitle'), body: t('rules.draftDiscardBody'), actions: [{ value: 'cancel', label: t('common.cancel') }, { value: 'ok', label: t('rules.draftDiscard'), danger: true }] })
       if (value === 'ok') await store.action('rule/discard-draft', { gameId, scope: rule.scope })
@@ -83,7 +84,7 @@ export function createRulesArea(React, { ui, store, hooks, editor }) {
     return h(Notice, { tone: 'info', action: h('span', { className: 'pj-actions' },
       h(Button, { kind: 'small', onClick: () => onOpen('draft') }, t('rules.draftContinue')),
       h(Button, { kind: 'small', onClick: discard }, t('rules.draftDiscard'))) },
-    t('rules.draft', { state, at: draftTime(rule.draft.at) }))
+    t('rules.draft', { state, at: draftTime(rule.draft.at) }) + stale)
   }
 
   /** 起點選擇（§8.3.2）：回傳 Promise<起點 id 或 null>。 */

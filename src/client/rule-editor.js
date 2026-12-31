@@ -142,6 +142,7 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
     const [lastAction, setLastAction] = React.useState('same')
     const [fromDraft, setFromDraft] = React.useState(start === 'draft')
     const [revision, setRevision] = React.useState(null)
+    const [base, setBase] = React.useState(null) // 這份內容從哪一版規則改來的（規則雜湊）；null = 舊草稿沒有記
     const [check, setCheck] = React.useState(null)
     const [checking, setChecking] = React.useState(true)
     const [good, setGood] = React.useState(null) // 最後一次解析成功的 { root, text, nodes }
@@ -186,6 +187,7 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
         setLastAction(start === 'draft' && draft ? 'draft' : 'same')
         setFromDraft(start === 'draft' && !!draft)
         setRevision(rule.revision ?? null)
+        setBase(start === 'draft' && draft ? draft.base ?? null : rule.hash ?? null)
         setLoad({ state: 'ready', rule, env: context.env })
       } catch (error) {
         setLoad({ state: 'error', message: errorText(error) })
@@ -263,7 +265,7 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
       if (ruleTextTooLong(text)) { setMessage({ tone: 'error', text: t('editor.tooLongDraft') }); return false }
       setBusy(true)
       try {
-        await store.action('rule/save-draft', { gameId, scope, text })
+        await store.action('rule/save-draft', { gameId, scope, text, ...(base === null ? {} : { base }) })
         setBaseline(text)
         setLastAction('draft')
         setFromDraft(true)
@@ -282,6 +284,7 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
       try {
         const result = await store.action('rule/apply', { gameId, scope, text, revision })
         if (result && Number.isSafeInteger(result.revision)) setRevision(result.revision)
+        if (result && typeof result.hash === 'string') { setBase(result.hash); setLoad(current => ({ ...current, rule: { ...current.rule, hash: result.hash } })) }
         setBaseline(text)
         setLastAction('applied')
         setFromDraft(false)
@@ -308,6 +311,7 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
         setLastAction('same')
         setFromDraft(false)
         setRevision(fresh.revision ?? null)
+        setBase(fresh.hash ?? null)
         setLoad(current => ({ ...current, rule: fresh }))
         setMessage(null)
       } catch (error) { setMessage({ tone: 'error', text: errorText(error) }) }
@@ -434,6 +438,7 @@ export function createRuleEditor(React, { ui, store, parts, records }) {
     const notices = h(React.Fragment, null,
       scope === 'card' && rule.usesCopy ? h(Notice, { tone: 'info' }, t('editor.copyNote')) : null,
       rule.busy ? h(Notice, { tone: 'info' }, t('editor.busy')) : null,
+      base !== null && typeof rule.hash === 'string' && base !== rule.hash ? h(Notice, { tone: 'warn', action: h(Button, { kind: 'small', onClick: () => setBase(rule.hash) }, t('editor.draftStaleOk')) }, t('editor.draftStale')) : null,
       message ? h(Notice, { tone: message.tone === 'error' ? 'error' : 'info' }, message.text) : null)
     const counts = t('editor.status.counts', { errors, warnings })
     const status = h('div', { className: 'pj-editor-status' },

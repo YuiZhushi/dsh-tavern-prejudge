@@ -911,3 +911,224 @@ test('本局資料存不下：丟掉備用的順延日誌再存，還沒寫回�
   await generate({ materials: materials('聊天一。') })
   assert.deepEqual(journalOf(host).map(entry => [entry.turn, entry.state]), [[2, 'written']])
 })
+
+// ---- 1.5.1：日誌沒清成、撤銷回退、改用原生重新生成 ----
+test('變量寫回了、日誌沒清成：下一輪只清日誌，不重複補（待修 14）', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const t2 = await generate({ materials: materials('聊天一。') })
+  const stuck = structuredClone(host.state.games.g.data)
+  await after(host, commit(host, 2, t2.text))
+  const stat = statOf(host, 2)
+  host.state.games.g.data = stuck
+  const { generate: again } = await boot(host)
+  const t3 = await again({ materials: materials('聊天二。', { history: [GREETING, ...said(2, '聊天一。', t2.text)], stat }) })
+  await after(host, commit(host, 3, t3.text, { base: stat }))
+  assert.equal(statOf(host, 3).阿青.信任, 46)
+  assert.equal(journalOf(host).length, 0)
+})
+
+test('撤銷回退：還沒寫回的變化回來，之後照樣補（待修 11）', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { app, generate } = await boot(host)
+  app.writer.observeTurn({ gameId: 'g', turn: 2, input: '聊天一。' })
+  const t2 = await generate({ materials: materials('聊天一。') })
+  commit(host, 2, t2.text)
+  const fire = host.state.timelineHandlers.at(-1)
+  await fire({ gameId: 'g', kind: 'rollback', turn: 1 })
+  assert.equal(journalOf(host).length, 0)
+  await fire({ gameId: 'g', kind: 'undo-rollback' })
+  assert.deepEqual(journalOf(host).map(entry => [entry.turn, entry.state]), [[2, 'written']])
+  assert.equal(host.state.games.g.data.journalUndone, undefined)
+  const base = statOf(host, 2)
+  const t3 = await generate({ materials: materials('聊天二。', { history: [GREETING, ...said(2, '聊天一。', t2.text)], stat: base }) })
+  await after(host, commit(host, 3, t3.text, { base }))
+  assert.equal(statOf(host, 3).阿青.信任, 46)
+})
+
+test('回退之後玩了新的一輪：另存的那一份丟掉，撤銷通知來也不放回', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const t2 = await generate({ materials: materials('聊天一。') })
+  commit(host, 2, t2.text)
+  await host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'rollback', turn: 1 })
+  assert.equal(host.state.games.g.data.journalUndone.entries.length, 1)
+  await generate({ materials: materials('換一句。') })
+  assert.equal(host.state.games.g.data.journalUndone, undefined)
+})
+
+for (const restart of [false, true]) test('還沒寫回的輪改用原生重新生成：不寫舊裁定的變化（待修 13）' + (restart ? '；重啟過' : ''), async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  await generate({ materials: materials('聊天一。') })
+  if (restart) await boot(host)
+  const args = commit(host, 2, '酒館原生寫的正文。', { version: 'n' })
+  // 宿主發出通知後不等它做完就開始結算
+  const notified = host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 2 })
+  await after(host, args)
+  await notified
+  assert.equal(statOf(host, 2).阿青.信任, 40)
+  assert.equal(journalOf(host).length, 0)
+})
+
+test('用本插件重新生成：通知來了照樣寫回；別的插件改過正文也一樣', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  await host.setBodyGenerationDefaults({ name: 'writer', mode: 'plugin-direct' })
+  await generate({ materials: materials('聊天一。') })
+  await generate({ materials: materials('聊天一。', { reason: 'regenerate' }) })
+  const notified = host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 2 })
+  await after(host, commit(host, 2, '潤過的正文。', { version: 'r' }))
+  await notified
+  assert.equal(statOf(host, 2).阿青.信任, 43)
+})
+
+test('補過順延的輪改用原生重新生成：更早那一輪的變化之後再補', async () => {
+  const { host, base, history, generate } = await carriedGame()
+  const notified = host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 3 })
+  await after(host, commit(host, 3, '原生正文。', { base, version: 'n' }))
+  await notified
+  const stat = statOf(host, 3)
+  const t4 = await generate({ materials: materials('聊天三。', { history: [...history, ...said(3, '聊天二。', '原生正文。')], stat }) })
+  await after(host, commit(host, 4, t4.text, { base: stat }))
+  assert.equal(statOf(host, 4).阿青.信任, 46)
+})
+
+test('本插件重新生成的正文沒被宿主收下，之後改用原生重新生成：不寫舊裁定的變化', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  await generate({ materials: materials('聊天一。') })
+  await host.setBodyGenerationDefaults({ name: 'writer', mode: 'plugin-direct' })
+  await generate({ materials: materials('聊天一。', { reason: 'regenerate' }) }) // 寫完但沒收下，沒有通知
+  await host.setBodyGenerationDefaults({ name: 'writer', mode: 'host' })
+  const notified = host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 2 })
+  await after(host, commit(host, 2, '原生正文。', { version: 'n' }))
+  await notified
+  assert.equal(statOf(host, 2).阿青.信任, 40)
+})
+
+test('改用原生重新生成、還沒結算就重啟：接著結算也不寫舊裁定的變化', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  await generate({ materials: materials('聊天一。') })
+  const args = commit(host, 2, '原生正文。', { version: 'n' })
+  await host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 2 })
+  assert.deepEqual(host.state.games.g.data.journalSuspects, [2])
+  await boot(host)
+  await after(host, args)
+  assert.equal(statOf(host, 2).阿青.信任, 40)
+  assert.equal(host.state.games.g.data.journalSuspects, undefined)
+})
+
+test('補過順延的輪改用原生重新生成、宿主又跳過結算：下一輪仍補得到', async () => {
+  const { host, base, history, generate } = await carriedGame()
+  commit(host, 3, '原生正文。', { base, version: 'n' })
+  await host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 3 })
+  const t4 = await generate({ materials: materials('聊天三。', { history: [...history, ...said(3, '聊天二。', '原生正文。')], stat: base }) })
+  await after(host, commit(host, 4, t4.text, { base }))
+  assert.equal(statOf(host, 4).阿青.信任, 46)
+})
+
+test('直通那一輪補了順延、日誌沒清成：之後不重複補', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  const t2 = await generate({ materials: materials('聊天一。') })
+  commit(host, 2, t2.text)
+  const base = statOf(host, 2)
+  host.state.games.g.card = plain
+  const h2 = [GREETING, ...said(2, '聊天一。', t2.text)]
+  const t3 = await generate({ materials: materials('聊天二。', { history: h2, stat: base }) })
+  const stuck = structuredClone(host.state.games.g.data)
+  await after(host, commit(host, 3, t3.text, { base }))
+  assert.equal(statOf(host, 3).阿青.信任, 43)
+  host.state.games.g.data = stuck
+  host.state.games.g.card = forest
+  const { generate: again } = await boot(host)
+  const stat = statOf(host, 3)
+  const t4 = await again({ materials: materials('聊天三。', { history: [...h2, ...said(3, '聊天二。', t3.text)], stat }) })
+  await after(host, commit(host, 4, t4.text, { base: stat }))
+  assert.equal(statOf(host, 4).阿青.信任, 46)
+})
+
+test('回退一步：宿主給的是被回退掉的那一輪；在那一輪補上的之後再補', async () => {
+  const { host, base, history, generate } = await carriedGame()
+  delete host.state.games.g.timeline[3]
+  await host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'rollback', turn: 3 })
+  assert.deepEqual(journalOf(host).map(entry => [entry.turn, entry.state]), [[2, 'written']])
+  // 接著用原生寫一輪，再換回本插件
+  commit(host, 3, '原生正文。', { base, version: 'n' })
+  const t4 = await generate({ materials: materials('聊天三。', { history: [...history, ...said(3, '換一句。', '原生正文。')], stat: base }) })
+  await after(host, commit(host, 4, t4.text, { base }))
+  assert.equal(statOf(host, 4).阿青.信任, 46)
+})
+
+test('重新生成寫到一半才把預設切回原生：宿主收下的仍是本插件寫的，照樣寫回', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { generate } = await boot(host)
+  await host.setBodyGenerationDefaults({ name: 'writer', mode: 'host' })
+  await generate({ materials: materials('聊天一。', { reason: 'regenerate' }) })
+  const notified = host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 2 })
+  await after(host, commit(host, 2, '正則改過的正文。', { version: 'r' }))
+  await notified
+  assert.equal(statOf(host, 2).阿青.信任, 43)
+})
+
+test('有可疑的輪、本局資料存不進去：正文照樣寫，順延也照樣算', async () => {
+  const { host, base, history, generate } = await carriedGame()
+  commit(host, 3, '原生正文。', { base, version: 'n' })
+  await host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 3 })
+  const save = host.saveGameData
+  host.saveGameData = async () => { throw new Error('存不進去') }
+  const t4 = await generate({ materials: materials('聊天三。', { history: [...history, ...said(3, '聊天二。', '原生正文。')], stat: base }) })
+  host.saveGameData = save
+  await after(host, commit(host, 4, t4.text, { base }))
+  assert.equal(statOf(host, 4).阿青.信任, 46)
+})
+
+test('回退一步、輪號跳過號：在那一輪補上的之後照樣再補', async () => {
+  const { host, base } = await carriedGame()
+  const fire = host.state.timelineHandlers.at(-1)
+  const games = host.state.games.g
+  games.data.journal.entries.forEach(entry => { entry.carriedIn = 3 })
+  delete games.timeline[3]
+  await fire({ gameId: 'g', kind: 'rollback', turn: 7 })
+  assert.deepEqual(journalOf(host).map(entry => [entry.turn, entry.state]), [[2, 'written']])
+  assert.ok(base)
+})
+
+test('重新生成後宿主跳過結算、又馬上通知：舊紀錄不會搬到新正文，變化之後補', async () => {
+  const host = makeHost(forest, answerer(ANSWERS))
+  const { app, generate } = await boot(host)
+  const t2 = await generate({ materials: materials('聊天一。') })
+  await after(host, commit(host, 2, t2.text))
+  const again = await generate({ materials: materials('聊天一。', { reason: 'regenerate' }) })
+  commit(host, 2, again.text, { version: 'r' })
+  const notified = host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 2 })
+  await app.settler.carry('g')
+  await notified
+  const base = statOf(host, 2)
+  const t3 = await generate({ materials: materials('聊天二。', { history: [GREETING, ...said(2, '聊天一。', again.text)], stat: base }) })
+  await after(host, commit(host, 3, t3.text, { base }))
+  assert.equal(statOf(host, 3).阿青.信任, 46)
+})
+
+test('重新生成的通知來時剛好存檔失敗一次：照樣認得出是別人寫的', async () => {
+  const { host } = await carriedGame()
+  const save = host.saveGameData
+  let failed = 0
+  host.saveGameData = async args => { if (!failed) { failed += 1; throw new Error('存不進去') } return save.call(host, args) }
+  commit(host, 3, '原生正文。', { version: 'n' })
+  await host.state.timelineHandlers.at(-1)({ gameId: 'g', kind: 'regenerate', turn: 3 })
+  assert.equal(failed, 1)
+  assert.deepEqual(host.state.games.g.data.journalSuspects, [3])
+})
+
+test('撤銷回退後，存檔裡重新記住最近一輪的裁定紀錄', async () => {
+  const { host } = await carriedGame()
+  const fire = host.state.timelineHandlers.at(-1)
+  const turn = host.state.games.g.data.lastRecord.turn
+  await fire({ gameId: 'g', kind: 'rollback', turn: turn - 1 })
+  assert.equal(host.state.games.g.data.lastRecord, undefined)
+  await fire({ gameId: 'g', kind: 'undo-rollback' })
+  assert.equal(host.state.games.g.data.lastRecord.turn, turn)
+})

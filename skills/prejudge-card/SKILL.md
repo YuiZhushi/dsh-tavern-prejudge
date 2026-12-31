@@ -27,7 +27,7 @@ description: "替人物卡寫或修改「正文前裁定」插件的聲明（dat
 
 - `format` 固定是 `"dsh-prejudge"`，`version` 是 `1`。
 - 規則有錯誤時，載入時整張卡改走直通（不裁定，也不會半套執行），所以一定要檢查到沒有錯誤。
-- 寫回 MVU 只用程序判定的 `change`；路徑和型別要和 `<initvar>` 對得上（§5.4）。沒有 MVU 的卡不能用 `mvu`、`mvuStart`、`change`。
+- 寫回 MVU 只用程序判定的 `change`；路徑和型別要和 `<initvar>` 對得上（§5.4）；`push`、`put`、`remove` 的目標有沒有標可擴展，檢查工具不會查，要自己對照。沒有 MVU 的卡不能用 `mvu`、`mvuStart`、`change`。
 - 只給判定看的內容放世界書條目，標題以 `[裁定]` 開頭，**一定要停用**（`enabled: false`）；啟用的話寫作模型會看到。條目裡不能用 EJS，改用 `@` 模板。
 - `change` 改的變量歸程序管，`[mvu_update]` 裡同一個變量的更新規則要刪掉。平常要讓書記更新、偶爾才由程序改的，列進 `settle.shared`（§1.6）。
 - 寫作模型不能用工具，也不會自動拿到變量：需要的狀態用 `note` 材料放進 `frontstage.normal`；靠關鍵詞的世界書要放 `{ "from": "recalled" }` 材料才會送到。叫模型用 `query_lorebook` 查資料的句子要拿掉。

@@ -438,3 +438,43 @@ test('試算：change、公式、@{…} 裡寫死的路徑找不到就提醒；�
     { event: '@{mvu.背包.小刀.附魔}@{mvu.清單[0].名稱}@{mvu.主角.錢.金幣}@{mvu.主角.體力}' },
   ]), [])
 })
+
+test('push、put、remove 的目標沒有標可擴展：載入時提醒；看不準的不提醒（待修 17）', () => {
+  const initvar = { kind: 'json', value: { 敵人: [{ 血: 1 }], 夥伴: ['$__META_EXTENSIBLE__$'], 背包: { $meta: { extensible: true }, 刀: { 耐久: 1 } }, 老周: { 錢: 1 }, 空: null } }
+  const load = (steps, value = initvar) => loadDeclaration({ format: 'dsh-prejudge', version: 1, stages: [{ id: 'go', type: 'program', steps }] }, { hasMvu: true, initvar: value })
+  const bad = [
+    { change: 'mvu.敵人', push: { 血: 2 } },
+    { change: 'mvu.老周', put: '信任', value: 1 },
+    { change: 'mvu.老周.錢', remove: true },
+    { change: 'mvu.背包.刀', put: '附魔', value: 1 },
+  ]
+  const result = load(bad)
+  assert.equal(result.ok, true)
+  const hits = list => list.warnings.filter(item => /沒有標可擴展/.test(item.message)).map(item => item.path)
+  assert.deepEqual(hits(result), [0, 1, 2, 3].map(index => 'stages[0].steps[' + index + '].change'))
+  assert.deepEqual(hits(load([
+    { change: 'mvu.夥伴', push: 1 },
+    { change: 'mvu.背包', put: '繩', value: 1 },
+    { change: 'mvu.背包.刀', remove: true },
+    { change: 'mvu.老周', put: '錢', value: 2 },
+    { change: 'mvu.老周', put: '@{sys.input}', value: 2 },
+    { change: 'mvu.@{sys.input}', push: 2 },
+    { change: 'mvu.空', push: 2 },
+    { change: 'mvu.老周.錢', add: 2 },
+  ])), [])
+  assert.deepEqual(hits(load(bad, { kind: 'unparsed', value: initvar.value })), [])
+})
+
+test('可擴展的提醒：別的步驟可能換掉那個容器、清單位置會變的都不提醒；鍵名寫數字也查', () => {
+  const initvar = { kind: 'json', value: { 背包: { $meta: { extensible: true }, 刀: { 耐久: 1 } }, 老周: { 錢: 1 }, 敵人: [{ 血: 1 }], 列: ['$__META_EXTENSIBLE__$', { 血: 1 }] } }
+  const hits = steps => loadDeclaration({ format: 'dsh-prejudge', version: 1, stages: [{ id: 'go', type: 'program', steps }] }, { hasMvu: true, initvar })
+    .warnings.filter(item => /沒有標可擴展/.test(item.message)).length
+  assert.equal(hits([{ change: 'mvu.背包', put: '刀', value: { 附魔: 0 } }, { change: 'mvu.背包.刀', put: '附魔', value: 1 }]), 0)
+  assert.equal(hits([{ change: 'mvu.老周', set: { 信任: 0 } }, { change: 'mvu.老周', put: '信任', value: 1 }]), 0)
+  assert.equal(hits([{ change: 'mvu.@{sys.input}', set: 1 }, { change: 'mvu.老周', put: '信任', value: 1 }]), 0)
+  assert.equal(hits([{ change: 'mvu.老周@if(false).錢@end', set: { 信任: 0 } }, { change: 'mvu.老周', put: '信任', value: 1 }]), 0)
+  assert.equal(hits([{ change: 'mvu.老周.錢', set: 3 }, { change: 'mvu.老周', put: '信任', value: 1 }]), 1)
+  assert.equal(hits([{ change: 'mvu.列[0]', put: '附魔', value: 1 }]), 0)
+  assert.equal(hits([{ change: 'mvu.敵人[0]', put: '附魔', value: 1 }]), 1)
+  assert.equal(hits([{ change: 'mvu.老周', put: 5, value: 1 }]), 1)
+})
